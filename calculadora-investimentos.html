@@ -123,6 +123,24 @@
       background: rgba(255, 255, 255, 0.2);
     }
 
+    .btn-header:focus-visible {
+      outline: 2px solid #5eead4;
+      outline-offset: 2px;
+    }
+
+    /* Texto só para leitores de tela */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     /* ==========================================================================
        LAYOUT (2 COLUNAS NO DESKTOP, 1 NO CELULAR)
        ========================================================================== */
@@ -173,6 +191,11 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    .card-title h2 {
+      font-size: inherit;
+      font-weight: inherit;
     }
 
     .card-title-sub {
@@ -276,6 +299,14 @@
       gap: 12px;
     }
 
+    /* Celular estreito: uma coluna, para data, selects e taxas com sufixo caberem */
+    @media (max-width: 420px) {
+      .grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0 12px;
+      }
+    }
+
     .prazo-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -291,6 +322,10 @@
       font-size: 0.82rem;
       font-weight: 600;
       margin-bottom: 14px;
+    }
+
+    #avisoDatas {
+      margin: -4px 0 14px;
     }
 
     .campo-fixo {
@@ -357,6 +392,12 @@
     .btn-icone:disabled {
       opacity: 0.4;
       cursor: not-allowed;
+    }
+
+    .btn-icone:focus-visible,
+    .btn-add:focus-visible {
+      outline: 2px solid var(--teal);
+      outline-offset: 2px;
     }
 
     .btn-add {
@@ -688,6 +729,13 @@
         background: #ffffff;
       }
 
+      /* Sem "gráficos de fundo" o título branco sumiria no papel */
+      .header {
+        background: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
       .header-actions,
       .btn-add,
       .btn-icone {
@@ -735,7 +783,7 @@
     <section aria-label="Parâmetros da simulação">
 
       <div class="card">
-        <div class="card-title"><span>1. Aplicação</span></div>
+        <div class="card-title"><h2>1. Aplicação</h2></div>
 
         <div class="form-group">
           <label class="form-label" for="valorInicial">Valor aplicado</label>
@@ -748,7 +796,7 @@
         <div class="grid-2">
           <div class="form-group">
             <label class="form-label" for="dataInicio">Data da aplicação</label>
-            <input type="date" class="input-field" id="dataInicio">
+            <input type="date" class="input-field" id="dataInicio" min="1900-01-01" max="2200-12-31">
           </div>
           <div class="form-group">
             <label class="form-label" for="prazoQuantidade">Prazo</label>
@@ -764,19 +812,20 @@
         </div>
 
         <div class="computed-pill" id="resumoPrazo" aria-live="polite">—</div>
+        <p class="form-warning" id="avisoDatas" role="note" aria-live="polite"></p>
 
         <div class="grid-2">
           <div class="form-group">
             <label class="form-label" for="cdi">CDI projetado</label>
             <div class="input-wrap">
-              <input type="text" inputmode="decimal" class="input-field" id="cdi" value="13,65" style="padding-right: 52px;">
+              <input type="text" inputmode="decimal" class="input-field" id="cdi" value="13,65" style="padding-right: calc(2.7rem + 18px);">
               <span class="input-suffix">% a.a.</span>
             </div>
           </div>
           <div class="form-group">
             <label class="form-label" for="ipca">IPCA projetado</label>
             <div class="input-wrap">
-              <input type="text" inputmode="decimal" class="input-field" id="ipca" value="5,32" style="padding-right: 52px;">
+              <input type="text" inputmode="decimal" class="input-field" id="ipca" value="5,32" style="padding-right: calc(2.7rem + 18px);">
               <span class="input-suffix">% a.a.</span>
             </div>
           </div>
@@ -786,7 +835,7 @@
 
       <div class="card">
         <div class="card-title">
-          <span>2. Investimentos</span>
+          <h2>2. Investimentos</h2>
           <span class="card-title-sub" id="contadorProdutos"></span>
         </div>
         <div id="listaProdutos"></div>
@@ -818,7 +867,7 @@
 
       <div class="card">
         <div class="card-title">
-          <span>Comparativo no resgate</span>
+          <h2>Comparativo no resgate</h2>
           <span class="card-title-sub">do maior para o menor valor líquido</span>
         </div>
         <div class="table-wrap">
@@ -838,36 +887,37 @@
             <tbody id="rankingCorpo"></tbody>
           </table>
         </div>
-        <p class="form-hint">“Rendimento” e “Líquido a.a.” já descontam IR e IOF. “Real a.a.” desconta também o IPCA projetado. “CDB equiv.” é o % do CDI que um CDB precisaria pagar, no mesmo prazo, para chegar ao mesmo valor líquido.</p>
+        <p class="form-hint">“Rendimento” e “Líquido a.a.” já descontam IR, IOF e, nos fundos, a taxa de administração. “Real a.a.” desconta também o IPCA projetado. “CDB equiv.” é o % do CDI que um CDB precisaria pagar, no mesmo prazo, para chegar ao mesmo valor líquido.</p>
       </div>
 
       <div class="card">
         <div class="card-title">
-          <span>Valor líquido se resgatado em cada data</span>
+          <h2>Valor líquido se resgatado em cada data</h2>
         </div>
-        <div class="chart-wrapper" id="chartWrapper" tabindex="0" aria-label="Gráfico do valor líquido de cada investimento ao longo do prazo. Use as setas para percorrer as datas.">
+        <div class="chart-wrapper" id="chartWrapper" tabindex="0" role="group" aria-label="Gráfico do valor líquido de cada investimento ao longo do prazo. Use as setas para percorrer as datas.">
           <svg id="chartSvg" class="chart-svg" viewBox="0 0 720 320" role="img" aria-label="Valor líquido de resgate de cada investimento ao longo do prazo"></svg>
-          <div class="chart-tooltip" id="chartTooltip"></div>
+          <div class="chart-tooltip" id="chartTooltip" aria-hidden="true"></div>
         </div>
+        <p class="sr-only" id="chartAnuncio" aria-live="polite"></p>
         <div class="chart-legend" id="chartLegenda"></div>
-        <p class="form-hint">Já descontados IR e IOF. Os degraus marcam a troca de faixa do IR (181, 361 e 721 dias) e o fim do IOF (30 dias). A linha tracejada é o valor aplicado.</p>
+        <p class="form-hint">Já descontados IR, IOF e, nos fundos, a taxa de administração. Os degraus marcam a troca de faixa do IR (181, 361 e 721 dias) e o fim do IOF (30 dias). A linha tracejada é o valor aplicado.</p>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>Detalhamento</span></div>
+        <div class="card-title"><h2>Detalhamento</h2></div>
         <div class="detalhes-grid" id="detalhes"></div>
       </div>
 
       <div class="card notas">
-        <div class="card-title"><span>Regras e premissas</span></div>
+        <div class="card-title"><h2>Regras e premissas</h2></div>
         <h3>Tributação usada</h3>
         <ul>
           <li><strong>CDB e fundos de renda fixa ou multimercado de longo prazo:</strong> IR sobre o rendimento de 22,5% até 180 dias, 20% de 181 a 360, 17,5% de 361 a 720 e 15% acima de 720 dias corridos.</li>
           <li><strong>Fundos de curto prazo:</strong> 22,5% até 180 dias e 20% depois disso.</li>
-          <li><strong>Come-cotas:</strong> no último dia útil de maio e de novembro o fundo recolhe IR sobre o rendimento desde a cobrança anterior, reduzindo o número de cotas: 15% no longo prazo e 20% no curto prazo. No resgate, o fundo cobra a diferença até a alíquota da tabela.</li>
+          <li><strong>Come-cotas:</strong> no último dia útil de maio e de novembro o fundo recolhe IR sobre o rendimento desde a cobrança anterior, reduzindo o número de cotas: 15% no longo prazo e 20% no curto prazo. No resgate, o fundo cobra a diferença até a alíquota da tabela. Se o come-cotas cair antes de 30 dias da aplicação, o IOF que um resgate pagaria sai da base e volta na cobrança seguinte (IN RFB 1.585/2015, art. 9º, § 3º).</li>
           <li><strong>Fundos de ações:</strong> 15% só no resgate, sem come-cotas e sem IOF.</li>
           <li><strong>IOF:</strong> resgate com menos de 30 dias paga IOF sobre o rendimento, de 96% (1 dia) a 3% (29 dias), conforme o anexo do Decreto 6.306/2007. O IR incide sobre o rendimento já descontado do IOF. LCA tem IOF zero, e a carência mínima impede resgatar LCI ou LCA antes de 30 dias.</li>
-          <li><strong>LCI e LCA:</strong> isentas de IR para pessoa física quando emitidas até 31/12/2026, inclusive se compradas depois no mercado secundário. O PL 6.155/2026, aprovado pelo Congresso em 11/12/2026 e à espera de sanção na data desta versão, cria IR de 5% retido na fonte para LCI, LCA, CRI, CRA e LIG emitidas a partir de 01/01/2027.</li>
+          <li><strong>LCI e LCA:</strong> a Lei 15.588/2026, publicada em 16/12/2026, cria IR de 5% retido na fonte para pessoa física em LCI, LCA, CRI, CRA e LIG a partir de 01/01/2027. Títulos emitidos e integralizados até 31/12/2026 continuam isentos, inclusive se vendidos depois no mercado secundário.</li>
           <li><strong>Prazo mínimo de LCI e LCA:</strong> 6 meses; quando atreladas ao IPCA, 12 meses para LCA e 36 meses para LCI (Resolução CMN 5.215/2025).</li>
           <li><strong>FGC:</strong> CDB, LCI e LCA têm garantia de até R$ 250 mil por CPF e por instituição. Fundos de investimento não têm FGC.</li>
         </ul>
@@ -1106,22 +1156,26 @@
      *
      * O saldo é modelado como cotas × valor da cota (para CDB e LCI/LCA, o número de cotas
      * nunca muda). A cada dia útil a cota rende a taxa diária, menos 1/252 da taxa de
-     * administração nos fundos. No come-cotas, o IR do rendimento desde a última cobrança sai
-     * em cotas. No resgate: IOF sobre o rendimento, IR à alíquota da tabela sobre o que ainda
-     * não foi tributado e a diferença entre essa alíquota e a do come-cotas sobre o que já foi.
+     * administração nos fundos; esse rendimento só aparece na cota do dia útil seguinte.
+     * No come-cotas, o IR do rendimento ainda não tributado sai em cotas. No resgate: IOF sobre
+     * o rendimento e IR à alíquota da tabela sobre o rendimento sem o IOF, menos o IR que o
+     * come-cotas já antecipou para as cotas que restam.
      */
     function simularInvestimento(produto, cenario) {
       const valorInicial = Math.max(0, Number(cenario.valorInicial) || 0);
       const inicio = paraDia(cenario.dataInicio);
       const dias = Math.max(0, paraDia(cenario.dataResgate) - inicio);
       const taxaAdm = ehFundo(produto) ? Math.max(0, Number(produto.taxaAdm) || 0) / 100 : 0;
-      const fatorDia = 1 + taxaDiariaBruta(produto, cenario) - taxaAdm / 252;
+      const diariaBruta = taxaDiariaBruta(produto, cenario);
+      // Uma taxa de administração maior que o patrimônio do dia zera a cota, sem deixá-la negativa
+      const admDia = Math.min(taxaAdm / 252, 1 + diariaBruta);
+      const fatorDia = 1 + diariaBruta - admDia;
       const aliquotaComeCotas = (TIPOS[produto.tipo] && TIPOS[produto.tipo].comeCotas) || 0;
       const pagaIOF = TIPOS_COM_IOF.has(produto.tipo);
 
       let cota = 1;
       let cotas = valorInicial;
-      let cotaBase = 1; // cota da última tributação (aplicação ou come-cotas)
+      let tributadoPorCota = 0; // rendimento por cota que o come-cotas já tributou
       let diasUteis = 0;
       let irComeCotas = 0;
       let taxaAdmPaga = 0;
@@ -1135,16 +1189,24 @@
         const ganho = cotas * (cota - 1);
         const iof = pagaIOF ? percentualIOF(t) * Math.max(0, ganho) : 0;
         const aliquota = aliquotaIR(produto, t);
-        let ir;
-        if (aliquotaComeCotas > 0) {
-          const ganhoNaoTributado = cotas * (cota - cotaBase) - iof;
-          const ganhoJaTributado = cotas * (cotaBase - 1);
-          ir = aliquota * Math.max(0, ganhoNaoTributado)
-            + Math.max(0, aliquota - aliquotaComeCotas) * Math.max(0, ganhoJaTributado);
-        } else {
-          ir = aliquota * Math.max(0, ganho - iof);
-        }
+        const irAntecipado = aliquotaComeCotas * cotas * tributadoPorCota;
+        const ir = Math.max(0, aliquota * Math.max(0, ganho - iof) - irAntecipado);
         return { saldo, iof, ir, aliquota, liquido: saldo - iof - ir };
+      }
+
+      // Come-cotas sobre a cota de fechamento do dia. Antes de 30 dias da aplicação, o IOF que um
+      // resgate pagaria sai da base sem ser cobrado e volta na cobrança seguinte (IN RFB 1.585/2015,
+      // art. 9º, § 3º): por isso a base é o ganho total menos esse IOF e menos o já tributado.
+      function cobrarComeCotas(dia, t) {
+        const ganhoPorCota = cota - 1;
+        const iofPorCota = pagaIOF ? percentualIOF(t) * Math.max(0, ganhoPorCota) : 0;
+        const basePorCota = ganhoPorCota - iofPorCota - tributadoPorCota;
+        if (!(basePorCota > 0)) return;
+        const imposto = aliquotaComeCotas * basePorCota * cotas;
+        cotas -= imposto / cota;
+        tributadoPorCota += basePorCota;
+        irComeCotas += imposto;
+        comeCotas.push({ data: paraISO(dia), valor: imposto });
       }
 
       function registrarAmostra(t) {
@@ -1157,20 +1219,13 @@
       registrarAmostra(0);
       for (let k = 0; k < dias; k++) {
         const dia = inicio + k;
+        // Nunca no dia da aplicação (ainda sem rendimento); o dia do resgate fica fora do laço,
+        // porque nele o IR é cobrado no próprio resgate
+        if (aliquotaComeCotas > 0 && k > 0 && ehDataComeCotas(dia)) cobrarComeCotas(dia, k);
         if (ehDiaUtil(dia)) {
-          taxaAdmPaga += cotas * cota * taxaAdm / 252;
+          taxaAdmPaga += cotas * cota * admDia;
           cota *= fatorDia;
           diasUteis++;
-        }
-        if (aliquotaComeCotas > 0 && ehDataComeCotas(dia)) {
-          const rendimento = cotas * (cota - cotaBase);
-          if (rendimento > 0) {
-            const imposto = aliquotaComeCotas * rendimento;
-            cotas -= imposto / cota;
-            irComeCotas += imposto;
-            cotaBase = cota;
-            comeCotas.push({ data: paraISO(dia), valor: imposto });
-          }
         }
         registrarAmostra(k + 1);
       }
@@ -1179,9 +1234,11 @@
       const irTotal = irComeCotas + resgate.ir;
       const valorLiquido = resgate.liquido;
       const valorBruto = valorLiquido + resgate.iof + irTotal;
-      const rentLiquidaAnual = valorInicial > 0 && diasUteis > 0
-        ? Math.pow(valorLiquido / valorInicial, 252 / diasUteis) - 1
-        : 0;
+      // Sem valor aplicado ou sem dia útil não há o que anualizar (null aparece como "—")
+      let rentLiquidaAnual = null;
+      if (valorInicial > 0 && diasUteis > 0) {
+        rentLiquidaAnual = valorLiquido > 0 ? Math.pow(valorLiquido / valorInicial, 252 / diasUteis) - 1 : -1;
+      }
 
       return {
         valorAplicado: valorInicial,
@@ -1197,7 +1254,7 @@
         rendimentoLiquido: valorLiquido - valorInicial,
         rentLiquidaPeriodo: valorInicial > 0 ? valorLiquido / valorInicial - 1 : 0,
         rentLiquidaAnual,
-        rentRealAnual: (1 + rentLiquidaAnual) / (1 + cenario.ipca / 100) - 1,
+        rentRealAnual: rentLiquidaAnual === null ? null : (1 + rentLiquidaAnual) / (1 + cenario.ipca / 100) - 1,
         cdbEquivalente: cdbEquivalente(valorLiquido, valorInicial, dias, diasUteis, cenario.cdi),
         diasCorridos: dias,
         diasUteis,
@@ -1220,7 +1277,7 @@
           avisos.push("LCI e LCA exigem prazo mínimo de 6 meses (Resolução CMN 5.215/2025).");
         }
         if (produto.tributacao !== "5" && cenario.dataInicio >= "2027-01-01") {
-          avisos.push("Aplicação a partir de 2027: só títulos emitidos até 31/12/2026 continuam isentos. Os novos pagam 5% se o PL 6.155/2026 for sancionado.");
+          avisos.push("Aplicação a partir de 2027: só títulos emitidos e integralizados até 31/12/2026 continuam isentos. Os novos pagam 5% de IR (Lei 15.588/2026).");
         }
       }
       if (TIPOS_COM_IOF.has(produto.tipo) && dias < 30) {
@@ -1229,20 +1286,59 @@
       return avisos;
     }
 
+    // "sábado", "domingo" ou "feriado"; null em dia útil
+    function motivoDiaNaoUtil(dia) {
+      if (ehDiaUtil(dia)) return null;
+      const semana = new Date(dia * MS_DIA).getUTCDay();
+      if (semana === 0) return "domingo";
+      return semana === 6 ? "sábado" : "feriado";
+    }
+
+    function proximoDiaUtil(dia) {
+      let d = dia;
+      while (!ehDiaUtil(d)) d++;
+      return d;
+    }
+
+    // Aplicação ou resgate em dia sem expediente: na prática, a operação fica para o dia útil seguinte
+    function avisosDeData(cenario) {
+      const casos = [
+        ["A aplicação", "ela fica", cenario.dataInicio],
+        ["O resgate", "ele fica", cenario.dataResgate],
+      ];
+      const avisos = [];
+      for (const [sujeito, fica, iso] of casos) {
+        const motivo = motivoDiaNaoUtil(paraDia(iso));
+        if (!motivo) continue;
+        const seguinte = formatarData(paraISO(proximoDiaUtil(paraDia(iso))));
+        avisos.push(`${sujeito} cai num ${motivo} (${formatarData(iso)}). Na prática, ${fica} para ${seguinte}.`);
+      }
+      if (avisos.length) avisos.push("A simulação usa as datas escolhidas.");
+      return avisos;
+    }
+
     /* ========================================================================
        FORMATAÇÃO E ENTRADA DE NÚMEROS
        ======================================================================== */
     const fmtBRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
     const fmtNum2 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const fmtTaxa = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    // Até 4 casas: ao sair do campo, uma taxa como 0,375% aparece inteira, como o cálculo a usa
+    const fmtTaxa = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 4 });
     const fmtInt = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 
+    // Arredonda ao centavo antes de formatar: −0,001 vira "R$ 0,00", não "-R$ 0,00"
     function formatBRL(valor) {
-      return fmtBRL.format(isFinite(valor) ? valor : 0);
+      const centavos = isFinite(valor) ? Math.round(valor * 100) / 100 : 0;
+      return fmtBRL.format(centavos === 0 ? 0 : centavos);
     }
 
     function formatPct(fracao) {
       return fmtNum2.format(isFinite(fracao) ? fracao * 100 : 0) + "%";
+    }
+
+    // Rentabilidade anual: null (sem valor aplicado ou sem dia útil) aparece como "—"
+    function formatPctAnual(fracao) {
+      return fracao === null ? "—" : formatPct(fracao);
     }
 
     // Valor descontado, com sinal de menos; zero aparece como "R$ 0,00", não "-R$ 0,00"
@@ -1260,9 +1356,12 @@
 
     /**
      * Lê números em pt-BR ou en-US: "10.000,50" -> 10000.5 | "13,65" -> 13.65 | "1,234.56" -> 1234.56.
+     * Separador repetido é de milhar: "1.000.000" e "1,000,000" -> 1000000.
+     * Um único ponto seguido de 3 dígitos só é milhar em reais e com parte inteira de 1 a 3 dígitos
+     * sem zero à esquerda ("1.500" -> 1500, "0.500" -> 0.5); em taxas ele é sempre decimal.
      * Nenhum campo aceita valor negativo: "-5000" vale zero.
      */
-    function parseBRL(texto) {
+    function lerNumero(texto, pontoPodeSerMilhar) {
       if (typeof texto === "number") return isFinite(texto) ? Math.max(0, texto) : 0;
       if (!texto) return 0;
       if (/[-−]/.test(String(texto))) return 0;
@@ -1275,13 +1374,23 @@
           ? limpo.replace(/\./g, "").replace(",", ".")
           : limpo.replace(/,/g, "");
       } else if (temVirgula) {
-        limpo = limpo.replace(",", ".");
+        limpo = limpo.split(",").length > 2 ? limpo.replace(/,/g, "") : limpo.replace(",", ".");
       } else if (temPonto) {
         const partes = limpo.split(".");
-        if (partes.length > 2 || (partes.length === 2 && partes[1].length === 3)) limpo = limpo.replace(/\./g, "");
+        const milhar = partes.length > 2
+          || (pontoPodeSerMilhar && partes[1].length === 3 && /^[1-9]\d{0,2}$/.test(partes[0]));
+        if (milhar) limpo = limpo.replace(/\./g, "");
       }
       const n = parseFloat(limpo);
       return isFinite(n) ? Math.max(0, n) : 0;
+    }
+
+    function parseBRL(texto) {
+      return lerNumero(texto, true);
+    }
+
+    function parseTaxa(texto) {
+      return lerNumero(texto, false);
     }
 
     function textoTaxa(produto) {
@@ -1336,11 +1445,17 @@
 
     let estado = estadoPadrao();
 
+    // Só números de verdade: o isFinite global aceitaria null, "" e "7"
+    function numeroNaoNegativo(v) {
+      return typeof v === "number" && Number.isFinite(v) && v >= 0;
+    }
+
     // Aceita só produtos salvos com campos conhecidos; o resto volta ao padrão
     function produtoValido(p) {
       return p && TIPOS[p.tipo] && INDEXADORES[p.indexador]
         && Number.isInteger(p.id) && Number.isInteger(p.cor) && p.cor >= 0 && p.cor < CORES_SERIES.length
-        && isFinite(p.taxa) && isFinite(p.taxaAdm);
+        && numeroNaoNegativo(p.taxa) && numeroNaoNegativo(p.taxaAdm)
+        && (p.tributacao === undefined || p.tributacao === "isento" || p.tributacao === "5");
     }
 
     function carregarEstado() {
@@ -1350,17 +1465,18 @@
         const dados = JSON.parse(salvo);
         const base = estadoPadrao();
         const produtos = Array.isArray(dados.produtos) ? dados.produtos.filter(produtoValido).slice(0, MAX_PRODUTOS) : [];
-        const coresUnicas = new Set(produtos.map(p => p.cor)).size === produtos.length;
+        const unicos = campo => new Set(produtos.map(p => p[campo])).size === produtos.length;
         estado = {
           ...base,
-          valorInicial: isFinite(dados.valorInicial) ? Math.max(0, dados.valorInicial) : base.valorInicial,
+          valorInicial: numeroNaoNegativo(dados.valorInicial) ? dados.valorInicial : base.valorInicial,
           dataInicio: dataValida(dados.dataInicio) ? dados.dataInicio : base.dataInicio,
-          prazoQuantidade: Number.isInteger(dados.prazoQuantidade) ? dados.prazoQuantidade : base.prazoQuantidade,
+          prazoQuantidade: Number.isInteger(dados.prazoQuantidade) && dados.prazoQuantidade >= 1 ? dados.prazoQuantidade : base.prazoQuantidade,
           prazoUnidade: PRAZO_MAXIMO[dados.prazoUnidade] ? dados.prazoUnidade : base.prazoUnidade,
-          cdi: isFinite(dados.cdi) ? Math.max(0, dados.cdi) : base.cdi,
-          ipca: isFinite(dados.ipca) ? Math.max(0, dados.ipca) : base.ipca,
+          cdi: numeroNaoNegativo(dados.cdi) ? dados.cdi : base.cdi,
+          ipca: numeroNaoNegativo(dados.ipca) ? dados.ipca : base.ipca,
         };
-        if (produtos.length && coresUnicas) {
+        estado.prazoQuantidade = prazoEfetivo();
+        if (produtos.length && unicos("id") && unicos("cor")) {
           estado.produtos = produtos.map(p => ({ ...novoProduto(p.id, p.cor), ...p, nome: String(p.nome || "").slice(0, 60) }));
           estado.proximoId = Math.max(...produtos.map(p => p.id)) + 1;
         }
@@ -1404,6 +1520,7 @@
       cdi: document.getElementById("cdi"),
       ipca: document.getElementById("ipca"),
       resumoPrazo: document.getElementById("resumoPrazo"),
+      avisoDatas: document.getElementById("avisoDatas"),
       listaProdutos: document.getElementById("listaProdutos"),
       btnAdicionar: document.getElementById("btnAdicionar"),
       contadorProdutos: document.getElementById("contadorProdutos"),
@@ -1419,6 +1536,7 @@
       chartSvg: document.getElementById("chartSvg"),
       chartTooltip: document.getElementById("chartTooltip"),
       chartLegenda: document.getElementById("chartLegenda"),
+      chartAnuncio: document.getElementById("chartAnuncio"),
       detalhes: document.getElementById("detalhes"),
       btnReset: document.getElementById("btnReset"),
       btnPrint: document.getElementById("btnPrint"),
@@ -1451,8 +1569,9 @@
       return select;
     }
 
+    // Com controle, o rótulo é um <label> ligado a ele; sem controle (texto fixo), um <span>
     function campo(rotulo, controle, idAlvo) {
-      const label = criar("label", { class: "form-label", text: rotulo });
+      const label = criar(idAlvo ? "label" : "span", { class: "form-label", text: rotulo });
       if (idAlvo) label.htmlFor = idAlvo;
       return criar("div", { class: "form-group" }, [label, controle]);
     }
@@ -1462,10 +1581,11 @@
       const input = criar("input", {
         class: "input-field", type: "text", inputMode: "decimal", id, value: fmtTaxa.format(valor),
       });
-      input.style.paddingRight = `${sufixo.length * 7 + 18}px`; // espaço só para o sufixo
+      // Espaço só para o sufixo, em rem para acompanhar o tamanho de fonte escolhido no navegador
+      input.style.paddingRight = `calc(${(sufixo.length * 0.45).toFixed(2)}rem + 18px)`;
       let atual = valor;
       input.addEventListener("input", () => {
-        atual = parseBRL(input.value);
+        atual = parseTaxa(input.value);
         aoMudar(atual);
       });
       input.addEventListener("blur", () => {
@@ -1476,9 +1596,13 @@
     }
 
     function mudarTipo(produto, novoTipo) {
-      const eraFundo = ehFundo(produto);
+      const anterior = TIPOS[produto.tipo];
       produto.tipo = novoTipo;
-      if (TIPOS[novoTipo].fundo && !eraFundo) produto.taxaAdm = TIPOS[novoTipo].taxaAdmPadrao;
+      // Taxa de administração ainda no padrão do tipo anterior passa ao padrão do novo fundo;
+      // uma taxa digitada pelo usuário fica
+      if (TIPOS[novoTipo].fundo && (!anterior.fundo || produto.taxaAdm === anterior.taxaAdmPadrao)) {
+        produto.taxaAdm = TIPOS[novoTipo].taxaAdmPadrao;
+      }
       if (novoTipo === "fundo_acoes" && produto.indexador !== "pre") {
         produto.indexador = "pre";
         produto.taxa = 15;
@@ -1488,7 +1612,8 @@
     function criarCartaoProduto(produto) {
       const cor = CORES_SERIES[produto.cor];
       const prefixo = `p${produto.id}`;
-      const cartao = criar("div", { class: "produto" });
+      // Grupo com o nome do investimento: os rótulos repetidos ("Tipo", "Taxa") ficam identificáveis
+      const cartao = criar("div", { class: "produto", attrs: { role: "group" } });
       cartao.style.borderLeftColor = cor;
 
       // Linha do topo: chave de cor (a mesma do gráfico), nome e remover
@@ -1499,18 +1624,27 @@
         placeholder: descricaoProduto(produto), maxLength: 60,
         attrs: { "aria-label": "Nome do investimento (opcional)" },
       });
+      const remover = criar("button", {
+        class: "btn-icone", type: "button", text: "×", title: "Remover investimento", id: `${prefixo}-remover`,
+      });
+      const rotularCartao = () => {
+        const nomeAtual = nomeExibido(produto);
+        cartao.setAttribute("aria-label", nomeAtual);
+        remover.setAttribute("aria-label", `Remover ${nomeAtual}`);
+      };
+      rotularCartao();
       nome.addEventListener("input", () => {
         produto.nome = nome.value;
+        rotularCartao();
         atualizar();
-      });
-      const remover = criar("button", {
-        class: "btn-icone", type: "button", text: "×", title: "Remover investimento",
-        attrs: { "aria-label": "Remover investimento" },
       });
       remover.disabled = estado.produtos.length <= 1;
       remover.addEventListener("click", () => {
+        const indice = estado.produtos.findIndex(p => p.id === produto.id);
         estado.produtos = estado.produtos.filter(p => p.id !== produto.id);
-        renderizarProdutos();
+        // O foco vai para o investimento que ocupou o lugar do removido (ou o anterior, se era o último)
+        const vizinho = estado.produtos[Math.min(indice, estado.produtos.length - 1)];
+        renderizarProdutos(vizinho ? `p${vizinho.id}-nome` : null);
         atualizar();
       });
       cartao.append(criar("div", { class: "produto-topo" }, [chave, nome, remover]));
@@ -1520,7 +1654,7 @@
       selTipo.title = TIPOS[produto.tipo].rotulo;
       selTipo.addEventListener("change", () => {
         mudarTipo(produto, selTipo.value);
-        renderizarProdutos();
+        renderizarProdutos(selTipo.id);
         atualizar();
       });
       let campoIndexador;
@@ -1531,7 +1665,7 @@
         selIndexador.addEventListener("change", () => {
           produto.indexador = selIndexador.value;
           produto.taxa = INDEXADORES[produto.indexador].padrao;
-          renderizarProdutos();
+          renderizarProdutos(selIndexador.id);
           atualizar();
         });
         campoIndexador = campo("Rentabilidade", selIndexador, selIndexador.id);
@@ -1543,6 +1677,7 @@
       const taxa = campoPercentual(`${prefixo}-taxa`, produto.taxa, sufixo, valor => {
         produto.taxa = valor;
         nome.placeholder = descricaoProduto(produto);
+        rotularCartao();
         atualizar();
       });
       const rotuloTaxa = ehFundo(produto) ? "Rentab. da carteira" : "Taxa contratada";
@@ -1559,7 +1694,7 @@
           ["isento", "Isenta (até 2026)"],
           ["5", "5% (2027 em diante)"],
         ], produto.tributacao);
-        selTrib.title = "Isenta: título emitido até 31/12/2026. 5%: emitido a partir de 01/01/2027 (PL 6.155/2026).";
+        selTrib.title = "Isenta: título emitido e integralizado até 31/12/2026. 5%: emitido a partir de 01/01/2027 (Lei 15.588/2026).";
         selTrib.addEventListener("change", () => {
           produto.tributacao = selTrib.value;
           atualizar();
@@ -1570,18 +1705,22 @@
       }
       cartao.append(criar("div", { class: "grid-2" }, [campo(rotuloTaxa, taxa.wrap, taxa.input.id), extra]));
 
-      const aviso = criar("p", { class: "form-warning", attrs: { role: "note" } });
+      const aviso = criar("p", { class: "form-warning", attrs: { role: "note", "aria-live": "polite" } });
       cartao.append(aviso);
       refsProdutos.set(produto.id, { aviso });
       return cartao;
     }
 
-    function renderizarProdutos() {
+    // Recria os cartões. idFoco devolve o foco ao controle de mesmo id, que o teclado perderia
+    // quando o cartão em que ele estava é substituído
+    function renderizarProdutos(idFoco) {
       refsProdutos.clear();
       el.listaProdutos.replaceChildren();
       estado.produtos.forEach(produto => el.listaProdutos.append(criarCartaoProduto(produto)));
       el.btnAdicionar.disabled = estado.produtos.length >= MAX_PRODUTOS;
       el.contadorProdutos.textContent = `${estado.produtos.length} de ${MAX_PRODUTOS}`;
+      const alvo = idFoco ? document.getElementById(idFoco) : null;
+      if (alvo && typeof alvo.focus === "function") alvo.focus();
     }
 
     /* ========================================================================
@@ -1602,8 +1741,13 @@
         el.kpiVantagemSub.textContent = `sobre ${nomeExibido(segundo.produto)} (${formatBRL(segundo.r.valorLiquido)})`;
       }
 
-      el.kpiRentAnual.textContent = `${formatPct(melhor.r.rentLiquidaAnual)} a.a.`;
-      el.kpiRentSub.textContent = `Real: ${formatPct(melhor.r.rentRealAnual)} a.a., com IPCA de ${fmtTaxa.format(cenario.ipca)}%`;
+      if (melhor.r.rentLiquidaAnual === null) {
+        el.kpiRentAnual.textContent = "—";
+        el.kpiRentSub.textContent = "Sem valor aplicado ou sem dia útil no prazo";
+      } else {
+        el.kpiRentAnual.textContent = `${formatPct(melhor.r.rentLiquidaAnual)} a.a.`;
+        el.kpiRentSub.textContent = `Real: ${formatPct(melhor.r.rentRealAnual)} a.a., com IPCA de ${fmtTaxa.format(cenario.ipca)}%`;
+      }
     }
 
     function renderizarRanking(ranking) {
@@ -1620,8 +1764,8 @@
           <td><strong>${formatBRL(r.valorLiquido)}</strong>${i > 0 ? `<div class="sub">${formatBRL(diferenca)}</div>` : ""}</td>
           <td>${formatBRL(r.rendimentoLiquido)}</td>
           <td>${formatBRL(r.irTotal + r.iof)}</td>
-          <td>${formatPct(r.rentLiquidaAnual)}</td>
-          <td>${formatPct(r.rentRealAnual)}</td>
+          <td>${formatPctAnual(r.rentLiquidaAnual)}</td>
+          <td>${formatPctAnual(r.rentRealAnual)}</td>
           <td>${r.cdbEquivalente === null ? "—" : fmtNum2.format(r.cdbEquivalente) + "%"}</td>
         </tr>`;
       }).join("");
@@ -1663,10 +1807,15 @@
       for (const produto of estado.produtos) {
         const refs = refsProdutos.get(produto.id);
         if (!refs) continue;
-        const avisos = avisosDoProduto(produto, cenario);
-        refs.aviso.textContent = avisos.join(" ");
-        refs.aviso.classList.toggle("visible", avisos.length > 0);
+        mostrarAviso(refs.aviso, avisosDoProduto(produto, cenario));
       }
+    }
+
+    // Só reescreve o texto quando ele muda, para o leitor de tela não repetir o aviso a cada tecla
+    function mostrarAviso(elemento, avisos) {
+      const texto = avisos.join(" ");
+      if (elemento.textContent !== texto) elemento.textContent = texto;
+      elemento.classList.toggle("visible", avisos.length > 0);
     }
 
     /* ========================================================================
@@ -1678,21 +1827,42 @@
       if (maximo - minimo < 1e-9) maximo = minimo + 1;
       const bruto = (maximo - minimo) / alvo;
       const magnitude = Math.pow(10, Math.floor(Math.log10(bruto)));
-      const passo = [1, 2, 2.5, 5, 10].map(m => m * magnitude).find(s => s >= bruto);
+      // Passo mínimo de 1 centavo: abaixo disso os rótulos em reais se repetiriam
+      const passo = Math.max(0.01, [1, 2, 2.5, 5, 10].map(m => m * magnitude).find(s => s >= bruto));
       return { min: Math.floor(minimo / passo) * passo, max: Math.ceil(maximo / passo) * passo, passo };
     }
 
+    // Casas decimais de um número como 0,025 (3) ou 2.000 (0)
+    function casasDecimais(x) {
+      for (let c = 0; c < 8; c++) {
+        const escalado = x * Math.pow(10, c);
+        if (Math.abs(escalado - Math.round(escalado)) < 1e-6) return c;
+      }
+      return 8;
+    }
+
+    // Abrevia em "mi" ou "mil" só quando até duas casas distinguem um passo do seguinte;
+    // senão escreve o valor inteiro em reais (com centavos se o passo tiver fração)
     function formatarEixoY(valor, passo) {
-      const casas = (limite, base) => (passo >= limite ? 0 : passo >= limite / 10 ? 1 : 2) + base;
-      if (Math.abs(valor) >= 1e6) {
-        const f = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: casas(1e6, 0) });
-        return `R$ ${f.format(valor / 1e6)} mi`;
+      for (const [divisor, unidade] of [[1e6, "mi"], [1e3, "mil"]]) {
+        const casas = casasDecimais(passo / divisor);
+        if (Math.abs(valor) >= divisor && casas <= 2) {
+          const f = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: casas });
+          return `R$ ${f.format(valor / divisor)} ${unidade}`;
+        }
       }
-      if (Math.abs(valor) >= 1e3) {
-        const f = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: casas(1e3, 0) });
-        return `R$ ${f.format(valor / 1e3)} mil`;
-      }
-      return `R$ ${fmtInt.format(valor)}`;
+      const casas = casasDecimais(passo) > 0 ? 2 : 0;
+      const f = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+      return `R$ ${f.format(valor)}`;
+    }
+
+    // Linhas de grade do eixo Y; cada valor sai de min + i × passo, sem acumular erro de soma
+    function rotulosEixoY(escala) {
+      const quantidade = Math.round((escala.max - escala.min) / escala.passo) + 1;
+      return Array.from({ length: quantidade }, (_, i) => {
+        const valor = escala.min + i * escala.passo;
+        return { valor, rotulo: formatarEixoY(valor, escala.passo) };
+      });
     }
 
     function ticksTempo(inicioISO, dias, maxTicks) {
@@ -1722,9 +1892,6 @@
       const W = Math.max(300, largura);
       const estreito = W < 520;
       const H = estreito ? 260 : 320;
-      const pad = { top: 14, right: 14, bottom: 32, left: estreito ? 62 : 74 };
-      const plotW = W - pad.left - pad.right;
-      const plotH = H - pad.top - pad.bottom;
       el.chartSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       esconderTooltip();
 
@@ -1746,14 +1913,20 @@
         }
       }
       const escala = escalaBonita(minimo, maximo, estreito ? 4 : 5);
+      const linhasY = rotulosEixoY(escala);
+      // Margem esquerda do tamanho do maior rótulo (≈ 6,3 px por caractere em fonte de 11 px)
+      const maiorRotulo = Math.max(...linhasY.map(l => l.rotulo.length));
+      const pad = { top: 14, right: 14, bottom: 32, left: Math.max(estreito ? 62 : 74, Math.ceil(maiorRotulo * 6.3) + 12) };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
       const sx = t => pad.left + (t / dias) * plotW;
       const sy = v => pad.top + plotH - ((v - escala.min) / (escala.max - escala.min)) * plotH;
 
       const partes = [];
-      for (let v = escala.min; v <= escala.max + escala.passo / 2; v += escala.passo) {
-        const y = sy(v).toFixed(1);
+      for (const { valor, rotulo } of linhasY) {
+        const y = sy(valor).toFixed(1);
         partes.push(`<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e7e7e7" stroke-width="1"/>`);
-        partes.push(`<text x="${pad.left - 8}" y="${(sy(v) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#64748b" style="font-variant-numeric: tabular-nums">${formatarEixoY(v, escala.passo)}</text>`);
+        partes.push(`<text x="${pad.left - 8}" y="${(sy(valor) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#64748b" style="font-variant-numeric: tabular-nums">${rotulo}</text>`);
       }
       const baseY = (pad.top + plotH).toFixed(1);
       partes.push(`<line x1="${pad.left}" y1="${baseY}" x2="${W - pad.right}" y2="${baseY}" stroke="#c2c2c2" stroke-width="1"/>`);
@@ -1816,10 +1989,12 @@
       ).join("");
 
       const dataISO = paraISO(paraDia(g.cenario.dataInicio) + dia);
-      const linhas = [...pontos].sort((a, b) => b.valor - a.valor).map(({ produto, valor }) =>
+      const titulo = `Resgate em ${formatarData(dataISO)} · ${plural(dia, "dia", "dias")}`;
+      const ordenados = [...pontos].sort((a, b) => b.valor - a.valor);
+      const linhas = ordenados.map(({ produto, valor }) =>
         `<div class="tt-linha"><span class="chave" style="background:${CORES_SERIES[produto.cor]}"></span><strong>${formatBRL(valor)}</strong><span class="tt-nome">${escaparHTML(nomeExibido(produto))}</span></div>`
       ).join("");
-      el.chartTooltip.innerHTML = `<div class="tt-titulo">Resgate em ${formatarData(dataISO)} · ${plural(dia, "dia", "dias")}</div>${linhas}`;
+      el.chartTooltip.innerHTML = `<div class="tt-titulo">${titulo}</div>${linhas}`;
       el.chartTooltip.classList.add("visible");
 
       // Posiciona o tooltip dentro do gráfico, do lado com mais espaço
@@ -1830,6 +2005,9 @@
       if (esquerda + larguraTip > larguraWrap - 4) esquerda = xPx - larguraTip - 14;
       el.chartTooltip.style.left = Math.max(4, esquerda) + "px";
       el.chartTooltip.style.top = "8px";
+
+      // Texto do ponto para leitor de tela (o tooltip é só visual)
+      return `${titulo}: ${ordenados.map(({ produto, valor }) => `${nomeExibido(produto)}, ${formatBRL(valor)}`).join("; ")}`;
     }
 
     function esconderTooltip() {
@@ -1858,30 +2036,39 @@
       hit.addEventListener("touchmove", e => {
         if (e.touches && e.touches[0]) mover(e.touches[0].clientX);
       }, { passive: true });
-      hit.addEventListener("touchend", esconderTooltip);
     }
 
-    // Teclado: as setas percorrem as datas do gráfico
+    // No celular, o tooltip continua visível ao soltar o dedo e some ao tocar fora do gráfico
+    window.addEventListener("touchstart", e => {
+      if (!el.chartWrapper.contains(e.target)) esconderTooltip();
+    }, { passive: true });
+
+    // Teclado: as setas percorrem as datas do gráfico, e o leitor de tela lê o ponto escolhido
     el.chartWrapper.addEventListener("keydown", e => {
       if (!grafico || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
       e.preventDefault();
       const ultimo = grafico.amostras.length - 1;
       const atual = grafico.indice < 0 ? ultimo : grafico.indice;
-      mostrarPonto(Math.max(0, Math.min(ultimo, atual + (e.key === "ArrowRight" ? 1 : -1))));
+      el.chartAnuncio.textContent = mostrarPonto(Math.max(0, Math.min(ultimo, atual + (e.key === "ArrowRight" ? 1 : -1))));
     });
     el.chartWrapper.addEventListener("blur", esconderTooltip);
 
     /* ========================================================================
        ATUALIZAÇÃO GERAL
        ======================================================================== */
+    // Último cálculo, para redesenhar só o gráfico quando a janela muda de tamanho
+    let ultimoCalculo = null;
+
     function atualizar() {
       const cenario = cenarioAtual();
       const dias = paraDia(cenario.dataResgate) - paraDia(cenario.dataInicio);
       const diasUteis = contarDiasUteis(cenario.dataInicio, cenario.dataResgate);
       el.resumoPrazo.textContent = `Resgate em ${formatarData(cenario.dataResgate)} · ${plural(dias, "dia corrido", "dias corridos")} · ${plural(diasUteis, "dia útil", "dias úteis")}`;
+      mostrarAviso(el.avisoDatas, avisosDeData(cenario));
 
       const resultados = estado.produtos.map(produto => ({ produto, r: simularInvestimento(produto, cenario) }));
       const ranking = [...resultados].sort((a, b) => b.r.valorLiquido - a.r.valorLiquido);
+      ultimoCalculo = { resultados, cenario };
 
       atualizarAvisos(cenario);
       renderizarKPIs(ranking, cenario);
@@ -1903,9 +2090,9 @@
       el.ipca.value = fmtTaxa.format(estado.ipca);
     }
 
-    function ligarCampoNumerico(input, chave, formatador) {
+    function ligarCampoNumerico(input, chave, ler, formatador) {
       input.addEventListener("input", () => {
-        estado[chave] = parseBRL(input.value);
+        estado[chave] = ler(input.value);
         atualizar();
       });
       input.addEventListener("blur", () => {
@@ -1913,9 +2100,9 @@
       });
     }
 
-    ligarCampoNumerico(el.valorInicial, "valorInicial", fmtNum2);
-    ligarCampoNumerico(el.cdi, "cdi", fmtTaxa);
-    ligarCampoNumerico(el.ipca, "ipca", fmtTaxa);
+    ligarCampoNumerico(el.valorInicial, "valorInicial", parseBRL, fmtNum2);
+    ligarCampoNumerico(el.cdi, "cdi", parseTaxa, fmtTaxa);
+    ligarCampoNumerico(el.ipca, "ipca", parseTaxa, fmtTaxa);
 
     function aoMudarData() {
       if (!dataValida(el.dataInicio.value)) return;
@@ -1924,6 +2111,10 @@
     }
     el.dataInicio.addEventListener("input", aoMudarData);
     el.dataInicio.addEventListener("change", aoMudarData);
+    // Data apagada ou fora de 1900–2200: ao sair, o campo volta à data que o cálculo usa
+    el.dataInicio.addEventListener("blur", () => {
+      if (el.dataInicio.value !== estado.dataInicio) el.dataInicio.value = estado.dataInicio;
+    });
 
     el.prazoQuantidade.addEventListener("input", () => {
       const n = parseInt(el.prazoQuantidade.value, 10);
@@ -1940,6 +2131,9 @@
     el.prazoUnidade.addEventListener("change", () => {
       if (!PRAZO_MAXIMO[el.prazoUnidade.value]) return;
       estado.prazoUnidade = el.prazoUnidade.value;
+      // O máximo muda com a unidade (100 dias cabem, 100 anos viram 50): o campo mostra o prazo usado
+      estado.prazoQuantidade = prazoEfetivo();
+      el.prazoQuantidade.value = String(estado.prazoQuantidade);
       atualizar();
     });
 
@@ -1947,8 +2141,9 @@
       if (estado.produtos.length >= MAX_PRODUTOS) return;
       const usadas = new Set(estado.produtos.map(p => p.cor));
       const cor = CORES_SERIES.findIndex((_, i) => !usadas.has(i));
-      estado.produtos.push(novoProduto(estado.proximoId++, cor));
-      renderizarProdutos();
+      const produto = novoProduto(estado.proximoId++, cor);
+      estado.produtos.push(produto);
+      renderizarProdutos(`p${produto.id}-nome`);
       atualizar();
     });
 
@@ -1964,7 +2159,9 @@
     let esperaRedimensionar = 0;
     window.addEventListener("resize", () => {
       clearTimeout(esperaRedimensionar);
-      esperaRedimensionar = setTimeout(atualizar, 150);
+      esperaRedimensionar = setTimeout(() => {
+        if (ultimoCalculo) renderizarGrafico(ultimoCalculo.resultados, ultimoCalculo.cenario);
+      }, 150);
     });
 
     /* ========================================================================

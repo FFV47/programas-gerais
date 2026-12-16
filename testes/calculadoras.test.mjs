@@ -1,7 +1,7 @@
 // Testes das calculadoras HTML (PGBL, salário bruto e investimentos), sem navegador.
 //
 // Rodar a partir da raiz do repositório:
-//     node --test tests/calculadoras.test.mjs
+//     node --test testes/calculadoras.test.mjs
 //
 // Cada teste carrega o <script> inline do HTML num contexto vm com um DOM
 // mínimo: getElementById devolve um elemento falso que guarda value,
@@ -468,6 +468,10 @@ test('Investimentos: IOF regressivo segue o anexo do Decreto 6.306/2007', () => 
   for (const [dias, p] of Object.entries(casos)) {
     assert.equal(inv.rodar(`percentualIOF(${dias})`), p, `${dias} dias`);
   }
+  // O anexo inteiro segue a regra de 1% ao dia, truncada: floor((30 − dias) × 100 / 30)
+  for (let dias = 1; dias <= 29; dias++) {
+    assert.equal(inv.rodar(`percentualIOF(${dias})`), Math.floor((30 - dias) * 100 / 30) / 100, `${dias} dias`);
+  }
 });
 
 test('Investimentos: data de resgate soma dias, meses (respeitando o fim do mês) e anos', () => {
@@ -550,6 +554,9 @@ test('Investimentos: fundo sem taxa e sem come-cotas no período rende igual ao 
   const comTaxa = inv.simular({ tipo: 'fundo_lp', indexador: 'cdi', taxa: 100, taxaAdm: 1 }, cenario);
   assert.ok(comTaxa.valorLiquido < fundo.valorLiquido);
   assert.ok(comTaxa.taxaAdmPaga > 0);
+  const n = inv.rodar("contarDiasUteis('2027-06-01', '2027-10-01')");
+  const diaria = 1.1365 ** (1 / 252) - 1;
+  quase(comTaxa.valorBruto, 10000 * (1 + diaria - 0.01 / 252) ** n, 1e-6, 'taxa de adm. sobre o patrimônio, por dia útil');
 });
 
 test('Investimentos: come-cotas no último dia útil de maio e novembro, 15% no longo prazo e 20% no curto', () => {
@@ -557,7 +564,8 @@ test('Investimentos: come-cotas no último dia útil de maio e novembro, 15% no 
   const cenario = { ...CENARIO_2027, dataInicio: '2027-01-04', dataResgate: '2028-01-04' };
   const lp = inv.simular({ tipo: 'fundo_lp', indexador: 'pre', taxa: 12, taxaAdm: 0 }, cenario);
   assert.deepEqual(lp.comeCotas.map(c => c.data), ['2027-05-31', '2027-11-30']);
-  const n1 = inv.rodar("contarDiasUteis('2027-01-04', '2027-06-01')"); // inclui o rendimento do dia 31/5
+  // A cota de fechamento de 31/5 rende até o dia útil anterior: o CDI de 31/5 só entra na cota de 1º/6
+  const n1 = inv.rodar("contarDiasUteis('2027-01-04', '2027-05-31')");
   const ganho1 = 10000 * (1.12 ** (n1 / 252) - 1);
   quase(lp.comeCotas[0].valor, 0.15 * ganho1, 1e-9, '1º come-cotas LP');
 
@@ -578,9 +586,10 @@ test('Investimentos: come-cotas antecipa o IR e deixa o fundo atrás do CDB de m
   assert.equal(fundo.comeCotas.length, 4);
   assert.ok(fundo.valorLiquido < cdb.valorLiquido, 'come-cotas custa rendimento');
   // Com alíquota final de 15%, igual à do come-cotas, cada período entre cobranças multiplica
-  // o saldo líquido por 0,85 × g + 0,15, sendo g o fator do CDI no período
+  // o saldo líquido por 0,85 × g + 0,15, sendo g o fator do CDI no período. Cada cobrança usa a
+  // cota de fechamento do dia, que ainda não tem o rendimento desse dia.
   const diaria = 1.1365 ** (1 / 252) - 1;
-  const limites = ['2027-01-01', '2027-06-01', '2027-12-01', '2028-06-01', '2028-12-01', '2029-01-01'];
+  const limites = ['2027-01-01', '2027-05-31', '2027-11-30', '2028-05-31', '2028-11-30', '2029-01-01'];
   let esperado = 10000;
   for (let i = 0; i < limites.length - 1; i++) {
     const n = inv.rodar(`contarDiasUteis('${limites[i]}', '${limites[i + 1]}')`);
@@ -639,6 +648,10 @@ test('Investimentos: avisa prazo mínimo da LCI/LCA e IOF antes de 30 dias', () 
   assert.match(avisos({ tipo: 'isento', indexador: 'ipca', taxa: 6 }, '2027-07-01'), /IPCA/);
   assert.match(avisos({ tipo: 'cdb', indexador: 'cdi', taxa: 100 }, '2027-01-20'), /IOF/);
   assert.equal(avisos({ tipo: 'cdb', indexador: 'cdi', taxa: 100 }, '2027-03-01'), '');
+  // Aplicação em 2027 marcada como isenta: a Lei 15.588/2026 já foi publicada (DOU de 16/12/2026)
+  const isenta2027 = avisos({ tipo: 'isento', indexador: 'cdi', taxa: 92, tributacao: 'isento' }, '2027-07-01');
+  assert.match(isenta2027, /Lei 15\.588\/2026/);
+  assert.doesNotMatch(isenta2027, /for sancionad/);
 });
 
 test('Investimentos: tabela ordena do maior para o menor líquido e destaca o melhor', () => {
@@ -670,4 +683,205 @@ test('Investimentos: campos globais recalculam e valor negativo vale zero', () =
   assert.match(inv.el('resumoPrazo').textContent, /251 dias úteis/);
   inv.digitar('valorInicial', '-5000');
   assert.equal(semEspacosEspeciais(inv.el('kpiMelhorValor').textContent), 'R$ 0,00');
+});
+
+/* --------------------------------------------------------------------------
+   Investimentos: correções da revisão de dez/2026
+   -------------------------------------------------------------------------- */
+
+const FUNDO_LP_CDI = { tipo: 'fundo_lp', indexador: 'cdi', taxa: 100, taxaAdm: 0 };
+const FUNDO_CP_CDI = { tipo: 'fundo_cp', indexador: 'cdi', taxa: 100, taxaAdm: 0 };
+const CDB_CDI = { tipo: 'cdb', indexador: 'cdi', taxa: 100 };
+
+test('Investimentos: come-cotas não incide no dia da aplicação nem no dia do resgate', () => {
+  const inv = carregarInvestimentos();
+  // Aplicação em 31/5: a cota de fechamento desse dia é a própria cota de compra, sem rendimento
+  const noDia = inv.simular(FUNDO_LP_CDI, { ...CENARIO_2027, dataInicio: '2027-05-31', dataResgate: '2028-05-31' });
+  assert.deepEqual(noDia.comeCotas.map(c => c.data), ['2027-11-30']);
+  // Aplicação no sábado 29/5: só começa a render na segunda, 31/5
+  const sabado = inv.simular(FUNDO_LP_CDI, { ...CENARIO_2027, dataInicio: '2027-05-29', dataResgate: '2027-06-01' });
+  assert.equal(sabado.comeCotas.length, 0);
+  // Sem come-cotas no período, o fundo sem taxa rende o mesmo que o CDB
+  const cenario = { ...CENARIO_2027, dataInicio: '2027-05-31', dataResgate: '2027-06-01' };
+  quase(inv.simular(FUNDO_LP_CDI, cenario).valorLiquido, inv.simular(CDB_CDI, cenario).valorLiquido, 1e-9);
+});
+
+test('Investimentos: come-cotas antes de 30 dias tira da base o IOF provisionado (IN RFB 1.585/2015, art. 9º, § 3º)', () => {
+  const inv = carregarInvestimentos();
+  const cenario = { ...CENARIO_2027, dataInicio: '2027-05-25', dataResgate: '2027-06-01' };
+  const fundo = inv.simular(FUNDO_LP_CDI, cenario);
+  const diaria = 1.1365 ** (1 / 252) - 1;
+  // Até a cota de 31/5 rendem 25, 26 e 28/5 (27/5 é Corpus Christi); 31/5 rende depois da cobrança
+  const g1 = (1 + diaria) ** 3 - 1;
+  const baseComeCotas = 10000 * g1 * (1 - 0.80);      // 6 dias: um resgate pagaria 80% de IOF
+  const irComeCotas = 0.15 * baseComeCotas;
+  const cotas = 10000 - irComeCotas / (1 + g1);
+  const saldo = cotas * (1 + diaria) ** 4;
+  const ganho = saldo - cotas;
+  const iof = 0.76 * ganho;                            // resgate em 7 dias
+  // No resgate, o IR de 22,5% vale para todo o ganho sem o IOF; desconta-se o que o come-cotas já antecipou
+  const irResgate = 0.225 * (ganho - iof) - 0.15 * cotas * g1 * (1 - 0.80);
+  assert.equal(fundo.comeCotas.length, 1);
+  quase(fundo.irComeCotas, irComeCotas, 1e-9, 'IR do come-cotas');
+  quase(fundo.iof, iof, 1e-9, 'IOF');
+  quase(fundo.irResgate, irResgate, 1e-9, 'IR no resgate');
+  quase(fundo.valorLiquido, saldo - iof - irResgate, 1e-9, 'líquido');
+});
+
+test('Investimentos: impostos nunca passam do rendimento, mesmo com come-cotas e IOF juntos', () => {
+  const inv = carregarInvestimentos();
+  for (const inicio of ['2027-05-17', '2027-05-25', '2027-05-28', '2027-05-29', '2027-05-31', '2027-11-26', '2027-11-30']) {
+    for (const prazo of [1, 2, 5, 7, 10, 20, 29, 30, 45]) {
+      const dataResgate = inv.rodar(`calcularDataResgate('${inicio}', ${prazo}, 'dias')`);
+      const cenario = { ...CENARIO_2027, dataInicio: inicio, dataResgate };
+      const cdb = inv.simular(CDB_CDI, cenario);
+      for (const produto of [FUNDO_LP_CDI, FUNDO_CP_CDI]) {
+        const r = inv.simular(produto, cenario);
+        const caso = `${produto.tipo} de ${inicio} a ${dataResgate}`;
+        assert.ok(r.iof + r.irTotal <= r.rendimentoBruto + 1e-9, `${caso}: impostos acima do rendimento`);
+        assert.ok(r.valorLiquido >= 10000, `${caso}: prejuízo com taxa positiva`);
+        // Sem taxa de administração, o fundo só se afasta do CDB pelo rendimento das cotas que o come-cotas leva
+        quase(r.valorLiquido, cdb.valorLiquido, 0.05, `${caso}: líquido longe do CDB`);
+      }
+    }
+  }
+});
+
+test('Investimentos: ponto com 3 casas é decimal em taxas e em "0.xxx"; milhar só em reais', () => {
+  const inv = carregarInvestimentos();
+  const taxa = t => inv.rodar(`parseTaxa(${JSON.stringify(t)})`);
+  const reais = t => inv.rodar(`parseBRL(${JSON.stringify(t)})`);
+  assert.equal(taxa('0.125'), 0.125);
+  assert.equal(taxa('13.650'), 13.65);
+  assert.equal(taxa('13,65'), 13.65);
+  assert.equal(taxa('-1'), 0);
+  assert.equal(reais('0.500'), 0.5);
+  assert.equal(reais('1.500'), 1500);
+  assert.equal(reais('10.000,50'), 10000.5);
+  assert.equal(reais('1,234.56'), 1234.56);
+  assert.equal(reais('1.000.000'), 1000000);
+  assert.equal(reais('1,000,000'), 1000000);
+  // O campo de CDI usa a leitura de taxa
+  inv.digitar('cdi', '13.650');
+  assert.equal(inv.rodar('estado.cdi'), 13.65);
+});
+
+test('Investimentos: sem valor aplicado ou sem dia útil, a rentabilidade anual aparece como "—"', () => {
+  const inv = carregarInvestimentos();
+  const zero = inv.simular(CDB_CDI, { ...CENARIO_2027, valorInicial: 0 });
+  assert.equal(zero.rentLiquidaAnual, null);
+  assert.equal(zero.rentRealAnual, null);
+  // Sábado a domingo: nenhum dia útil
+  const fimDeSemana = inv.simular(CDB_CDI, { ...CENARIO_2027, dataInicio: '2027-01-02', dataResgate: '2027-01-03' });
+  assert.equal(fimDeSemana.rentRealAnual, null);
+  inv.digitar('valorInicial', '0');
+  assert.equal(inv.el('kpiRentAnual').textContent, '—');
+  assert.doesNotMatch(inv.el('rankingCorpo').innerHTML, /-\d+,\d+%/);
+});
+
+test('Investimentos: taxa de administração maior que o rendimento zera a cota sem deixá-la negativa', () => {
+  const inv = carregarInvestimentos();
+  const r = inv.simular({ tipo: 'fundo_lp', indexador: 'cdi', taxa: 0, taxaAdm: 30000 },
+    { ...CENARIO_2027, dataInicio: '2027-03-01', dataResgate: '2027-03-08' });
+  assert.equal(r.valorLiquido, 0);
+  assert.equal(r.rentLiquidaAnual, -1);
+  assert.ok(r.taxaAdmPaga <= 10000 + 1e-9, `taxa paga ${r.taxaAdmPaga}`);
+});
+
+test('Investimentos: eixo Y do gráfico não repete rótulos em prazos curtos nem em valores altos', () => {
+  const inv = carregarInvestimentos();
+  const casos = [[10000, 10025.5], [10000, 10005.1], [100, 100.05], [1e6, 1.01e6], [10000, 35000], [10000, 10000], [5e7, 5.0002e7]];
+  for (const [minimo, maximo] of casos) {
+    for (const alvo of [4, 5]) {
+      const rotulos = JSON.parse(inv.rodar(`JSON.stringify(rotulosEixoY(escalaBonita(${minimo}, ${maximo}, ${alvo})).map(t => t.rotulo))`));
+      assert.equal(new Set(rotulos).size, rotulos.length, `${minimo}–${maximo}: ${rotulos.join(' | ')}`);
+    }
+  }
+});
+
+test('Investimentos: valor que arredonda para zero não aparece como "-R$ 0,00"', () => {
+  const inv = carregarInvestimentos();
+  assert.equal(semEspacosEspeciais(inv.rodar('formatBRL(-0.001)')), 'R$ 0,00');
+  assert.equal(semEspacosEspeciais(inv.rodar('formatDesconto(0.001)')), 'R$ 0,00');
+  assert.equal(semEspacosEspeciais(inv.rodar('formatDesconto(1.5)')), '-R$ 1,50');
+});
+
+test('Investimentos: taxa com 3 casas aparece inteira ao sair do campo', () => {
+  const inv = carregarInvestimentos();
+  assert.equal(inv.rodar('fmtTaxa.format(0.375)'), '0,375');
+  assert.equal(inv.rodar('fmtTaxa.format(110)'), '110');
+});
+
+test('Investimentos: trocar a unidade do prazo ajusta o campo ao prazo usado no cálculo', () => {
+  const inv = carregarInvestimentos();
+  inv.el('prazoUnidade').value = 'dias';
+  inv.el('prazoUnidade').disparar('change');
+  inv.digitar('prazoQuantidade', '100');
+  inv.el('prazoUnidade').value = 'anos';
+  inv.el('prazoUnidade').disparar('change');
+  assert.equal(inv.el('prazoQuantidade').value, '50');
+  assert.equal(inv.rodar('estado.prazoQuantidade'), 50);
+});
+
+test('Investimentos: estado salvo com valores inválidos volta ao padrão', () => {
+  const inv = carregarInvestimentos();
+  const estado = JSON.parse(inv.rodar(`
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      valorInicial: null, prazoQuantidade: -5, prazoUnidade: 'anos', cdi: null, ipca: '7',
+      produtos: [{ id: 1, cor: 0, tipo: 'cdb', indexador: 'cdi', taxa: -10, taxaAdm: null, tributacao: 'x' }],
+    }));
+    carregarEstado();
+    JSON.stringify(estado);
+  `));
+  assert.equal(estado.valorInicial, 10000);
+  assert.equal(estado.cdi, 13.65);
+  assert.equal(estado.ipca, 5.32);
+  assert.equal(estado.prazoQuantidade, 2);
+  assert.equal(estado.produtos.length, 4, 'produto inválido descartado, lista padrão mantida');
+
+  const duplicados = JSON.parse(inv.rodar(`
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      produtos: [
+        { id: 7, cor: 0, nome: '', tipo: 'cdb', indexador: 'cdi', taxa: 100, taxaAdm: 0, tributacao: 'isento' },
+        { id: 7, cor: 1, nome: '', tipo: 'cdb', indexador: 'cdi', taxa: 105, taxaAdm: 0, tributacao: 'isento' },
+      ],
+    }));
+    carregarEstado();
+    JSON.stringify(estado.produtos.map(p => p.id));
+  `));
+  assert.deepEqual(duplicados, [1, 2, 3, 4], 'ids repetidos descartam a lista salva');
+});
+
+test('Investimentos: trocar fundo de renda fixa por fundo de ações leva a taxa de administração ao padrão', () => {
+  const inv = carregarInvestimentos();
+  const trocar = (taxaAdm) => inv.rodar(`(() => {
+    const p = novoProduto(9, 0, { tipo: 'fundo_lp', taxaAdm: ${taxaAdm} });
+    mudarTipo(p, 'fundo_acoes');
+    return p.taxaAdm;
+  })()`);
+  assert.equal(trocar(0.5), 2, 'taxa ainda no padrão do fundo de renda fixa');
+  assert.equal(trocar(0.8), 0.8, 'taxa digitada pelo usuário é mantida');
+});
+
+test('Investimentos: data da aplicação apagada volta à data usada ao sair do campo', () => {
+  const inv = carregarInvestimentos();
+  inv.digitar('dataInicio', '2027-01-01');
+  inv.digitar('dataInicio', '');
+  inv.el('dataInicio').disparar('blur');
+  assert.equal(inv.el('dataInicio').value, '2027-01-01');
+});
+
+test('Investimentos: avisa quando a aplicação ou o resgate cai em dia sem expediente', () => {
+  const inv = carregarInvestimentos();
+  inv.el('prazoUnidade').value = 'anos';
+  inv.el('prazoUnidade').disparar('change');
+  inv.digitar('prazoQuantidade', '2');
+  inv.digitar('dataInicio', '2026-12-16');          // resgate em 16/12/2028, um sábado
+  const aviso = inv.el('avisoDatas');
+  assert.match(aviso.textContent, /sábado/);
+  assert.match(aviso.textContent, /18\/12\/2028/);
+  assert.ok(aviso.classList.contains('visible'));
+  inv.digitar('dataInicio', '2027-03-01');          // 01/03/2027 e 01/03/2029 são dias úteis
+  assert.equal(aviso.textContent, '');
+  assert.ok(!aviso.classList.contains('visible'));
 });
