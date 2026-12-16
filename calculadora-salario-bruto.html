@@ -4,28 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Calculadora Salário Líquido → Bruto (2026)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              DEFAULT: '#0f4c81',
-              dark: '#0a365c',
-              light: '#e6f0f8',
-            },
-          },
-        },
-      },
-    };
-  </script>
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icones/icone.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icones/apple-touch-icon.png" />
+  <script src="registrar-sw.js" defer></script>
+  <!-- Tailwind compilado com só as classes desta página; para gerar de novo, veja tailwind/tailwind.config.cjs -->
+  <link rel="stylesheet" href="css/salario-bruto.css" />
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -98,6 +83,7 @@
             </p>
           </div>
         </div>
+        <a href="./" class="self-start sm:self-auto shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">← Calculadoras</a>
       </div>
 
       <!-- Navegação em Abas -->
@@ -146,7 +132,7 @@
                   type="text"
                   id="input-liquido"
                   inputmode="decimal"
-                  value="4.498,49"
+                  value="0,00"
                   placeholder="0,00"
                   class="w-full pl-11 pr-4 py-3 text-lg font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f4c81]/30 focus:border-[#0f4c81] focus:bg-white transition tabular-nums"
                 />
@@ -291,7 +277,7 @@
                   Salário Bruto Estimado (2026)
                 </p>
                 <p id="res-bruto" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1 tabular-nums">
-                  R$ 5.000,00
+                  R$ 0,00
                 </p>
                 <p id="res-subinfo" class="text-xs text-sky-100/90 mt-1.5">
                   Cálculo exato com as tabelas progressivas e redução de IR 2026
@@ -300,11 +286,11 @@
               <div class="flex sm:flex-col gap-4 sm:gap-2 sm:text-right border-t sm:border-t-0 border-white/15 pt-3 sm:pt-0">
                 <div>
                   <p class="text-[11px] uppercase tracking-wider text-sky-200">Total de Descontos</p>
-                  <p id="res-total-descontos" class="text-base sm:text-lg font-bold tabular-nums">R$ 501,51</p>
+                  <p id="res-total-descontos" class="text-base sm:text-lg font-bold tabular-nums">R$ 0,00</p>
                 </div>
                 <div>
                   <p class="text-[11px] uppercase tracking-wider text-sky-200">Alíquota Efetiva Total</p>
-                  <p id="res-aliquota-efetiva" class="text-base sm:text-lg font-bold text-emerald-300 tabular-nums">10,03%</p>
+                  <p id="res-aliquota-efetiva" class="text-base sm:text-lg font-bold text-emerald-300 tabular-nums">0,00%</p>
                 </div>
               </div>
             </div>
@@ -313,11 +299,11 @@
             <div class="mt-6">
               <div class="flex items-center justify-between text-[11px] text-sky-100 mb-1.5">
                 <span>Distribuição do Salário Bruto</span>
-                <span id="barra-legenda-pct" class="tabular-nums">Líquido: 89,97%</span>
+                <span id="barra-legenda-pct" class="tabular-nums">Líquido: 0,00%</span>
               </div>
               <div class="w-full h-3.5 bg-white/15 rounded-full overflow-hidden flex">
-                <div id="bar-liquido" class="bg-emerald-400 h-full transition-all duration-300" style="width: 89.97%"></div>
-                <div id="bar-inss" class="bg-sky-300 h-full transition-all duration-300" style="width: 10.03%"></div>
+                <div id="bar-liquido" class="bg-emerald-400 h-full transition-all duration-300" style="width: 0%"></div>
+                <div id="bar-inss" class="bg-sky-300 h-full transition-all duration-300" style="width: 0%"></div>
                 <div id="bar-irrf" class="bg-amber-400 h-full transition-all duration-300" style="width: 0%"></div>
                 <div id="bar-outros" class="bg-rose-400 h-full transition-all duration-300" style="width: 0%"></div>
               </div>
@@ -338,7 +324,7 @@
                 <p class="text-xs text-slate-500">Prova real dos proventos e descontos oficiais de 2026</p>
               </div>
               <!-- Texto e cores atualizados por atualizarCalculoMensal() -->
-              <span id="badge-conferencia" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Conferido</span>
+              <span id="badge-conferencia" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">Aguardando valor</span>
             </div>
 
             <div class="overflow-x-auto">
@@ -355,7 +341,7 @@
                   <tr class="bg-white">
                     <td class="px-5 py-3.5 font-semibold text-slate-900">Salário Bruto Estimado (+)</td>
                     <td class="px-5 py-3.5 text-right text-xs text-slate-500">Rendimento tributável</td>
-                    <td id="tbl-bruto" class="px-5 py-3.5 text-right font-bold text-slate-900">R$ 5.000,00</td>
+                    <td id="tbl-bruto" class="px-5 py-3.5 text-right font-bold text-slate-900">R$ 0,00</td>
                   </tr>
 
                   <!-- Verbas Isentas (opcional) -->
@@ -373,8 +359,8 @@
                         Teto atingido (R$ 988,09)
                       </div>
                     </td>
-                    <td id="tbl-inss-ref" class="px-5 py-3.5 text-right text-xs text-slate-500">Alíquota efetiva: 10,03%</td>
-                    <td id="tbl-inss" class="px-5 py-3.5 text-right font-semibold text-rose-600">− R$ 501,51</td>
+                    <td id="tbl-inss-ref" class="px-5 py-3.5 text-right text-xs text-slate-500">Alíquota efetiva: 0,00%</td>
+                    <td id="tbl-inss" class="px-5 py-3.5 text-right font-semibold text-rose-600">− R$ 0,00</td>
                   </tr>
 
                   <!-- IRRF 2026 -->
@@ -406,8 +392,8 @@
                   <!-- Linha Final: Salário Líquido Conferido -->
                   <tr class="bg-emerald-50/70 border-t-2 border-emerald-200">
                     <td class="px-5 py-4 font-bold text-emerald-900">Salário Líquido Conferido (=)</td>
-                    <td id="tbl-liquido-ref" class="px-5 py-4 text-right text-xs font-medium text-emerald-700">Bate exatamente com o informado</td>
-                    <td id="tbl-liquido" class="px-5 py-4 text-right text-base font-extrabold text-emerald-700">R$ 4.498,49</td>
+                    <td id="tbl-liquido-ref" class="px-5 py-4 text-right text-xs font-medium text-emerald-700">Informe o salário líquido recebido</td>
+                    <td id="tbl-liquido" class="px-5 py-4 text-right text-base font-extrabold text-emerald-700">R$ 0,00</td>
                   </tr>
                 </tbody>
               </table>

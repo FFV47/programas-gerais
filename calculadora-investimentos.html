@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Comparador de Investimentos — CDB, Fundos e LCI/LCA</title>
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+  <script src="registrar-sw.js" defer></script>
   <style>
     /* ==========================================================================
        VARIÁVEIS E DESIGN TOKENS (MESMA PALETA DAS OUTRAS CALCULADORAS)
@@ -117,6 +122,7 @@
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
+      text-decoration: none;
     }
 
     .btn-header:hover {
@@ -771,7 +777,8 @@
         <p>CDB, fundos de investimento e LCI/LCA lado a lado, pelo valor líquido de IR, IOF, come-cotas e taxa de administração.</p>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn-header" id="btnReset" title="Restaurar valores iniciais">↺ Restaurar Padrão</button>
+        <a class="btn-header" href="./">← Calculadoras</a>
+        <button type="button" class="btn-header" id="btnReset" title="Apagar os valores digitados">↺ Limpar Tudo</button>
         <button type="button" class="btn-header" id="btnPrint" title="Imprimir ou salvar como PDF">🖨 Imprimir</button>
       </div>
     </div>
@@ -789,7 +796,7 @@
           <label class="form-label" for="valorInicial">Valor aplicado</label>
           <div class="input-wrap">
             <span class="input-prefix">R$</span>
-            <input type="text" inputmode="decimal" class="input-field has-prefix" id="valorInicial" value="10.000,00">
+            <input type="text" inputmode="decimal" class="input-field has-prefix" id="valorInicial" value="0,00">
           </div>
         </div>
 
@@ -818,19 +825,19 @@
           <div class="form-group">
             <label class="form-label" for="cdi">CDI projetado</label>
             <div class="input-wrap">
-              <input type="text" inputmode="decimal" class="input-field" id="cdi" value="13,65" style="padding-right: calc(2.7rem + 18px);">
+              <input type="text" inputmode="decimal" class="input-field" id="cdi" value="0" style="padding-right: calc(2.7rem + 18px);">
               <span class="input-suffix">% a.a.</span>
             </div>
           </div>
           <div class="form-group">
             <label class="form-label" for="ipca">IPCA projetado</label>
             <div class="input-wrap">
-              <input type="text" inputmode="decimal" class="input-field" id="ipca" value="5,32" style="padding-right: calc(2.7rem + 18px);">
+              <input type="text" inputmode="decimal" class="input-field" id="ipca" value="0" style="padding-right: calc(2.7rem + 18px);">
               <span class="input-suffix">% a.a.</span>
             </div>
           </div>
         </div>
-        <p class="form-hint">Taxas médias para todo o prazo. Padrão: Selic de 13,75% (Copom, dez/2026) menos 0,10 p.p. e IPCA de 5,32% (mediana do Focus para 2027, em 14/12/2026).</p>
+        <p class="form-hint">Taxas médias para todo o prazo. Referência em dez/2026: CDI de 13,65% (Selic de 13,75% do Copom menos 0,10 p.p.) e IPCA de 5,32% (mediana do Focus para 2027, em 14/12/2026).</p>
       </div>
 
       <div class="card">
@@ -1427,19 +1434,14 @@
 
     function estadoPadrao() {
       return {
-        valorInicial: 10000,
+        valorInicial: 0,
         dataInicio: hojeISO(),
         prazoQuantidade: 2,
         prazoUnidade: "anos",
-        cdi: 13.65,
-        ipca: 5.32,
-        proximoId: 5,
-        produtos: [
-          novoProduto(1, 0, { tipo: "cdb", indexador: "cdi", taxa: 110 }),
-          novoProduto(2, 1, { tipo: "isento", indexador: "cdi", taxa: 92 }),
-          novoProduto(3, 2, { tipo: "fundo_lp", indexador: "cdi", taxa: 100, taxaAdm: 0.5 }),
-          novoProduto(4, 3, { tipo: "cdb", indexador: "pre", taxa: 14 }),
-        ],
+        cdi: 0,
+        ipca: 0,
+        proximoId: 2,
+        produtos: [novoProduto(1, 0, { taxa: 0 })],
       };
     }
 

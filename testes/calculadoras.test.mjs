@@ -11,13 +11,19 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const RAIZ = new URL('../', import.meta.url);
 
 function lerArquivo(nome) {
   return readFileSync(new URL(nome, RAIZ), 'utf8');
+}
+
+// Atributo value do <input id="..."> como está escrito no HTML (antes de o script rodar)
+function valorNoHTML(html, id) {
+  const tag = html.match(new RegExp(`<input[^>]*\\bid="${id}"[^>]*>`))[0];
+  return tag.match(/\bvalue="([^"]*)"/)[1];
 }
 
 // Último <script> sem atributos: o motor de cálculo de cada página.
@@ -120,6 +126,14 @@ function carregarPGBL() {
   return { ...pagina, digitar };
 }
 
+// Renda de 144 mil com aporte de 12% (o teto): cenário em que o PGBL economiza
+function carregarPGBL144Mil() {
+  const pgbl = carregarPGBL();
+  pgbl.digitar('rendaAnual', '144.000,00');
+  pgbl.digitar('aporteSimuladoInput', '17.280,00');
+  return pgbl;
+}
+
 // Linhas da tabela comparativa: { "IR Final Devido": [simp, compAtual, compPgbl], ... }
 function linhasDaTabela(pgbl) {
   const html = pgbl.el('compTableBody').innerHTML;
@@ -163,8 +177,8 @@ test('PGBL: tabela só marca "Completa (+ PGBL)" como melhor quando o aporte eco
   assert.doesNotMatch(tetoUsado.el('thCompPgbl').innerHTML, /Melhor/);
   assert.match(tetoUsado.el('thCompAtual').innerHTML, /Melhor/);
 
-  const padrao = carregarPGBL(); // 144 mil com aporte de 12%: o PGBL economiza
-  assert.match(padrao.el('thCompPgbl').innerHTML, /Melhor/);
+  const economiza = carregarPGBL144Mil();
+  assert.match(economiza.el('thCompPgbl').innerHTML, /Melhor/);
 });
 
 test('PGBL: INSS estimado inclui o 1/3 de férias no mês das férias', () => {
@@ -191,8 +205,8 @@ test('PGBL: ponto de equilíbrio só aparece no gráfico quando o aporte gera ec
   assert.equal(alemDoTeto.el('legendBreakeven').style.display, 'none');
   assert.doesNotMatch(alemDoTeto.el('chartSvg').innerHTML, /fill="#dc2626"/);
 
-  const padrao = carregarPGBL();
-  assert.equal(padrao.el('legendBreakeven').style.display, 'inline-flex');
+  const economiza = carregarPGBL144Mil();
+  assert.equal(economiza.el('legendBreakeven').style.display, 'inline-flex');
 });
 
 test('PGBL: INSS automático calcula faixa a faixa e arredonda cada mês ao centavo', () => {
@@ -240,12 +254,12 @@ test('PGBL: com renda de 88.200,00 o redutor anual é zero', () => {
 });
 
 test('PGBL: rótulo do slider diz "Limite restante" quando já há aporte no ano', () => {
-  const padrao = carregarPGBL();
-  assert.match(padrao.el('sliderMidLabel').textContent, /^Teto 12%/);
+  const semAporte = carregarPGBL144Mil();
+  assert.match(semAporte.el('sliderMidLabel').textContent, /^Teto 12%/);
   // o rótulo do meio fica no meio do slider: o máximo é o dobro do limite
-  assert.equal(Number(padrao.el('aporteSlider').max), 2 * 17280);
+  assert.equal(Number(semAporte.el('aporteSlider').max), 2 * 17280);
 
-  const comAporte = carregarPGBL();
+  const comAporte = carregarPGBL144Mil();
   comAporte.digitar('previdenciaJaAportada', '5.000,00');
   assert.match(comAporte.el('sliderMidLabel').textContent, /^Limite restante/);
 });
@@ -259,7 +273,7 @@ test('PGBL: valores iniciais escritos no HTML batem com o cálculo do cenário p
 });
 
 test('PGBL: avisa quando o INSS informado é zero', () => {
-  const pgbl = carregarPGBL();
+  const pgbl = carregarPGBL144Mil();
   pgbl.el('autoInss').checked = false;
   pgbl.el('autoInss').disparar('change');
   pgbl.digitar('inssAnual', '0');
@@ -656,6 +670,8 @@ test('Investimentos: avisa prazo mínimo da LCI/LCA e IOF antes de 30 dias', () 
 
 test('Investimentos: tabela ordena do maior para o menor líquido e destaca o melhor', () => {
   const inv = carregarInvestimentos();
+  inv.digitar('valorInicial', '10.000,00');
+  inv.digitar('cdi', '13,65');
   inv.rodar(`
     estado.produtos = [
       { id: 1, cor: 0, nome: 'CDB fraco', tipo: 'cdb', indexador: 'cdi', taxa: 90, taxaAdm: 0, tributacao: 'isento' },
@@ -833,11 +849,11 @@ test('Investimentos: estado salvo com valores inválidos volta ao padrão', () =
     carregarEstado();
     JSON.stringify(estado);
   `));
-  assert.equal(estado.valorInicial, 10000);
-  assert.equal(estado.cdi, 13.65);
-  assert.equal(estado.ipca, 5.32);
+  assert.equal(estado.valorInicial, 0);
+  assert.equal(estado.cdi, 0);
+  assert.equal(estado.ipca, 0, 'IPCA salvo como texto é descartado');
   assert.equal(estado.prazoQuantidade, 2);
-  assert.equal(estado.produtos.length, 4, 'produto inválido descartado, lista padrão mantida');
+  assert.deepEqual(estado.produtos.map(p => p.taxa), [0], 'produto inválido descartado, lista padrão mantida');
 
   const duplicados = JSON.parse(inv.rodar(`
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -849,7 +865,7 @@ test('Investimentos: estado salvo com valores inválidos volta ao padrão', () =
     carregarEstado();
     JSON.stringify(estado.produtos.map(p => p.id));
   `));
-  assert.deepEqual(duplicados, [1, 2, 3, 4], 'ids repetidos descartam a lista salva');
+  assert.deepEqual(duplicados, [1], 'ids repetidos descartam a lista salva');
 });
 
 test('Investimentos: trocar fundo de renda fixa por fundo de ações leva a taxa de administração ao padrão', () => {
@@ -884,4 +900,112 @@ test('Investimentos: avisa quando a aplicação ou o resgate cai em dia sem expe
   inv.digitar('dataInicio', '2027-03-01');          // 01/03/2027 e 01/03/2029 são dias úteis
   assert.equal(aviso.textContent, '');
   assert.ok(!aviso.classList.contains('visible'));
+});
+
+/* ==========================================================================
+   Páginas abrem sem valores de exemplo
+   ========================================================================== */
+
+test('PGBL: abre com renda, INSS e aporte zerados, e o HTML já traz o resultado vazio', () => {
+  const pgbl = carregarPGBL();
+  for (const id of ['rendaAnual', 'salarioMensal', 'inssAnual', 'aporteSimuladoInput']) {
+    assert.equal(pgbl.el(id).value, '0,00', id);
+    assert.equal(valorNoHTML(pgbl.html, id), '0,00', `${id} no HTML`);
+  }
+  assert.match(pgbl.el('diagnosisTitle').textContent, /^Informe/);
+  for (const id of ['diagnosisTitle', 'kpiMelhorModelo', 'rendaAnualCalculadaDisplay', 'percentualRendaBadge', 'sliderMidLabel', 'sliderMaxLabel']) {
+    const estatico = pgbl.html.match(new RegExp(`id="${id}">([^<]*)<`))[1];
+    assert.equal(semEspacosEspeciais(estatico), semEspacosEspeciais(pgbl.el(id).textContent), id);
+  }
+});
+
+test('Salário: abre sem líquido de exemplo, e o HTML já traz o resultado vazio', () => {
+  const s = carregarSalario();
+  const liquidoNoHTML = valorNoHTML(s.html, 'input-liquido');
+  assert.equal(s.rodar(`parseMoneyBR(${JSON.stringify(liquidoNoHTML)})`), 0);
+  s.el('input-liquido').value = liquidoNoHTML;
+  s.dispararJanela('DOMContentLoaded');
+  for (const id of ['res-bruto', 'res-total-descontos', 'res-aliquota-efetiva', 'barra-legenda-pct', 'tbl-bruto',
+    'tbl-inss-ref', 'tbl-inss', 'tbl-liquido-ref', 'tbl-liquido', 'badge-conferencia']) {
+    const estatico = s.html.match(new RegExp(`id="${id}"[^>]*>([^<]*)<`))[1];
+    assert.equal(semEspacosEspeciais(estatico), semEspacosEspeciais(s.el(id).textContent), id);
+  }
+});
+
+test('Investimentos: abre com valor, CDI, IPCA e taxa zerados e um só investimento', () => {
+  const inv = carregarInvestimentos();
+  const estado = JSON.parse(inv.rodar('JSON.stringify(estado)'));
+  assert.equal(estado.valorInicial, 0);
+  assert.equal(estado.cdi, 0);
+  assert.equal(estado.ipca, 0);
+  assert.deepEqual(estado.produtos.map(p => p.taxa), [0]);
+  assert.equal(inv.el('valorInicial').value, '0,00');
+  for (const id of ['valorInicial', 'cdi', 'ipca']) {
+    assert.equal(inv.el(id).value, valorNoHTML(inv.html, id), `${id} no HTML`);
+  }
+});
+
+/* ==========================================================================
+   Uso offline (PWA)
+   ========================================================================== */
+
+const PAGINAS_DO_SITE = ['index.html', 'calculadora-investimentos.html', 'calculadora-pgbl-2026.html', 'calculadora-salario-bruto.html'];
+const CSS_DO_SITE = ['css/salario-bruto.css'];
+
+// Lista ARQUIVOS do sw.js, lida rodando o script com um "self" falso
+function arquivosDoServiceWorker() {
+  const contexto = { self: { addEventListener() {}, location: { origin: 'https://exemplo.test' } } };
+  vm.createContext(contexto);
+  vm.runInContext(`${lerArquivo('sw.js')}\n;globalThis.listaDeArquivos = ARQUIVOS;`, contexto);
+  return [...contexto.listaDeArquivos];
+}
+
+// Arquivos do próprio site que o HTML pede: scripts, estilos, ícones, manifesto e links entre páginas
+function recursosLocaisDoHTML(html) {
+  return [...html.matchAll(/<(?:script|link|a|img)\b[^>]*\b(?:src|href)="([^"#?]*)/g)]
+    .map(m => m[1])
+    .filter(u => u && !/^[a-z]+:|^\/\//i.test(u));
+}
+
+// url(...) de um CSS, resolvido a partir da pasta do arquivo (ex.: ../fonts/x.woff2 -> fonts/x.woff2)
+function recursosLocaisDoCSS(arquivo) {
+  const base = new URL(arquivo, 'https://exemplo.test/');
+  return [...lerArquivo(arquivo).matchAll(/url\(\s*["']?([^"')]+)/g)]
+    .map(m => m[1])
+    .filter(u => !/^[a-z]+:|^\/\//i.test(u))
+    .map(u => new URL(u, base).pathname.slice(1));
+}
+
+test('Offline: nenhuma página carrega script, estilo ou fonte de outro site', () => {
+  for (const arquivo of PAGINAS_DO_SITE) {
+    const externos = [...lerArquivo(arquivo).matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="(?:[a-z]+:)?\/\/[^"]*"/gi)].map(m => m[0]);
+    assert.deepEqual(externos, [], arquivo);
+  }
+  for (const arquivo of CSS_DO_SITE) {
+    assert.doesNotMatch(lerArquivo(arquivo), /url\(\s*["']?(?:[a-z]+:)?\/\//i, arquivo);
+    assert.doesNotMatch(lerArquivo(arquivo), /@import/, arquivo);
+  }
+});
+
+test('Offline: toda página aponta o manifesto e registra o service worker', () => {
+  for (const arquivo of PAGINAS_DO_SITE) {
+    const html = lerArquivo(arquivo);
+    assert.match(html, /<link rel="manifest" href="manifest\.webmanifest"\s*\/?>/, arquivo);
+    assert.match(html, /<script src="registrar-sw\.js" defer><\/script>/, arquivo);
+  }
+});
+
+test('Offline: o service worker guarda todos os arquivos que o site usa, e só arquivos que existem', () => {
+  const guardados = arquivosDoServiceWorker();
+  assert.equal(new Set(guardados).size, guardados.length, 'arquivo repetido na lista');
+  const usados = new Set(['./', 'sw.js']);
+  for (const arquivo of PAGINAS_DO_SITE) {
+    usados.add(arquivo);
+    recursosLocaisDoHTML(lerArquivo(arquivo)).forEach(u => usados.add(u));
+  }
+  CSS_DO_SITE.forEach(arquivo => recursosLocaisDoCSS(arquivo).forEach(u => usados.add(u)));
+  JSON.parse(lerArquivo('manifest.webmanifest')).icons.forEach(icone => usados.add(icone.src));
+  usados.delete('sw.js'); // o navegador guarda o próprio service worker
+  for (const u of usados) assert.ok(guardados.includes(u), `${u} fora da lista ARQUIVOS do sw.js`);
+  for (const g of guardados) assert.ok(g === './' || existsSync(new URL(g, RAIZ)), `${g} está na lista mas não existe`);
 });
