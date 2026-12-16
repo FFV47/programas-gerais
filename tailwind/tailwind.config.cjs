@@ -1,11 +1,12 @@
-// Tailwind 3.4.17 para css/salario-bruto.css: o mesmo tema que a página usava com o
-// Tailwind do CDN (cdn.tailwindcss.com, que serve a versão 3.4.17).
+// Tailwind 3.4.17 para css/site.css, o único CSS do site: todas as páginas usam só classes do
+// Tailwind, sem <style> próprio, e nenhuma depende de CDN.
 //
-// Depois de mudar classes em calculadora-salario-bruto.html, gere o CSS de novo, da raiz do repositório:
-//     npx tailwindcss@3.4.17 -c tailwind/tailwind.config.cjs -i tailwind/salario-bruto.css -o css/salario-bruto.css --minify
+// Depois de mudar classes em qualquer página (inclusive nas strings dos <script>), gere o CSS de
+// novo, da raiz do repositório:
+//     npx tailwindcss@3.4.17 -c tailwind/tailwind.config.cjs -i tailwind/site.css -o css/site.css --minify
 module.exports = {
   // Caminho relativo a este arquivo, não à pasta de onde o comando roda
-  content: { relative: true, files: ['../calculadora-salario-bruto.html'] },
+  content: { relative: true, files: ['../*.html'] },
   theme: {
     extend: {
       fontFamily: {
@@ -16,6 +17,8 @@ module.exports = {
           DEFAULT: '#0f4c81',
           dark: '#0a365c',
           light: '#e6f0f8',
+          'light-hover': '#d5e6f4',
+          muted: '#bcd4ea',
         },
       },
     },

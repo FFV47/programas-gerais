@@ -9,807 +9,69 @@
   <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
   <script src="registrar-sw.js" defer></script>
-  <style>
-    /* ==========================================================================
-       VARIÁVEIS E DESIGN TOKENS (MESMA PALETA DAS OUTRAS CALCULADORAS)
-       ========================================================================== */
-    :root {
-      --bg-page: #f1f5f9;
-      --bg-card: #ffffff;
-      --bg-subtle: #f8fafc;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-
-      --text-main: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-
-      --teal: #0f766e;
-      --teal-dark: #115e59;
-      --teal-light: #f0fdfa;
-      --teal-border: #99f6e4;
-
-      --emerald: #059669;
-      --emerald-light: #ecfdf5;
-      --emerald-border: #a7f3d0;
-
-      --amber: #b45309;
-      --amber-light: #fffbeb;
-      --amber-border: #fde68a;
-
-      --red: #dc2626;
-
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-      padding-bottom: 48px;
-    }
-
-    /* ==========================================================================
-       CABEÇALHO
-       ========================================================================== */
-    .header {
-      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
-      color: #ffffff;
-      padding: 24px 20px;
-    }
-
-    .header-inner {
-      max-width: 1320px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .header h1 {
-      font-size: 1.45rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .badge-year {
-      font-size: 0.75rem;
-      font-weight: 600;
-      background: rgba(20, 184, 166, 0.2);
-      border: 1px solid rgba(94, 234, 212, 0.4);
-      color: #ccfbf1;
-      padding: 3px 10px;
-      border-radius: 999px;
-    }
-
-    .header p {
-      font-size: 0.9rem;
-      color: #cbd5e1;
-      margin-top: 4px;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn-header {
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-    }
-
-    .btn-header:hover {
-      background: rgba(255, 255, 255, 0.2);
-    }
-
-    .btn-header:focus-visible {
-      outline: 2px solid #5eead4;
-      outline-offset: 2px;
-    }
-
-    /* Texto só para leitores de tela */
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    /* ==========================================================================
-       LAYOUT (2 COLUNAS NO DESKTOP, 1 NO CELULAR)
-       ========================================================================== */
-    .container {
-      max-width: 1320px;
-      margin: 24px auto 0;
-      padding: 0 20px;
-      display: grid;
-      grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
-      gap: 24px;
-      align-items: start;
-    }
-
-    @media (max-width: 980px) {
-      .container {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    @media (max-width: 560px) {
-      .container {
-        padding: 0 16px;
-      }
-
-      .header {
-        padding: 20px 16px;
-      }
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      padding: 20px;
-    }
-
-    .card + .card,
-    .kpi-grid + .card {
-      margin-top: 20px;
-    }
-
-    .card-title {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .card-title h2 {
-      font-size: inherit;
-      font-weight: inherit;
-    }
-
-    .card-title-sub {
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--text-muted);
-    }
-
-    /* ==========================================================================
-       FORMULÁRIO
-       ========================================================================== */
-    .form-group {
-      margin-bottom: 14px;
-      min-width: 0;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-
-    .form-hint {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      margin-top: 5px;
-      line-height: 1.4;
-    }
-
-    .form-warning {
-      font-size: 0.77rem;
-      color: var(--amber);
-      background: var(--amber-light);
-      border: 1px solid var(--amber-border);
-      padding: 6px 10px;
-      border-radius: 6px;
-      margin-top: 10px;
-      display: none;
-    }
-
-    .form-warning.visible {
-      display: block;
-    }
-
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .input-prefix,
-    .input-suffix {
-      position: absolute;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      pointer-events: none;
-      white-space: nowrap;
-    }
-
-    .input-prefix {
-      left: 12px;
-    }
-
-    .input-suffix {
-      right: 10px;
-    }
-
-    .input-field {
-      width: 100%;
-      min-width: 0;
-      padding: 9px 11px;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      font-size: 0.93rem;
-      font-weight: 600;
-      color: var(--text-main);
-      background: #ffffff;
-      font-family: var(--font-sans);
-    }
-
-    .input-field.has-prefix {
-      padding-left: 38px;
-    }
-
-    .input-field:focus {
-      outline: none;
-      border-color: var(--teal);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
-    }
-
-    select.input-field {
-      cursor: pointer;
-      font-size: 0.86rem;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 12px;
-    }
-
-    /* Celular estreito: uma coluna, para data, selects e taxas com sufixo caberem */
-    @media (max-width: 420px) {
-      .grid-2 {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 0 12px;
-      }
-    }
-
-    .prazo-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 8px;
-    }
-
-    .computed-pill {
-      background: var(--teal-light);
-      border: 1px solid var(--teal-border);
-      color: var(--teal-dark);
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-      font-weight: 600;
-      margin-bottom: 14px;
-    }
-
-    #avisoDatas {
-      margin: -4px 0 14px;
-    }
-
-    .campo-fixo {
-      padding: 9px 11px;
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-sm);
-      font-size: 0.84rem;
-      color: var(--text-secondary);
-      background: var(--bg-subtle);
-    }
-
-    /* ==========================================================================
-       CARTÕES DE INVESTIMENTO
-       ========================================================================== */
-    .produto {
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 12px 12px 2px;
-      background: var(--bg-subtle);
-    }
-
-    .produto + .produto {
-      margin-top: 12px;
-    }
-
-    .produto-topo {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .produto-chave {
-      flex-shrink: 0;
-      width: 16px;
-      height: 3px;
-      border-radius: 2px;
-    }
-
-    .produto-nome {
-      flex: 1;
-    }
-
-    .btn-icone {
-      flex-shrink: 0;
-      width: 34px;
-      height: 34px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: #ffffff;
-      color: var(--text-secondary);
-      font-size: 1.15rem;
-      line-height: 1;
-      cursor: pointer;
-    }
-
-    .btn-icone:hover:not(:disabled) {
-      background: #fef2f2;
-      color: var(--red);
-      border-color: #fecaca;
-    }
-
-    .btn-icone:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .btn-icone:focus-visible,
-    .btn-add:focus-visible {
-      outline: 2px solid var(--teal);
-      outline-offset: 2px;
-    }
-
-    .btn-add {
-      width: 100%;
-      margin-top: 12px;
-      padding: 10px;
-      border: 1px dashed var(--teal);
-      border-radius: var(--radius-sm);
-      background: var(--teal-light);
-      color: var(--teal-dark);
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-add:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    /* ==========================================================================
-       KPIs
-       ========================================================================== */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    @media (max-width: 700px) {
-      .kpi-grid {
-        grid-template-columns: minmax(0, 1fr);
-      }
-    }
-
-    .kpi-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      box-shadow: var(--shadow-sm);
-      min-width: 0;
-    }
-
-    .kpi-card.highlight {
-      background: var(--emerald-light);
-      border-color: var(--emerald-border);
-    }
-
-    .kpi-label {
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
-    }
-
-    .kpi-name {
-      font-size: 0.9rem;
-      font-weight: 700;
-      margin-top: 4px;
-      overflow-wrap: anywhere;
-    }
-
-    .kpi-value {
-      font-size: 1.45rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-top: 2px;
-    }
-
-    .kpi-card.highlight .kpi-value {
-      color: #047857;
-    }
-
-    .kpi-sub {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      margin-top: 4px;
-    }
-
-    /* ==========================================================================
-       TABELA COMPARATIVA
-       ========================================================================== */
-    .table-wrap {
-      overflow-x: auto;
-      margin: 0 -4px;
-    }
-
-    .ranking {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.84rem;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .ranking th {
-      text-align: right;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      color: var(--text-muted);
-      padding: 8px;
-      border-bottom: 1px solid var(--border-strong);
-      white-space: nowrap;
-    }
-
-    .ranking th.col-nome,
-    .ranking th.col-pos {
-      text-align: left;
-    }
-
-    .ranking td {
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-      white-space: nowrap;
-      vertical-align: top;
-    }
-
-    .ranking td.col-pos {
-      text-align: left;
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    .ranking td.col-nome {
-      text-align: left;
-      white-space: normal;
-      min-width: 150px;
-    }
-
-    .ranking tr.linha-melhor td {
-      background: var(--emerald-light);
-    }
-
-    .nome-linha {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-    }
-
-    .chave {
-      flex-shrink: 0;
-      display: inline-block;
-      width: 16px;
-      height: 3px;
-      border-radius: 2px;
-    }
-
-    .sub {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .col-nome .sub {
-      padding-left: 24px;
-    }
-
-    .badge-melhor {
-      font-size: 0.66rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: #047857;
-      background: #d1fae5;
-      border: 1px solid var(--emerald-border);
-      padding: 1px 7px;
-      border-radius: 999px;
-    }
-
-    /* ==========================================================================
-       GRÁFICO
-       ========================================================================== */
-    .chart-wrapper {
-      position: relative;
-      width: 100%;
-      outline: none;
-    }
-
-    .chart-wrapper:focus-visible {
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.25);
-      border-radius: var(--radius-sm);
-    }
-
-    .chart-svg {
-      display: block;
-      width: 100%;
-      height: auto;
-      font-family: var(--font-sans);
-    }
-
-    .chart-tooltip {
-      position: absolute;
-      pointer-events: none;
-      background: #0f172a;
-      color: #f8fafc;
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
-      font-size: 0.76rem;
-      box-shadow: var(--shadow-md);
-      min-width: 190px;
-      max-width: 280px;
-      display: none;
-      z-index: 5;
-    }
-
-    .chart-tooltip.visible {
-      display: block;
-    }
-
-    .tt-titulo {
-      color: #cbd5e1;
-      margin-bottom: 4px;
-    }
-
-    .tt-linha {
-      display: grid;
-      grid-template-columns: 14px auto minmax(0, 1fr);
-      align-items: center;
-      gap: 6px;
-      line-height: 1.6;
-    }
-
-    .tt-linha strong {
-      font-variant-numeric: tabular-nums;
-    }
-
-    .tt-nome {
-      color: #cbd5e1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .chart-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 16px;
-      margin-top: 10px;
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-    }
-
-    .chart-legend span {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* ==========================================================================
-       DETALHAMENTO E NOTAS
-       ========================================================================== */
-    .detalhes-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 12px;
-    }
-
-    .detalhe {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      background: var(--bg-subtle);
-      font-size: 0.82rem;
-    }
-
-    .detalhe-titulo {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      margin-bottom: 8px;
-      overflow-wrap: anywhere;
-    }
-
-    .detalhe dl > div {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 3px 0;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .detalhe dt {
-      color: var(--text-secondary);
-    }
-
-    .detalhe dd {
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .detalhe .total {
-      border-top: 1px solid var(--border-strong);
-      margin-top: 4px;
-      padding-top: 6px;
-    }
-
-    .detalhe .total dt,
-    .detalhe .total dd {
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .notas h3 {
-      font-size: 0.86rem;
-      margin: 14px 0 6px;
-    }
-
-    .notas h3:first-of-type {
-      margin-top: 0;
-    }
-
-    .notas ul {
-      padding-left: 18px;
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-    }
-
-    .notas li + li {
-      margin-top: 4px;
-    }
-
-    @media print {
-      body {
-        background: #ffffff;
-      }
-
-      /* Sem "gráficos de fundo" o título branco sumiria no papel */
-      .header {
-        background: #0f172a !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-
-      .header-actions,
-      .btn-add,
-      .btn-icone {
-        display: none;
-      }
-
-      .container {
-        display: block;
-      }
-
-      .card,
-      .kpi-card {
-        box-shadow: none;
-        break-inside: avoid;
-      }
-
-      section + section {
-        margin-top: 20px;
-      }
-    }
-  </style>
+  <!-- Tailwind compilado, o mesmo CSS de todas as páginas; para gerar de novo, veja tailwind/tailwind.config.cjs -->
+  <link rel="stylesheet" href="css/site.css">
 </head>
-<body>
+<body class="min-h-screen flex flex-col antialiased bg-slate-50 text-slate-900 print:bg-white">
 
   <!-- CABEÇALHO -->
-  <header class="header">
-    <div class="header-inner">
-      <div>
-        <h1>
-          Comparador de Investimentos
-          <span class="badge-year">Regras de dez/2026</span>
-        </h1>
-        <p>CDB, fundos de investimento e LCI/LCA lado a lado, pelo valor líquido de IR, IOF, come-cotas e taxa de administração.</p>
-      </div>
-      <div class="header-actions">
-        <a class="btn-header" href="./">← Calculadoras</a>
-        <button type="button" class="btn-header" id="btnReset" title="Apagar os valores digitados">↺ Limpar Tudo</button>
-        <button type="button" class="btn-header" id="btnPrint" title="Imprimir ou salvar como PDF">🖨 Imprimir</button>
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 print:static">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm print:shadow-none shrink-0" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Comparador de Investimentos</h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light text-brand">Regras de dez/2026</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500">CDB, fundos de investimento e LCI/LCA lado a lado, pelo valor líquido de IR, IOF, come-cotas e taxa de administração.</p>
+          </div>
+        </div>
+        <div class="self-start sm:self-auto shrink-0 flex flex-wrap gap-2 print:hidden">
+          <a href="./" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">← Calculadoras</a>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" id="btnPrint" title="Imprimir ou salvar como PDF">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Imprimir
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" id="btnReset" title="Apagar os valores digitados">Limpar Tudo</button>
+        </div>
       </div>
     </div>
   </header>
 
-  <main class="container">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-12 grid grid-cols-1 lg:grid-cols-[minmax(340px,440px)_minmax(0,1fr)] gap-6 items-start print:grid-cols-1">
 
     <!-- COLUNA ESQUERDA: ENTRADAS -->
-    <section aria-label="Parâmetros da simulação">
+    <section class="min-w-0 space-y-6" aria-label="Parâmetros da simulação">
 
-      <div class="card">
-        <div class="card-title"><h2>1. Aplicação</h2></div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 mb-4">1. Aplicação</h2>
 
-        <div class="form-group">
-          <label class="form-label" for="valorInicial">Valor aplicado</label>
-          <div class="input-wrap">
-            <span class="input-prefix">R$</span>
-            <input type="text" inputmode="decimal" class="input-field has-prefix" id="valorInicial" value="0,00">
+        <div class="mb-3.5 min-w-0">
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="valorInicial">Valor aplicado</label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-[0.8rem] font-semibold text-slate-400 pointer-events-none whitespace-nowrap">R$</span>
+            <input type="text" inputmode="decimal" class="w-full min-w-0 pl-10 pr-3 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums" id="valorInicial" value="0,00">
           </div>
         </div>
 
-        <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label" for="dataInicio">Data da aplicação</label>
-            <input type="date" class="input-field" id="dataInicio" min="1900-01-01" max="2200-12-31">
+        <div class="grid grid-cols-1 min-[421px]:grid-cols-2 gap-x-3">
+          <div class="mb-3.5 min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="dataInicio">Data da aplicação</label>
+            <input type="date" class="w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums" id="dataInicio" min="1900-01-01" max="2200-12-31">
           </div>
-          <div class="form-group">
-            <label class="form-label" for="prazoQuantidade">Prazo</label>
-            <div class="prazo-row">
-              <input type="number" class="input-field" id="prazoQuantidade" min="1" step="1" value="2" aria-label="Quantidade">
-              <select class="input-field" id="prazoUnidade" aria-label="Unidade do prazo">
+          <div class="mb-3.5 min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="prazoQuantidade">Prazo</label>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="number" class="w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums" id="prazoQuantidade" min="1" step="1" value="2" aria-label="Quantidade">
+              <select class="w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition cursor-pointer" id="prazoUnidade" aria-label="Unidade do prazo">
                 <option value="dias">dias</option>
                 <option value="meses">meses</option>
                 <option value="anos" selected>anos</option>
@@ -818,107 +80,106 @@
           </div>
         </div>
 
-        <div class="computed-pill" id="resumoPrazo" aria-live="polite">—</div>
-        <p class="form-warning" id="avisoDatas" role="note" aria-live="polite"></p>
+        <div class="mb-3.5 px-3.5 py-2.5 text-sm font-semibold text-brand-dark bg-brand-light border border-brand-muted rounded-xl" id="resumoPrazo" aria-live="polite">—</div>
+        <p class="hidden -mt-1 mb-3.5 px-2.5 py-1.5 text-xs leading-snug text-amber-700 bg-amber-50 border border-amber-200 rounded-md" id="avisoDatas" role="note" aria-live="polite"></p>
 
-        <div class="grid-2">
-          <div class="form-group">
-            <label class="form-label" for="cdi">CDI projetado</label>
-            <div class="input-wrap">
-              <input type="text" inputmode="decimal" class="input-field" id="cdi" value="0" style="padding-right: calc(2.7rem + 18px);">
-              <span class="input-suffix">% a.a.</span>
+        <div class="grid grid-cols-1 min-[421px]:grid-cols-2 gap-x-3">
+          <div class="mb-3.5 min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="cdi">CDI projetado</label>
+            <div class="relative flex items-center">
+              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-[calc(2.7rem+18px)] py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums" id="cdi" value="0">
+              <span class="absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 pointer-events-none whitespace-nowrap">% a.a.</span>
             </div>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="ipca">IPCA projetado</label>
-            <div class="input-wrap">
-              <input type="text" inputmode="decimal" class="input-field" id="ipca" value="0" style="padding-right: calc(2.7rem + 18px);">
-              <span class="input-suffix">% a.a.</span>
+          <div class="mb-3.5 min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="ipca">IPCA projetado</label>
+            <div class="relative flex items-center">
+              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-[calc(2.7rem+18px)] py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums" id="ipca" value="0">
+              <span class="absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 pointer-events-none whitespace-nowrap">% a.a.</span>
             </div>
           </div>
         </div>
-        <p class="form-hint">Taxas médias para todo o prazo. Referência em dez/2026: CDI de 13,65% (Selic de 13,75% do Copom menos 0,10 p.p.) e IPCA de 5,32% (mediana do Focus para 2027, em 14/12/2026).</p>
+        <p class="text-xs text-slate-500 leading-snug">Taxas médias para todo o prazo. Referência em dez/2026: CDI de 13,65% (Selic de 13,75% do Copom menos 0,10 p.p.) e IPCA de 5,32% (mediana do Focus para 2027, em 14/12/2026).</p>
       </div>
 
-      <div class="card">
-        <div class="card-title">
-          <h2>2. Investimentos</h2>
-          <span class="card-title-sub" id="contadorProdutos"></span>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <div class="flex items-baseline justify-between gap-2 mb-4">
+          <h2 class="text-base font-bold text-slate-900">2. Investimentos</h2>
+          <span class="text-xs font-medium text-slate-500" id="contadorProdutos"></span>
         </div>
-        <div id="listaProdutos"></div>
-        <button type="button" class="btn-add" id="btnAdicionar">+ Adicionar investimento</button>
+        <div class="space-y-3" id="listaProdutos"></div>
+        <button type="button" class="w-full mt-3 p-2.5 text-sm font-semibold text-brand bg-brand-light border border-dashed border-brand rounded-xl transition enabled:hover:bg-brand-light-hover disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand print:hidden" id="btnAdicionar">+ Adicionar investimento</button>
       </div>
     </section>
 
     <!-- COLUNA DIREITA: RESULTADOS -->
-    <section aria-label="Resultados">
+    <section class="min-w-0 space-y-6" aria-label="Resultados">
 
-      <div class="kpi-grid">
-        <div class="kpi-card highlight">
-          <div class="kpi-label">Melhor opção</div>
-          <div class="kpi-name" id="kpiMelhorNome">—</div>
-          <div class="kpi-value" id="kpiMelhorValor">—</div>
-          <div class="kpi-sub" id="kpiMelhorSub"></div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Destaque: o mesmo cartão azul em degradê do "Salário Bruto Estimado" -->
+        <div class="min-w-0 bg-gradient-to-br from-brand to-brand-dark rounded-2xl text-white shadow-md print:shadow-none print:break-inside-avoid p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-sky-200">Melhor opção</div>
+          <div class="mt-1 text-sm font-bold [overflow-wrap:anywhere]" id="kpiMelhorNome">—</div>
+          <div class="mt-0.5 text-2xl font-extrabold tracking-tight tabular-nums" id="kpiMelhorValor">—</div>
+          <div class="mt-1 text-xs text-sky-100/90" id="kpiMelhorSub"></div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Vantagem sobre o 2º</div>
-          <div class="kpi-value" id="kpiVantagem">—</div>
-          <div class="kpi-sub" id="kpiVantagemSub"></div>
+        <div class="min-w-0 bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Vantagem sobre o 2º</div>
+          <div class="mt-0.5 text-2xl font-extrabold tracking-tight tabular-nums" id="kpiVantagem">—</div>
+          <div class="mt-1 text-xs text-slate-500" id="kpiVantagemSub"></div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Rentabilidade líquida do melhor</div>
-          <div class="kpi-value" id="kpiRentAnual">—</div>
-          <div class="kpi-sub" id="kpiRentSub"></div>
+        <div class="min-w-0 bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rentabilidade líquida do melhor</div>
+          <div class="mt-0.5 text-2xl font-extrabold tracking-tight tabular-nums" id="kpiRentAnual">—</div>
+          <div class="mt-1 text-xs text-slate-500" id="kpiRentSub"></div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="card-title">
-          <h2>Comparativo no resgate</h2>
-          <span class="card-title-sub">do maior para o menor valor líquido</span>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <div class="flex items-baseline justify-between gap-2 mb-4">
+          <h2 class="text-base font-bold text-slate-900">Comparativo no resgate</h2>
+          <span class="text-xs font-medium text-slate-500">do maior para o menor valor líquido</span>
         </div>
-        <div class="table-wrap">
-          <table class="ranking">
-            <thead>
+        <div class="overflow-x-auto -mx-1">
+          <table class="w-full text-sm tabular-nums">
+            <thead class="text-xs uppercase text-slate-500">
               <tr>
-                <th class="col-pos">#</th>
-                <th class="col-nome">Investimento</th>
-                <th>Valor líquido</th>
-                <th>Rendimento</th>
-                <th>IR + IOF</th>
-                <th>Líquido a.a.</th>
-                <th>Real a.a.</th>
-                <th title="Percentual do CDI que um CDB precisaria pagar, no mesmo prazo, para chegar ao mesmo valor líquido">CDB equiv.</th>
+                <th class="px-2 py-3 text-left font-semibold whitespace-nowrap bg-slate-50 border-y border-slate-200">#</th>
+                <th class="px-2 py-3 text-left font-semibold whitespace-nowrap bg-slate-50 border-y border-slate-200">Investimento</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 border-y border-slate-200">Valor líquido</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 border-y border-slate-200">Rendimento</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 border-y border-slate-200">IR + IOF</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 border-y border-slate-200">Líquido a.a.</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 border-y border-slate-200">Real a.a.</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 border-y border-slate-200" title="Percentual do CDI que um CDB precisaria pagar, no mesmo prazo, para chegar ao mesmo valor líquido">CDB equiv.</th>
               </tr>
             </thead>
             <tbody id="rankingCorpo"></tbody>
           </table>
         </div>
-        <p class="form-hint">“Rendimento” e “Líquido a.a.” já descontam IR, IOF e, nos fundos, a taxa de administração. “Real a.a.” desconta também o IPCA projetado. “CDB equiv.” é o % do CDI que um CDB precisaria pagar, no mesmo prazo, para chegar ao mesmo valor líquido.</p>
+        <p class="mt-1.5 text-xs text-slate-500 leading-snug">“Rendimento” e “Líquido a.a.” já descontam IR, IOF e, nos fundos, a taxa de administração. “Real a.a.” desconta também o IPCA projetado. “CDB equiv.” é o % do CDI que um CDB precisaria pagar, no mesmo prazo, para chegar ao mesmo valor líquido.</p>
       </div>
 
-      <div class="card">
-        <div class="card-title">
-          <h2>Valor líquido se resgatado em cada data</h2>
-        </div>
-        <div class="chart-wrapper" id="chartWrapper" tabindex="0" role="group" aria-label="Gráfico do valor líquido de cada investimento ao longo do prazo. Use as setas para percorrer as datas.">
-          <svg id="chartSvg" class="chart-svg" viewBox="0 0 720 320" role="img" aria-label="Valor líquido de resgate de cada investimento ao longo do prazo"></svg>
-          <div class="chart-tooltip" id="chartTooltip" aria-hidden="true"></div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 mb-4">Valor líquido se resgatado em cada data</h2>
+        <div class="relative w-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand/30" id="chartWrapper" tabindex="0" role="group" aria-label="Gráfico do valor líquido de cada investimento ao longo do prazo. Use as setas para percorrer as datas.">
+          <svg class="block w-full h-auto" id="chartSvg" viewBox="0 0 720 320" role="img" aria-label="Valor líquido de resgate de cada investimento ao longo do prazo"></svg>
+          <div class="hidden absolute z-[5] min-w-[190px] max-w-[280px] px-2.5 py-2 text-xs text-slate-50 bg-slate-900 rounded-lg shadow-md pointer-events-none" id="chartTooltip" aria-hidden="true"></div>
         </div>
         <p class="sr-only" id="chartAnuncio" aria-live="polite"></p>
-        <div class="chart-legend" id="chartLegenda"></div>
-        <p class="form-hint">Já descontados IR, IOF e, nos fundos, a taxa de administração. Os degraus marcam a troca de faixa do IR (181, 361 e 721 dias) e o fim do IOF (30 dias). A linha tracejada é o valor aplicado.</p>
+        <div class="flex flex-wrap gap-x-4 gap-y-1.5 mt-2.5 text-[0.8rem] text-slate-600" id="chartLegenda"></div>
+        <p class="mt-1.5 text-xs text-slate-500 leading-snug">Já descontados IR, IOF e, nos fundos, a taxa de administração. Os degraus marcam a troca de faixa do IR (181, 361 e 721 dias) e o fim do IOF (30 dias). A linha tracejada é o valor aplicado.</p>
       </div>
 
-      <div class="card">
-        <div class="card-title"><h2>Detalhamento</h2></div>
-        <div class="detalhes-grid" id="detalhes"></div>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 mb-4">Detalhamento</h2>
+        <div class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3" id="detalhes"></div>
       </div>
 
-      <div class="card notas">
-        <div class="card-title"><h2>Regras e premissas</h2></div>
-        <h3>Tributação usada</h3>
-        <ul>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 mb-4">Regras e premissas</h2>
+        <h3 class="text-sm font-bold mb-1.5">Tributação usada</h3>
+        <ul class="list-disc pl-5 space-y-1 text-[0.8rem] text-slate-600">
           <li><strong>CDB e fundos de renda fixa ou multimercado de longo prazo:</strong> IR sobre o rendimento de 22,5% até 180 dias, 20% de 181 a 360, 17,5% de 361 a 720 e 15% acima de 720 dias corridos.</li>
           <li><strong>Fundos de curto prazo:</strong> 22,5% até 180 dias e 20% depois disso.</li>
           <li><strong>Come-cotas:</strong> no último dia útil de maio e de novembro o fundo recolhe IR sobre o rendimento desde a cobrança anterior, reduzindo o número de cotas: 15% no longo prazo e 20% no curto prazo. No resgate, o fundo cobra a diferença até a alíquota da tabela. Se o come-cotas cair antes de 30 dias da aplicação, o IOF que um resgate pagaria sai da base e volta na cobrança seguinte (IN RFB 1.585/2015, art. 9º, § 3º).</li>
@@ -928,8 +189,8 @@
           <li><strong>Prazo mínimo de LCI e LCA:</strong> 6 meses; quando atreladas ao IPCA, 12 meses para LCA e 36 meses para LCI (Resolução CMN 5.215/2025).</li>
           <li><strong>FGC:</strong> CDB, LCI e LCA têm garantia de até R$ 250 mil por CPF e por instituição. Fundos de investimento não têm FGC.</li>
         </ul>
-        <h3>Premissas da simulação</h3>
-        <ul>
+        <h3 class="text-sm font-bold mt-3.5 mb-1.5">Premissas da simulação</h3>
+        <ul class="list-disc pl-5 space-y-1 text-[0.8rem] text-slate-600">
           <li>CDI e IPCA ficam constantes durante todo o prazo.</li>
           <li>Rendimento por dia útil (base 252), com o calendário de feriados nacionais. As faixas de IR e de IOF contam dias corridos.</li>
           <li>% do CDI aplica o percentual sobre a taxa diária do CDI. CDI + taxa e IPCA + taxa compõem as duas taxas.</li>
@@ -1550,6 +811,13 @@
     /* ========================================================================
        CARTÕES DE INVESTIMENTO
        ======================================================================== */
+    // Classes do Tailwind repetidas nos elementos criados pelo script
+    const CLASSE_CAMPO = "w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums";
+    const CLASSE_CAMPO_FIXO = "px-3 py-2.5 text-sm text-slate-600 bg-slate-50 border border-dashed border-slate-300 rounded-xl";
+    const CLASSE_DUAS_COLUNAS = "grid grid-cols-1 min-[421px]:grid-cols-2 gap-x-3";
+    // Traço com a cor do investimento no gráfico (a cor vai no atributo style)
+    const CLASSE_CHAVE = "shrink-0 inline-block w-4 h-[3px] rounded-sm";
+
     function criar(tag, props = {}, filhos = []) {
       const e = document.createElement(tag);
       for (const [chave, valor] of Object.entries(props)) {
@@ -1563,7 +831,7 @@
     }
 
     function criarSelect(id, opcoes, valor) {
-      const select = criar("select", { class: "input-field", id });
+      const select = criar("select", { class: `${CLASSE_CAMPO} cursor-pointer`, id });
       select.innerHTML = opcoes
         .map(([v, rotulo]) => `<option value="${escaparHTML(v)}">${escaparHTML(rotulo)}</option>`)
         .join("");
@@ -1573,15 +841,15 @@
 
     // Com controle, o rótulo é um <label> ligado a ele; sem controle (texto fixo), um <span>
     function campo(rotulo, controle, idAlvo) {
-      const label = criar(idAlvo ? "label" : "span", { class: "form-label", text: rotulo });
+      const label = criar(idAlvo ? "label" : "span", { class: "block text-sm font-semibold text-slate-700 mb-1.5", text: rotulo });
       if (idAlvo) label.htmlFor = idAlvo;
-      return criar("div", { class: "form-group" }, [label, controle]);
+      return criar("div", { class: "mb-3.5 min-w-0" }, [label, controle]);
     }
 
     // Campo de percentual com sufixo; ao sair do campo mostra o valor que o cálculo usou
     function campoPercentual(id, valor, sufixo, aoMudar) {
       const input = criar("input", {
-        class: "input-field", type: "text", inputMode: "decimal", id, value: fmtTaxa.format(valor),
+        class: CLASSE_CAMPO, type: "text", inputMode: "decimal", id, value: fmtTaxa.format(valor),
       });
       // Espaço só para o sufixo, em rem para acompanhar o tamanho de fonte escolhido no navegador
       input.style.paddingRight = `calc(${(sufixo.length * 0.45).toFixed(2)}rem + 18px)`;
@@ -1593,7 +861,8 @@
       input.addEventListener("blur", () => {
         input.value = fmtTaxa.format(atual);
       });
-      const wrap = criar("div", { class: "input-wrap" }, [input, criar("span", { class: "input-suffix", text: sufixo })]);
+      const sufixoEl = criar("span", { class: "absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 pointer-events-none whitespace-nowrap", text: sufixo });
+      const wrap = criar("div", { class: "relative flex items-center" }, [input, sufixoEl]);
       return { wrap, input };
     }
 
@@ -1615,19 +884,20 @@
       const cor = CORES_SERIES[produto.cor];
       const prefixo = `p${produto.id}`;
       // Grupo com o nome do investimento: os rótulos repetidos ("Tipo", "Taxa") ficam identificáveis
-      const cartao = criar("div", { class: "produto", attrs: { role: "group" } });
+      const cartao = criar("div", { class: "px-3 pt-3 pb-0.5 bg-slate-50 border border-slate-200 border-l-4 rounded-xl", attrs: { role: "group" } });
       cartao.style.borderLeftColor = cor;
 
       // Linha do topo: chave de cor (a mesma do gráfico), nome e remover
-      const chave = criar("span", { class: "produto-chave", attrs: { "aria-hidden": "true" } });
+      const chave = criar("span", { class: CLASSE_CHAVE, attrs: { "aria-hidden": "true" } });
       chave.style.background = cor;
       const nome = criar("input", {
-        class: "input-field produto-nome", type: "text", id: `${prefixo}-nome`, value: produto.nome,
+        class: `${CLASSE_CAMPO} flex-1`, type: "text", id: `${prefixo}-nome`, value: produto.nome,
         placeholder: descricaoProduto(produto), maxLength: 60,
         attrs: { "aria-label": "Nome do investimento (opcional)" },
       });
       const remover = criar("button", {
-        class: "btn-icone", type: "button", text: "×", title: "Remover investimento", id: `${prefixo}-remover`,
+        class: "shrink-0 w-[34px] h-[34px] text-lg leading-none text-slate-600 bg-white border border-slate-300 rounded-lg enabled:hover:bg-red-50 enabled:hover:text-red-600 enabled:hover:border-red-200 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand print:hidden",
+        type: "button", text: "×", title: "Remover investimento", id: `${prefixo}-remover`,
       });
       const rotularCartao = () => {
         const nomeAtual = nomeExibido(produto);
@@ -1649,7 +919,7 @@
         renderizarProdutos(vizinho ? `p${vizinho.id}-nome` : null);
         atualizar();
       });
-      cartao.append(criar("div", { class: "produto-topo" }, [chave, nome, remover]));
+      cartao.append(criar("div", { class: "flex items-center gap-2 mb-2.5" }, [chave, nome, remover]));
 
       // Tipo e indexador
       const selTipo = criarSelect(`${prefixo}-tipo`, Object.entries(TIPOS).map(([v, t]) => [v, t.opcao]), produto.tipo);
@@ -1661,7 +931,7 @@
       });
       let campoIndexador;
       if (produto.tipo === "fundo_acoes") {
-        campoIndexador = campo("Rentabilidade", criar("div", { class: "campo-fixo", text: "Esperada, em % a.a." }));
+        campoIndexador = campo("Rentabilidade", criar("div", { class: CLASSE_CAMPO_FIXO, text: "Esperada, em % a.a." }));
       } else {
         const selIndexador = criarSelect(`${prefixo}-indexador`, Object.entries(INDEXADORES).map(([v, i]) => [v, i.rotulo]), produto.indexador);
         selIndexador.addEventListener("change", () => {
@@ -1672,7 +942,7 @@
         });
         campoIndexador = campo("Rentabilidade", selIndexador, selIndexador.id);
       }
-      cartao.append(criar("div", { class: "grid-2" }, [campo("Tipo", selTipo, selTipo.id), campoIndexador]));
+      cartao.append(criar("div", { class: CLASSE_DUAS_COLUNAS }, [campo("Tipo", selTipo, selTipo.id), campoIndexador]));
 
       // Taxa e campo específico do tipo
       const sufixo = INDEXADORES[indexadorEfetivo(produto)].sufixo;
@@ -1703,11 +973,11 @@
         });
         extra = campo("Imposto de Renda", selTrib, selTrib.id);
       } else {
-        extra = campo("Imposto de Renda", criar("div", { class: "campo-fixo", text: "Tabela regressiva" }));
+        extra = campo("Imposto de Renda", criar("div", { class: CLASSE_CAMPO_FIXO, text: "Tabela regressiva" }));
       }
-      cartao.append(criar("div", { class: "grid-2" }, [campo(rotuloTaxa, taxa.wrap, taxa.input.id), extra]));
+      cartao.append(criar("div", { class: CLASSE_DUAS_COLUNAS }, [campo(rotuloTaxa, taxa.wrap, taxa.input.id), extra]));
 
-      const aviso = criar("p", { class: "form-warning", attrs: { role: "note", "aria-live": "polite" } });
+      const aviso = criar("p", { class: "hidden -mt-1 mb-3 px-2.5 py-1.5 text-xs leading-snug text-amber-700 bg-amber-50 border border-amber-200 rounded-md", attrs: { role: "note", "aria-live": "polite" } });
       cartao.append(aviso);
       refsProdutos.set(produto.id, { aviso });
       return cartao;
@@ -1756,25 +1026,33 @@
       const melhorLiquido = ranking[0].r.valorLiquido;
       el.rankingCorpo.innerHTML = ranking.map(({ produto, r }, i) => {
         const diferenca = r.valorLiquido - melhorLiquido;
-        const badge = i === 0 && ranking.length > 1 ? ' <span class="badge-melhor">Melhor</span>' : "";
-        return `<tr${i === 0 ? ' class="linha-melhor"' : ""}>
-          <td class="col-pos">${i + 1}º</td>
-          <td class="col-nome">
-            <div class="nome-linha"><span class="chave" style="background:${CORES_SERIES[produto.cor]}"></span><span>${escaparHTML(nomeExibido(produto))}${badge}</span></div>
-            <div class="sub">${escaparHTML(TIPOS[produto.tipo].rotulo)}</div>
+        const badge = i === 0 && ranking.length > 1
+          ? ' <span class="px-1.5 py-px text-[0.66rem] font-bold uppercase text-emerald-700 bg-emerald-100 border border-emerald-200 rounded-full">Melhor</span>'
+          : "";
+        // A primeira linha (maior valor líquido) fica verde
+        const td = `px-2 py-3 align-top border-b border-slate-100${i === 0 ? " bg-emerald-50" : ""}`;
+        return `<tr>
+          <td class="${td} text-left whitespace-nowrap font-bold text-slate-500">${i + 1}º</td>
+          <td class="${td} text-left min-w-[150px]">
+            <div class="flex items-center gap-2 font-bold"><span class="${CLASSE_CHAVE}" style="background:${CORES_SERIES[produto.cor]}"></span><span>${escaparHTML(nomeExibido(produto))}${badge}</span></div>
+            <div class="pl-6 text-xs font-medium text-slate-500">${escaparHTML(TIPOS[produto.tipo].rotulo)}</div>
           </td>
-          <td><strong>${formatBRL(r.valorLiquido)}</strong>${i > 0 ? `<div class="sub">${formatBRL(diferenca)}</div>` : ""}</td>
-          <td>${formatBRL(r.rendimentoLiquido)}</td>
-          <td>${formatBRL(r.irTotal + r.iof)}</td>
-          <td>${formatPctAnual(r.rentLiquidaAnual)}</td>
-          <td>${formatPctAnual(r.rentRealAnual)}</td>
-          <td>${r.cdbEquivalente === null ? "—" : fmtNum2.format(r.cdbEquivalente) + "%"}</td>
+          <td class="${td} text-right whitespace-nowrap"><strong>${formatBRL(r.valorLiquido)}</strong>${i > 0 ? `<div class="text-xs font-medium text-slate-500">${formatBRL(diferenca)}</div>` : ""}</td>
+          <td class="${td} text-right whitespace-nowrap">${formatBRL(r.rendimentoLiquido)}</td>
+          <td class="${td} text-right whitespace-nowrap">${formatBRL(r.irTotal + r.iof)}</td>
+          <td class="${td} text-right whitespace-nowrap">${formatPctAnual(r.rentLiquidaAnual)}</td>
+          <td class="${td} text-right whitespace-nowrap">${formatPctAnual(r.rentRealAnual)}</td>
+          <td class="${td} text-right whitespace-nowrap">${r.cdbEquivalente === null ? "—" : fmtNum2.format(r.cdbEquivalente) + "%"}</td>
         </tr>`;
       }).join("");
     }
 
-    function linhaDetalhe(rotulo, valor, classe = "") {
-      return `<div${classe ? ` class="${classe}"` : ""}><dt>${escaparHTML(rotulo)}</dt><dd>${valor}</dd></div>`;
+    // total: a última linha (valor líquido), com traço acima e em negrito
+    function linhaDetalhe(rotulo, valor, total = false) {
+      const linha = total ? "flex justify-between gap-2.5 mt-1 pt-1.5 border-t border-slate-300" : "flex justify-between gap-2.5 py-0.5";
+      const dt = total ? "font-extrabold text-slate-900" : "text-slate-600";
+      const dd = total ? "font-extrabold text-slate-900 whitespace-nowrap" : "font-semibold whitespace-nowrap";
+      return `<div class="${linha}"><dt class="${dt}">${escaparHTML(rotulo)}</dt><dd class="${dd}">${valor}</dd></div>`;
     }
 
     function renderizarDetalhes(ranking) {
@@ -1797,10 +1075,10 @@
         } else {
           linhas.push(linhaDetalhe(`IR (${fmtTaxa.format(r.aliquotaIR * 100)}%)`, formatDesconto(r.irResgate)));
         }
-        linhas.push(linhaDetalhe("Valor líquido", formatBRL(r.valorLiquido), "total"));
-        return `<div class="detalhe">
-          <div class="detalhe-titulo"><span class="chave" style="background:${CORES_SERIES[produto.cor]}"></span>${escaparHTML(nomeExibido(produto))}</div>
-          <dl>${linhas.join("")}</dl>
+        linhas.push(linhaDetalhe("Valor líquido", formatBRL(r.valorLiquido), true));
+        return `<div class="p-3 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+          <div class="flex items-center gap-2 mb-2 font-bold [overflow-wrap:anywhere]"><span class="${CLASSE_CHAVE}" style="background:${CORES_SERIES[produto.cor]}"></span>${escaparHTML(nomeExibido(produto))}</div>
+          <dl class="tabular-nums">${linhas.join("")}</dl>
         </div>`;
       }).join("");
     }
@@ -1817,7 +1095,7 @@
     function mostrarAviso(elemento, avisos) {
       const texto = avisos.join(" ");
       if (elemento.textContent !== texto) elemento.textContent = texto;
-      elemento.classList.toggle("visible", avisos.length > 0);
+      elemento.classList.toggle("hidden", avisos.length === 0);
     }
 
     /* ========================================================================
@@ -1952,11 +1230,11 @@
 
       partes.push(`<line id="chartCross" x1="0" y1="${pad.top}" x2="0" y2="${baseY}" stroke="#64748b" stroke-width="1" visibility="hidden"/>`);
       partes.push(`<g id="chartPontos"></g>`);
-      partes.push(`<rect id="chartHit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor: crosshair"/>`);
+      partes.push(`<rect id="chartHit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" class="cursor-crosshair"/>`);
       el.chartSvg.innerHTML = partes.join("");
 
       el.chartLegenda.innerHTML = resultados.map(({ produto }) =>
-        `<span><span class="chave" style="background:${CORES_SERIES[produto.cor]}"></span>${escaparHTML(nomeExibido(produto))}</span>`
+        `<span class="inline-flex items-center gap-1.5"><span class="${CLASSE_CHAVE}" style="background:${CORES_SERIES[produto.cor]}"></span>${escaparHTML(nomeExibido(produto))}</span>`
       ).join("");
 
       grafico = { W, H, pad, plotW, dias, sx, sy, resultados, cenario, amostras: serieBase.map(p => p.dia), indice: -1 };
@@ -1994,10 +1272,10 @@
       const titulo = `Resgate em ${formatarData(dataISO)} · ${plural(dia, "dia", "dias")}`;
       const ordenados = [...pontos].sort((a, b) => b.valor - a.valor);
       const linhas = ordenados.map(({ produto, valor }) =>
-        `<div class="tt-linha"><span class="chave" style="background:${CORES_SERIES[produto.cor]}"></span><strong>${formatBRL(valor)}</strong><span class="tt-nome">${escaparHTML(nomeExibido(produto))}</span></div>`
+        `<div class="grid grid-cols-[14px_auto_minmax(0,1fr)] items-center gap-1.5 leading-relaxed"><span class="${CLASSE_CHAVE}" style="background:${CORES_SERIES[produto.cor]}"></span><strong class="tabular-nums">${formatBRL(valor)}</strong><span class="text-slate-300 truncate">${escaparHTML(nomeExibido(produto))}</span></div>`
       ).join("");
-      el.chartTooltip.innerHTML = `<div class="tt-titulo">${titulo}</div>${linhas}`;
-      el.chartTooltip.classList.add("visible");
+      el.chartTooltip.innerHTML = `<div class="mb-1 text-slate-300">${titulo}</div>${linhas}`;
+      el.chartTooltip.classList.remove("hidden");
 
       // Posiciona o tooltip dentro do gráfico, do lado com mais espaço
       const larguraWrap = el.chartWrapper.getBoundingClientRect().width || g.W;
@@ -2017,7 +1295,7 @@
       if (cruz) cruz.setAttribute("visibility", "hidden");
       const pontos = document.getElementById("chartPontos");
       if (pontos) pontos.innerHTML = "";
-      el.chartTooltip.classList.remove("visible");
+      el.chartTooltip.classList.add("hidden");
     }
 
     function ligarInteracaoGrafico() {

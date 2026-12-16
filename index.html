@@ -10,200 +10,79 @@
   <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
   <script src="registrar-sw.js" defer></script>
-  <style>
-    :root {
-      --bg-page: #f1f5f9;
-      --bg-card: #ffffff;
-      --border: #e2e8f0;
-      --text-main: #0f172a;
-      --text-secondary: #475569;
-      --teal: #0f766e;
-      --radius-lg: 16px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .header {
-      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
-      color: #ffffff;
-      padding: 32px 20px;
-    }
-
-    .header-inner,
-    .container {
-      max-width: 1000px;
-      margin: 0 auto;
-    }
-
-    .header h1 {
-      font-size: 1.6rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .header p {
-      font-size: 0.95rem;
-      color: #cbd5e1;
-      margin-top: 4px;
-    }
-
-    .container {
-      padding: 24px 20px 48px;
-    }
-
-    .lista {
-      list-style: none;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-    }
-
-    .cartao {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      height: 100%;
-      padding: 20px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      color: inherit;
-      text-decoration: none;
-      transition: border-color 0.2s, box-shadow 0.2s, transform 0.1s;
-    }
-
-    .cartao:hover {
-      border-color: #5eead4;
-      box-shadow: var(--shadow-md);
-    }
-
-    .cartao:focus-visible {
-      outline: 3px solid #14b8a6;
-      outline-offset: 2px;
-    }
-
-    .cartao:active {
-      transform: scale(0.99);
-    }
-
-    .cartao-selo {
-      align-self: flex-start;
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--teal);
-      background: #f0fdfa;
-      border: 1px solid #99f6e4;
-      padding: 2px 10px;
-      border-radius: 999px;
-    }
-
-    .cartao h2 {
-      font-size: 1.1rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .cartao p {
-      flex: 1;
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-    }
-
-    .cartao-abrir {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--teal);
-    }
-
-    .notas {
-      margin-top: 24px;
-      padding: 18px 20px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-    }
-
-    .notas h2 {
-      font-size: 0.95rem;
-      color: var(--text-main);
-      margin-bottom: 6px;
-    }
-
-    .notas ul {
-      display: grid;
-      gap: 4px;
-      padding-left: 18px;
-    }
-
-    @media (max-width: 560px) {
-      .header {
-        padding: 24px 16px;
-      }
-
-      .container {
-        padding: 20px 16px 40px;
-      }
-    }
-  </style>
+  <!-- Tailwind compilado, o mesmo CSS de todas as páginas; para gerar de novo, veja tailwind/tailwind.config.cjs -->
+  <link rel="stylesheet" href="css/site.css">
 </head>
-<body>
+<body class="min-h-screen flex flex-col antialiased bg-slate-50 text-slate-900">
 
-  <header class="header">
-    <div class="header-inner">
-      <h1>Calculadoras Financeiras</h1>
-      <p>Salário, Imposto de Renda e investimentos, com as regras de 2026.</p>
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-3 py-4">
+        <div class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Calculadoras Financeiras</h1>
+          <p class="text-xs sm:text-sm text-slate-500">Salário, Imposto de Renda e investimentos, com as regras de 2026.</p>
+        </div>
+      </div>
     </div>
   </header>
 
-  <main class="container">
-    <ul class="lista">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <ul class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-6">
       <li>
-        <a class="cartao" href="calculadora-salario-bruto.html">
-          <span class="cartao-selo">Regras 2026</span>
-          <h2>Salário Líquido → Bruto</h2>
-          <p>Descobre o salário bruto a partir do líquido depositado, com INSS, IRRF e a redução da Lei 15.270/2025, e monta o consolidado anual com o 13º.</p>
-          <span class="cartao-abrir" aria-hidden="true">Abrir →</span>
+        <a class="h-full flex flex-col gap-2 p-5 sm:p-6 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-brand-muted hover:shadow-md active:scale-[0.99] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href="calculadora-salario-bruto.html">
+          <span class="flex items-center justify-between gap-3 mb-1">
+            <span class="w-9 h-9 rounded-lg bg-brand-light text-brand flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light text-brand">Regras 2026</span>
+          </span>
+          <h2 class="text-base font-bold text-slate-900">Salário Líquido → Bruto</h2>
+          <p class="flex-1 text-sm text-slate-600">Descobre o salário bruto a partir do líquido depositado, com INSS, IRRF e a redução da Lei 15.270/2025, e monta o consolidado anual com o 13º.</p>
+          <span class="text-sm font-semibold text-brand" aria-hidden="true">Abrir →</span>
         </a>
       </li>
       <li>
-        <a class="cartao" href="calculadora-pgbl-2026.html">
-          <span class="cartao-selo">IRPF 2026 / Declaração 2027</span>
-          <h2>Dedução Fiscal no PGBL</h2>
-          <p>Simula quanto aportar em PGBL para pagar menos Imposto de Renda, comparando a declaração simplificada com a completa.</p>
-          <span class="cartao-abrir" aria-hidden="true">Abrir →</span>
+        <a class="h-full flex flex-col gap-2 p-5 sm:p-6 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-brand-muted hover:shadow-md active:scale-[0.99] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href="calculadora-pgbl-2026.html">
+          <span class="flex items-center justify-between gap-3 mb-1">
+            <span class="w-9 h-9 rounded-lg bg-brand-light text-brand flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z" />
+              </svg>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light text-brand">IRPF 2026 / Declaração 2027</span>
+          </span>
+          <h2 class="text-base font-bold text-slate-900">Dedução Fiscal no PGBL</h2>
+          <p class="flex-1 text-sm text-slate-600">Simula quanto aportar em PGBL para pagar menos Imposto de Renda, comparando a declaração simplificada com a completa.</p>
+          <span class="text-sm font-semibold text-brand" aria-hidden="true">Abrir →</span>
         </a>
       </li>
       <li>
-        <a class="cartao" href="calculadora-investimentos.html">
-          <span class="cartao-selo">Regras de dez/2026</span>
-          <h2>Comparador de Investimentos</h2>
-          <p>Coloca CDB, LCI/LCA e fundos lado a lado pelo valor líquido de IR, IOF, come-cotas e taxa de administração.</p>
-          <span class="cartao-abrir" aria-hidden="true">Abrir →</span>
+        <a class="h-full flex flex-col gap-2 p-5 sm:p-6 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-brand-muted hover:shadow-md active:scale-[0.99] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href="calculadora-investimentos.html">
+          <span class="flex items-center justify-between gap-3 mb-1">
+            <span class="w-9 h-9 rounded-lg bg-brand-light text-brand flex items-center justify-center shrink-0" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+              </svg>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light text-brand">Regras de dez/2026</span>
+          </span>
+          <h2 class="text-base font-bold text-slate-900">Comparador de Investimentos</h2>
+          <p class="flex-1 text-sm text-slate-600">Coloca CDB, LCI/LCA e fundos lado a lado pelo valor líquido de IR, IOF, come-cotas e taxa de administração.</p>
+          <span class="text-sm font-semibold text-brand" aria-hidden="true">Abrir →</span>
         </a>
       </li>
     </ul>
 
-    <section class="notas" aria-labelledby="notas-titulo">
-      <h2 id="notas-titulo">Como usar</h2>
-      <ul>
+    <section class="mt-6 p-5 sm:p-6 bg-white rounded-2xl border border-slate-200 shadow-sm text-sm text-slate-600" aria-labelledby="notas-titulo">
+      <h2 class="text-base font-bold text-slate-900 mb-2" id="notas-titulo">Como usar</h2>
+      <ul class="list-disc pl-5 space-y-1">
         <li>Os valores que você digita ficam salvos só neste aparelho, neste navegador. Nada é enviado pela internet.</li>
         <li>Depois da primeira visita, as calculadoras abrem também sem internet.</li>
         <li>Para ter um ícone na tela inicial: no iPhone ou iPad, abra no Safari, toque em Compartilhar e em “Adicionar à Tela de Início”. No Android, abra no Chrome, toque no menu ⋮ e em “Instalar app” ou “Adicionar à tela inicial”.</li>

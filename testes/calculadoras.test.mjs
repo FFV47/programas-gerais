@@ -5,7 +5,8 @@
 //
 // Cada teste carrega o <script> inline do HTML num contexto vm com um DOM
 // mínimo: getElementById devolve um elemento falso que guarda value,
-// textContent, innerHTML, classes e ouvintes de evento. Os testes digitam nos
+// textContent, innerHTML, classes e ouvintes de evento. O elemento começa com as
+// classes escritas no HTML (como "hidden"), como no navegador. Os testes digitam nos
 // campos disparando os mesmos eventos que o navegador dispara e conferem o que
 // a página escreveu nos elementos.
 
@@ -32,9 +33,16 @@ function scriptPrincipal(html) {
   return blocos[blocos.length - 1];
 }
 
-function criarElemento(id = '') {
+// Classes do atributo class da tag com esse id no HTML (vazio se não houver)
+function classesNoHTML(html, id) {
+  const tag = html.match(new RegExp(`<[a-z][^<>]*\\bid="${id}"[^<>]*>`, 'i'));
+  const atributo = tag && tag[0].match(/\bclass="([^"]*)"/);
+  return atributo ? atributo[1].split(/\s+/).filter(Boolean) : [];
+}
+
+function criarElemento(id = '', classesIniciais = []) {
   const ouvintes = {};
-  const classes = new Set();
+  const classes = new Set(classesIniciais);
   const atributos = {};
   return {
     id, value: '', textContent: '', innerHTML: '', checked: false, disabled: false,
@@ -68,7 +76,7 @@ function carregarPagina(arquivo) {
   const armazenamento = new Map();
   const document = {
     getElementById(id) {
-      if (!elementos.has(id)) elementos.set(id, criarElemento(id));
+      if (!elementos.has(id)) elementos.set(id, criarElemento(id, classesNoHTML(html, id)));
       return elementos.get(id);
     },
     createElement() { const e = criarElemento(); criados.push(e); return e; },
@@ -277,7 +285,7 @@ test('PGBL: avisa quando o INSS informado é zero', () => {
   pgbl.el('autoInss').checked = false;
   pgbl.el('autoInss').disparar('change');
   pgbl.digitar('inssAnual', '0');
-  assert.ok(pgbl.el('warnInss').classList.contains('visible'));
+  assert.ok(!pgbl.el('warnInss').classList.contains('hidden'));
   assert.match(pgbl.el('warnInss').textContent, /INSS/);
 });
 
@@ -896,10 +904,10 @@ test('Investimentos: avisa quando a aplicação ou o resgate cai em dia sem expe
   const aviso = inv.el('avisoDatas');
   assert.match(aviso.textContent, /sábado/);
   assert.match(aviso.textContent, /18\/12\/2028/);
-  assert.ok(aviso.classList.contains('visible'));
+  assert.ok(!aviso.classList.contains('hidden'));
   inv.digitar('dataInicio', '2027-03-01');          // 01/03/2027 e 01/03/2029 são dias úteis
   assert.equal(aviso.textContent, '');
-  assert.ok(!aviso.classList.contains('visible'));
+  assert.ok(aviso.classList.contains('hidden'));
 });
 
 /* ==========================================================================
@@ -950,7 +958,7 @@ test('Investimentos: abre com valor, CDI, IPCA e taxa zerados e um só investime
    ========================================================================== */
 
 const PAGINAS_DO_SITE = ['index.html', 'calculadora-investimentos.html', 'calculadora-pgbl-2026.html', 'calculadora-salario-bruto.html'];
-const CSS_DO_SITE = ['css/salario-bruto.css'];
+const CSS_DO_SITE = ['css/site.css'];
 
 // Lista ARQUIVOS do sw.js, lida rodando o script com um "self" falso
 function arquivosDoServiceWorker() {
@@ -984,6 +992,23 @@ test('Offline: nenhuma página carrega script, estilo ou fonte de outro site', (
   for (const arquivo of CSS_DO_SITE) {
     assert.doesNotMatch(lerArquivo(arquivo), /url\(\s*["']?(?:[a-z]+:)?\/\//i, arquivo);
     assert.doesNotMatch(lerArquivo(arquivo), /@import/, arquivo);
+  }
+});
+
+// HTML fora dos <script>: o que o navegador lê como marcação
+function marcacaoSemScripts(html) {
+  return html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '');
+}
+
+test('Estilo: toda página usa só o Tailwind compilado em css/site.css, sem CSS próprio', () => {
+  for (const arquivo of PAGINAS_DO_SITE) {
+    const html = lerArquivo(arquivo);
+    const marcacao = marcacaoSemScripts(html);
+    const folhas = [...html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/g)].map(m => m[0].match(/\bhref="([^"]*)"/)[1]);
+    assert.deepEqual(folhas, ['css/site.css'], arquivo);
+    assert.doesNotMatch(html, /<style\b/, `${arquivo}: bloco <style>`);
+    assert.doesNotMatch(marcacao, /\sstyle="/, `${arquivo}: atributo style na marcação`);
+    assert.doesNotMatch(html, /cdn\.tailwindcss\.com/, arquivo);
   }
 });
 
