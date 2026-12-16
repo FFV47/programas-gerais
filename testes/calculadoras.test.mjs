@@ -1,0 +1,673 @@
+// Testes das calculadoras HTML (PGBL, salário bruto e investimentos), sem navegador.
+//
+// Rodar a partir da raiz do repositório:
+//     node --test tests/calculadoras.test.mjs
+//
+// Cada teste carrega o <script> inline do HTML num contexto vm com um DOM
+// mínimo: getElementById devolve um elemento falso que guarda value,
+// textContent, innerHTML, classes e ouvintes de evento. Os testes digitam nos
+// campos disparando os mesmos eventos que o navegador dispara e conferem o que
+// a página escreveu nos elementos.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const RAIZ = new URL('../', import.meta.url);
+
+function lerArquivo(nome) {
+  return readFileSync(new URL(nome, RAIZ), 'utf8');
+}
+
+// Último <script> sem atributos: o motor de cálculo de cada página.
+function scriptPrincipal(html) {
+  const blocos = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  return blocos[blocos.length - 1];
+}
+
+function criarElemento(id = '') {
+  const ouvintes = {};
+  const classes = new Set();
+  const atributos = {};
+  return {
+    id, value: '', textContent: '', innerHTML: '', checked: false, disabled: false,
+    max: '', className: '', htmlFor: '', type: '', inputMode: '', offsetWidth: 0,
+    style: {},
+    classList: {
+      add: (...c) => c.forEach(x => classes.add(x)),
+      remove: (...c) => c.forEach(x => classes.delete(x)),
+      toggle(c, forcar) {
+        const ligar = forcar === undefined ? !classes.has(c) : forcar;
+        if (ligar) classes.add(c); else classes.delete(c);
+        return ligar;
+      },
+      contains: c => classes.has(c),
+    },
+    setAttribute(k, v) { atributos[k] = String(v); },
+    getAttribute(k) { return k in atributos ? atributos[k] : null; },
+    addEventListener(tipo, fn) { (ouvintes[tipo] ??= []).push(fn); },
+    disparar(tipo) { (ouvintes[tipo] ?? []).forEach(fn => fn({ touches: [] })); },
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 720, height: 310 }),
+    replaceChildren() {}, append() {}, appendChild() {}, removeChild() {}, click() {},
+  };
+}
+
+function carregarPagina(arquivo) {
+  const html = lerArquivo(arquivo);
+  const elementos = new Map();
+  const criados = [];
+  const ouvintesJanela = {};
+  const blobs = [];
+  const armazenamento = new Map();
+  const document = {
+    getElementById(id) {
+      if (!elementos.has(id)) elementos.set(id, criarElemento(id));
+      return elementos.get(id);
+    },
+    createElement() { const e = criarElemento(); criados.push(e); return e; },
+    querySelectorAll: () => [],
+    body: criarElemento('body'),
+  };
+  const contexto = {
+    document,
+    localStorage: {
+      getItem: k => (armazenamento.has(k) ? armazenamento.get(k) : null),
+      setItem: (k, v) => armazenamento.set(k, String(v)),
+    },
+    console,
+    Blob: class { constructor(partes) { blobs.push(partes.join('')); } },
+    URL: { createObjectURL: () => 'blob:teste', revokeObjectURL() {} },
+    setTimeout: () => 0,
+    clearTimeout() {},
+    addEventListener(tipo, fn) { (ouvintesJanela[tipo] ??= []).push(fn); },
+    print() {},
+  };
+  contexto.window = contexto;
+  vm.createContext(contexto);
+  vm.runInContext(scriptPrincipal(html), contexto);
+  return {
+    html,
+    el: id => document.getElementById(id),
+    criados,
+    blobs,
+    rodar: codigo => vm.runInContext(codigo, contexto),
+    dispararJanela: tipo => (ouvintesJanela[tipo] ?? []).forEach(fn => fn()),
+  };
+}
+
+// "R$ 1.234,56" (com espaço comum ou não separável, e sinal − opcional) -> 1234.56
+function lerReais(texto) {
+  const limpo = texto.replace(/<[^>]*>/g, '').replace(/[^\d,]/g, '').replace(',', '.');
+  return Number(limpo);
+}
+
+function semEspacosEspeciais(texto) {
+  return texto.replace(/\s+/g, ' ').trim();
+}
+
+/* ==========================================================================
+   Calculadora PGBL
+   ========================================================================== */
+
+function carregarPGBL() {
+  const pagina = carregarPagina('calculadora-pgbl-2026.html');
+  const digitar = (id, valor) => {
+    const e = pagina.el(id);
+    e.value = valor;
+    e.disparar('input');
+  };
+  return { ...pagina, digitar };
+}
+
+// Linhas da tabela comparativa: { "IR Final Devido": [simp, compAtual, compPgbl], ... }
+function linhasDaTabela(pgbl) {
+  const html = pgbl.el('compTableBody').innerHTML;
+  const linhas = {};
+  for (const [, tr] of html.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
+    const celulas = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(m => m[1].trim());
+    linhas[celulas[0]] = celulas.slice(1);
+  }
+  return linhas;
+}
+
+test('PGBL: banner não diz que a Simplificada vence quando a Completa já zera o IR', () => {
+  const pgbl = carregarPGBL();
+  pgbl.digitar('rendaAnual', '80.000,00');
+  pgbl.digitar('despesasMedicas', '40.000,00');
+  pgbl.digitar('aporteSimuladoInput', '9.600,00');
+  assert.doesNotMatch(pgbl.el('diagnosisTitle').textContent, /Simplificada continua vencendo/);
+  assert.match(pgbl.el('diagnosisTitle').textContent, /Completa/);
+  assert.match(pgbl.el('diagnosisTitle').textContent, /zero/);
+});
+
+test('PGBL: banner não diz que a Simplificada vence quando a redução já zera a Simplificada', () => {
+  const pgbl = carregarPGBL();
+  pgbl.digitar('rendaAnual', '60.000,01');
+  pgbl.digitar('aporteSimuladoInput', '7.200,00');
+  assert.doesNotMatch(pgbl.el('diagnosisTitle').textContent, /Simplificada continua vencendo/);
+  assert.match(pgbl.el('diagnosisTitle').textContent, /Simplificada/);
+  assert.match(pgbl.el('diagnosisTitle').textContent, /zero/);
+});
+
+test('PGBL: tabela só marca "Completa (+ PGBL)" como melhor quando o aporte economiza', () => {
+  const isenta = carregarPGBL();
+  isenta.digitar('rendaAnual', '60.000,00');
+  isenta.digitar('aporteSimuladoInput', '7.200,00');
+  assert.doesNotMatch(isenta.el('thCompPgbl').innerHTML, /Melhor/);
+  assert.match(isenta.el('thSimp').innerHTML, /Melhor/);
+
+  const tetoUsado = carregarPGBL();
+  tetoUsado.digitar('previdenciaJaAportada', '17.280,00');
+  tetoUsado.digitar('aporteSimuladoInput', '1.000,00');
+  assert.doesNotMatch(tetoUsado.el('thCompPgbl').innerHTML, /Melhor/);
+  assert.match(tetoUsado.el('thCompAtual').innerHTML, /Melhor/);
+
+  const padrao = carregarPGBL(); // 144 mil com aporte de 12%: o PGBL economiza
+  assert.match(padrao.el('thCompPgbl').innerHTML, /Melhor/);
+});
+
+test('PGBL: INSS estimado inclui o 1/3 de férias no mês das férias', () => {
+  const pgbl = carregarPGBL();
+  pgbl.el('tabMensal').disparar('click');
+  pgbl.digitar('salarioMensal', '6.000,00');
+  pgbl.el('incluirFerias').checked = true;
+  pgbl.el('incluirFerias').disparar('change');
+  // 11 × 641,51 (salário de 6.000) + 921,51 (mês de férias: 6.000 + 2.000)
+  assert.equal(pgbl.el('inssAnual').value, '7.978,12');
+});
+
+test('PGBL: ponto de equilíbrio só aparece no gráfico quando o aporte gera economia', () => {
+  const isenta = carregarPGBL();
+  isenta.digitar('rendaAnual', '60.000,00');
+  assert.equal(isenta.el('legendBreakeven').style.display, 'none');
+  assert.doesNotMatch(isenta.el('chartSvg').innerHTML, /fill="#dc2626"/);
+
+  const alemDoTeto = carregarPGBL(); // ponto de equilíbrio de 9.000 com teto de 8.400
+  alemDoTeto.el('autoInss').checked = false;
+  alemDoTeto.el('autoInss').disparar('change');
+  alemDoTeto.digitar('inssAnual', '5.000,00');
+  alemDoTeto.digitar('rendaAnual', '70.000,00');
+  assert.equal(alemDoTeto.el('legendBreakeven').style.display, 'none');
+  assert.doesNotMatch(alemDoTeto.el('chartSvg').innerHTML, /fill="#dc2626"/);
+
+  const padrao = carregarPGBL();
+  assert.equal(padrao.el('legendBreakeven').style.display, 'inline-flex');
+});
+
+test('PGBL: INSS automático calcula faixa a faixa e arredonda cada mês ao centavo', () => {
+  const teto = carregarPGBL();
+  teto.digitar('rendaAnual', '101.706,60'); // 12 × 8.475,55
+  assert.equal(teto.el('inssAnual').value, '11.857,08');
+
+  const minimo = carregarPGBL();
+  minimo.digitar('rendaAnual', '19.452,00'); // 12 × 1.621,00 -> 12 × 121,58
+  assert.equal(minimo.el('inssAnual').value, '1.458,96');
+});
+
+test('PGBL: aporte ótimo zera o IR em vez de parar um pouco antes', () => {
+  const pgbl = carregarPGBL();
+  pgbl.el('autoInss').checked = false;
+  pgbl.el('autoInss').disparar('change');
+  pgbl.digitar('inssAnual', '10.000,00');
+  pgbl.digitar('rendaAnual', '100.000,00');
+  pgbl.digitar('despesasMedicas', '56.000,00');
+  pgbl.el('btnUsarOtimo').disparar('click');
+  const aporte = lerReais(pgbl.el('aporteSimuladoInput').value);
+  assert.ok(aporte >= 4854.33 && aporte <= 4854.40, `aporte ótimo ${aporte}`);
+  assert.equal(lerReais(linhasDaTabela(pgbl)['IR Final Devido'][2]), 0);
+});
+
+test('PGBL: na tabela, IR da tabela progressiva − redutor = IR final, ao centavo', () => {
+  for (const renda of ['62.000,00', '70.000,00', '75.000,37', '88.199,99', '144.000,00']) {
+    const pgbl = carregarPGBL();
+    pgbl.digitar('rendaAnual', renda);
+    const linhas = linhasDaTabela(pgbl);
+    const bruto = linhas['IR pela Tabela Progressiva'].map(lerReais);
+    const redutor = linhas['Redutor Anual 2026 (Lei 15.270/25)'].map(lerReais);
+    const final = linhas['IR Final Devido'].map(lerReais);
+    for (let i = 0; i < 3; i++) {
+      assert.equal(Math.round((bruto[i] - redutor[i]) * 100), Math.round(final[i] * 100), `renda ${renda}, coluna ${i}`);
+    }
+  }
+});
+
+test('PGBL: com renda de 88.200,00 o redutor anual é zero', () => {
+  const pgbl = carregarPGBL();
+  pgbl.digitar('rendaAnual', '88.200,00');
+  const redutor = linhasDaTabela(pgbl)['Redutor Anual 2026 (Lei 15.270/25)'].map(lerReais);
+  assert.deepEqual(redutor, [0, 0, 0]);
+});
+
+test('PGBL: rótulo do slider diz "Limite restante" quando já há aporte no ano', () => {
+  const padrao = carregarPGBL();
+  assert.match(padrao.el('sliderMidLabel').textContent, /^Teto 12%/);
+  // o rótulo do meio fica no meio do slider: o máximo é o dobro do limite
+  assert.equal(Number(padrao.el('aporteSlider').max), 2 * 17280);
+
+  const comAporte = carregarPGBL();
+  comAporte.digitar('previdenciaJaAportada', '5.000,00');
+  assert.match(comAporte.el('sliderMidLabel').textContent, /^Limite restante/);
+});
+
+test('PGBL: valores iniciais escritos no HTML batem com o cálculo do cenário padrão', () => {
+  const pgbl = carregarPGBL();
+  for (const id of ['kpiLimiteRestante', 'kpiLimiteSub', 'kpiEconomiaReal', 'kpiRetornoFiscal', 'kpiModeloSub']) {
+    const estatico = pgbl.html.match(new RegExp(`id="${id}">([^<]*)<`))[1];
+    assert.equal(semEspacosEspeciais(estatico), semEspacosEspeciais(pgbl.el(id).textContent), id);
+  }
+});
+
+test('PGBL: avisa quando o INSS informado é zero', () => {
+  const pgbl = carregarPGBL();
+  pgbl.el('autoInss').checked = false;
+  pgbl.el('autoInss').disparar('change');
+  pgbl.digitar('inssAnual', '0');
+  assert.ok(pgbl.el('warnInss').classList.contains('visible'));
+  assert.match(pgbl.el('warnInss').textContent, /INSS/);
+});
+
+test('PGBL: valor negativo digitado vale zero', () => {
+  const pgbl = carregarPGBL();
+  pgbl.digitar('rendaAnual', '-5000');
+  assert.equal(semEspacosEspeciais(pgbl.el('kpiLimiteRestante').textContent), 'R$ 0,00');
+});
+
+test('PGBL: campo de meses volta ao valor usado no cálculo ao sair dele', () => {
+  const pgbl = carregarPGBL();
+  pgbl.el('tabMensal').disparar('click');
+  pgbl.digitar('mesesTrabalhados', '20');
+  pgbl.el('mesesTrabalhados').disparar('blur');
+  assert.equal(String(pgbl.el('mesesTrabalhados').value), '12');
+});
+
+/* ==========================================================================
+   Calculadora de salário (líquido -> bruto)
+   ========================================================================== */
+
+function carregarSalario() {
+  const pagina = carregarPagina('calculadora-salario-bruto.html');
+  // Valores iniciais dos campos, como no HTML
+  pagina.el('input-dependentes').value = '0';
+  pagina.el('input-outros-descontos').value = '0,00';
+  pagina.el('input-deducao-extra').value = '0,00';
+  pagina.el('input-verbas-isentas').value = '0,00';
+  pagina.el('input-simplificado').checked = true;
+  return pagina;
+}
+
+test('Salário: parseMoneyBR lê ponto de milhar sem centavos e rejeita negativos', () => {
+  const s = carregarSalario();
+  const casos = {
+    '5.000': 5000, '12.000': 12000, '4.498,49': 4498.49, '5.000,00': 5000,
+    '1.234.567': 1234567, '4500': 4500, '4500.50': 4500.5, '1,234.56': 1234.56,
+    '-5000': 0, 'R$ -5.000,00': 0,
+  };
+  for (const [entrada, esperado] of Object.entries(casos)) {
+    assert.equal(s.rodar(`parseMoneyBR(${JSON.stringify(entrada)})`), esperado, entrada);
+  }
+});
+
+test('Salário: INSS arredonda meio centavo para cima', () => {
+  const s = carregarSalario();
+  assert.equal(s.rodar('calcularINSS2026(1621)'), 121.58);
+  assert.equal(s.rodar('calcularINSS2026(3000)'), 248.6);
+  assert.equal(s.rodar('calcularINSS2026(8475.55)'), 988.09);
+});
+
+test('Salário: inversão não puxa o bruto sistematicamente para baixo', () => {
+  // Entre 5.000 e 7.350 a alíquota marginal chega a ~51%: dois a quatro brutos vizinhos dão o
+  // mesmo líquido. Devolver sempre o menor deles dava viés médio de −R$ 0,009 nesta faixa.
+  const s = carregarSalario();
+  const viesMedio = s.rodar(`(() => {
+    let soma = 0, n = 0;
+    for (let c = 500000; c <= 735000; c += 137) {
+      const liquido = calcularLiquidoDeBruto(c / 100, 0, 0, 0, 0, true, true).liquido;
+      soma += encontrarBrutoPorLiquido(liquido).bruto - c / 100;
+      n++;
+    }
+    return soma / n;
+  })()`);
+  assert.ok(Math.abs(viesMedio) < 0.003, `viés médio ${viesMedio}`);
+});
+
+test('Salário: inversão reproduz o líquido exato numa varredura ampla', () => {
+  const s = carregarSalario();
+  const falhas = s.rodar(`(() => {
+    let falhas = 0;
+    for (let c = 100000; c <= 2000000; c += 997) {
+      for (const dep of [0, 2]) {
+        const r = encontrarBrutoPorLiquido(c / 100, dep, 150, 0, 0, true);
+        if (Math.abs(round2(r.liquido - c / 100)) > 0) falhas++;
+      }
+    }
+    return falhas;
+  })()`);
+  assert.equal(falhas, 0);
+});
+
+test('Salário: selo de conferência reflete o resultado', () => {
+  const s = carregarSalario();
+  s.el('input-liquido').value = '4.498,49';
+  s.rodar('atualizarCalculoMensal()');
+  assert.match(s.el('badge-conferencia').textContent, /Conferido/);
+
+  s.el('input-liquido').value = '1.000,00';
+  s.el('input-verbas-isentas').value = '2.000,00';
+  s.rodar('atualizarCalculoMensal()');
+  assert.match(s.el('badge-conferencia').textContent, /Não confere/);
+  assert.doesNotMatch(s.el('tbl-liquido-ref').textContent, /arredondamento/);
+});
+
+test('Salário: aviso de teto do INSS aparece quando o desconto chega ao máximo', () => {
+  const s = carregarSalario();
+  const liquido = s.rodar('calcularLiquidoDeBruto(8475.55, 2, 0, 0, 0, true).liquido');
+  s.el('input-liquido').value = s.rodar(`formatNumberBR(${liquido})`);
+  s.el('input-dependentes').value = '2';
+  s.rodar('atualizarCalculoMensal()');
+  assert.equal(s.el('tbl-inss-teto-aviso').classList.contains('hidden'), false);
+});
+
+test('Salário: pensão/previdência indica quando o desconto simplificado a substituiu', () => {
+  const s = carregarSalario();
+  s.el('input-liquido').value = '2.500,00';
+  s.el('input-deducao-extra').value = '300,00';
+  s.rodar('atualizarCalculoMensal()');
+  assert.match(s.el('tbl-deducao-extra-ref').textContent, /simplificado/);
+});
+
+test('Salário: consolidado mostra as parcelas salvas e separa o 13º do ajuste anual', () => {
+  const s = carregarSalario();
+  s.rodar(`
+    estadoAnual.linhas[0] = { liquido: 5000, outros: 200, dependentes: 2, deducaoExtra: 1000, verbasIsentas: 500, usarSimplificado: false };
+    estadoAnual.linhas[12] = { liquido: 4000, outros: 0, dependentes: 0, deducaoExtra: 0, verbasIsentas: 0, usarSimplificado: true };
+    renderizarTabelaAnual();
+    exportarCSV();
+  `);
+  const jan = s.rodar('calcularResultadoLinha(estadoAnual.linhas[0])');
+  const decimo = s.rodar('calcularResultadoLinha(estadoAnual.linhas[12])');
+
+  // Tabela: subtotal Jan–Dez sem o 13º e campos editáveis das parcelas salvas
+  assert.equal(s.el('tfoot-jandez-bruto').textContent, s.rodar(`formatBRL(${jan.bruto})`));
+  assert.equal(s.el('anual-jandez-bruto').textContent.includes(s.rodar(`formatBRL(${jan.bruto})`)), true);
+  const linhaJan = s.criados.find(e => e.innerHTML.includes('Janeiro/2026'));
+  assert.match(linhaJan.innerHTML, /atualizarLinhaAnual\(0, 'deducaoExtra'/);
+  assert.match(linhaJan.innerHTML, /atualizarLinhaAnual\(0, 'verbasIsentas'/);
+  assert.match(linhaJan.innerHTML, /atualizarDependentesLinha\(0,/);
+
+  // CSV: colunas novas, identidade contábil fechando e subtotal Jan–Dez
+  const linhas = s.blobs[0].replace('﻿', '').split('\r\n').map(l => l.split(';'));
+  const cab = linhas[0];
+  const col = nome => cab.indexOf(nome);
+  for (const nome of ['Dependentes', 'Pensão/Prev. Dedutível (R$)', 'Verbas Isentas (R$)', 'Desconto Simplificado']) {
+    assert.ok(col(nome) >= 0, `coluna ${nome}`);
+  }
+  const num = t => Number(t.replace(/\./g, '').replace(',', '.'));
+  const janeiro = linhas.find(l => l[0] === 'Janeiro/2026');
+  const liquidoFechado = num(janeiro[col('Salário Bruto Estimado (R$)')]) + num(janeiro[col('Verbas Isentas (R$)')])
+    - num(janeiro[col('INSS 2026 (R$)')]) - num(janeiro[col('IRRF 2026 (R$)')])
+    - num(janeiro[col('Pensão/Prev. Dedutível (R$)')]) - num(janeiro[col('Outros Descontos (R$)')]);
+  assert.equal(Math.round(liquidoFechado * 100), Math.round(num(janeiro[col('Líquido Recebido (R$)')]) * 100));
+
+  const subtotal = linhas.find(l => l[0].startsWith('Subtotal Jan–Dez'));
+  const total = linhas.find(l => l[0].startsWith('TOTAL 2026'));
+  assert.equal(num(subtotal[col('Salário Bruto Estimado (R$)')]), jan.bruto);
+  assert.equal(Math.round(num(total[col('Salário Bruto Estimado (R$)')]) * 100), Math.round((jan.bruto + decimo.bruto) * 100));
+});
+
+/* ==========================================================================
+   Calculadora de investimentos (CDB, fundos, LCI/LCA)
+   ========================================================================== */
+
+function carregarInvestimentos() {
+  const pagina = carregarPagina('calculadora-investimentos.html');
+  const digitar = (id, valor) => {
+    const e = pagina.el(id);
+    e.value = valor;
+    e.disparar('input');
+  };
+  // Roda o motor de cálculo dentro da página e devolve um objeto deste contexto
+  const simular = (produto, cenario) =>
+    JSON.parse(pagina.rodar(`JSON.stringify(simularInvestimento(${JSON.stringify(produto)}, ${JSON.stringify(cenario)}))`));
+  return { ...pagina, digitar, simular };
+}
+
+const CENARIO_2027 = { valorInicial: 10000, dataInicio: '2027-01-01', dataResgate: '2028-01-01', cdi: 13.65, ipca: 5.32 };
+const quase = (real, esperado, tolerancia, msg) =>
+  assert.ok(Math.abs(real - esperado) <= tolerancia, `${msg ?? ''} esperado ${esperado}, veio ${real}`);
+
+test('Investimentos: calendário conta 251 dias úteis em 2027 (feriados nacionais)', () => {
+  const inv = carregarInvestimentos();
+  // 261 dias de semana menos 10 feriados em dia de semana (Carnaval 8 e 9/2, Sexta-feira Santa 26/3, Corpus Christi 27/5...)
+  assert.equal(inv.rodar("contarDiasUteis('2027-01-01', '2028-01-01')"), 251);
+  assert.equal(inv.rodar("ehDiaUtil(paraDia('2027-02-09'))"), false); // terça de Carnaval
+  assert.equal(inv.rodar("ehDiaUtil(paraDia('2027-11-20'))"), false); // sábado
+  assert.equal(inv.rodar("ehDiaUtil(paraDia('2026-11-20'))"), false); // Consciência Negra numa sexta
+  assert.equal(inv.rodar("ehDiaUtil(paraDia('2027-02-10'))"), true);  // quarta de Cinzas
+});
+
+test('Investimentos: IR regressivo muda de faixa em 180, 360 e 720 dias corridos', () => {
+  const inv = carregarInvestimentos();
+  const aliq = (tipo, dias) => inv.rodar(`aliquotaIR({ tipo: '${tipo}', tributacao: 'isento' }, ${dias})`);
+  const esperadoRF = { 1: 0.225, 180: 0.225, 181: 0.2, 360: 0.2, 361: 0.175, 720: 0.175, 721: 0.15, 3000: 0.15 };
+  for (const [dias, a] of Object.entries(esperadoRF)) {
+    assert.equal(aliq('cdb', dias), a, `CDB ${dias} dias`);
+    assert.equal(aliq('fundo_lp', dias), a, `fundo LP ${dias} dias`);
+  }
+  assert.equal(aliq('fundo_cp', 180), 0.225);
+  assert.equal(aliq('fundo_cp', 181), 0.2);
+  assert.equal(aliq('fundo_cp', 3000), 0.2);
+  assert.equal(aliq('fundo_acoes', 10), 0.15);
+  assert.equal(aliq('isento', 10), 0);
+  assert.equal(inv.rodar("aliquotaIR({ tipo: 'isento', tributacao: '5' }, 10)"), 0.05);
+});
+
+test('Investimentos: IOF regressivo segue o anexo do Decreto 6.306/2007', () => {
+  const inv = carregarInvestimentos();
+  const casos = { 0: 0, 1: 0.96, 2: 0.93, 10: 0.66, 15: 0.5, 16: 0.46, 28: 0.06, 29: 0.03, 30: 0, 400: 0 };
+  for (const [dias, p] of Object.entries(casos)) {
+    assert.equal(inv.rodar(`percentualIOF(${dias})`), p, `${dias} dias`);
+  }
+});
+
+test('Investimentos: data de resgate soma dias, meses (respeitando o fim do mês) e anos', () => {
+  const inv = carregarInvestimentos();
+  assert.equal(inv.rodar("calcularDataResgate('2026-12-16', 100, 'dias')"), '2027-03-26');
+  assert.equal(inv.rodar("calcularDataResgate('2027-01-31', 1, 'meses')"), '2027-02-28');
+  assert.equal(inv.rodar("calcularDataResgate('2028-02-29', 1, 'anos')"), '2029-02-28');
+  assert.equal(inv.rodar("calcularDataResgate('2026-12-16', 2, 'anos')"), '2028-12-16');
+});
+
+test('Investimentos: CDB prefixado bate com a fórmula fechada (base 252, IR de 17,5%)', () => {
+  const inv = carregarInvestimentos();
+  const r = inv.simular({ tipo: 'cdb', indexador: 'pre', taxa: 12 }, CENARIO_2027);
+  const bruto = 10000 * 1.12 ** (251 / 252);
+  assert.equal(r.diasCorridos, 365);
+  assert.equal(r.diasUteis, 251);
+  assert.equal(r.aliquotaIR, 0.175);
+  quase(r.valorBruto, bruto, 1e-6, 'bruto');
+  quase(r.irTotal, 0.175 * (bruto - 10000), 1e-6, 'IR');
+  quase(r.valorLiquido, bruto - 0.175 * (bruto - 10000), 1e-6, 'líquido');
+  assert.equal(r.iof, 0);
+});
+
+test('Investimentos: % do CDI, CDI + taxa e IPCA + taxa usam a fórmula de mercado', () => {
+  const inv = carregarInvestimentos();
+  const fatorDI = 1.1365 ** (1 / 252) - 1;
+  const pct = inv.simular({ tipo: 'cdb', indexador: 'cdi', taxa: 110 }, CENARIO_2027);
+  quase(pct.valorBruto, 10000 * (1 + 1.1 * fatorDI) ** 251, 1e-6, '110% do CDI');
+  const mais = inv.simular({ tipo: 'cdb', indexador: 'cdi_mais', taxa: 1 }, CENARIO_2027);
+  quase(mais.valorBruto, 10000 * (1.1365 * 1.01) ** (251 / 252), 1e-6, 'CDI + 1%');
+  const ipca = inv.simular({ tipo: 'cdb', indexador: 'ipca', taxa: 6 }, CENARIO_2027);
+  quase(ipca.valorBruto, 10000 * (1.0532 * 1.06) ** (251 / 252), 1e-6, 'IPCA + 6%');
+});
+
+test('Investimentos: CDB resgatado em 10 dias paga IOF sobre o rendimento antes do IR', () => {
+  const inv = carregarInvestimentos();
+  const r = inv.simular({ tipo: 'cdb', indexador: 'pre', taxa: 12 },
+    { ...CENARIO_2027, dataInicio: '2027-03-01', dataResgate: '2027-03-11' });
+  const ganho = 10000 * (1.12 ** (8 / 252) - 1); // 8 dias úteis de 1 a 10/3
+  quase(r.iof, 0.66 * ganho, 1e-9, 'IOF');
+  quase(r.irTotal, 0.225 * (ganho - 0.66 * ganho), 1e-9, 'IR');
+});
+
+test('Investimentos: LCI/LCA isenta não paga IR; emitida a partir de 2027 paga 5%', () => {
+  const inv = carregarInvestimentos();
+  const cdb = inv.simular({ tipo: 'cdb', indexador: 'cdi', taxa: 95 }, CENARIO_2027);
+  const isenta = inv.simular({ tipo: 'isento', indexador: 'cdi', taxa: 95, tributacao: 'isento' }, CENARIO_2027);
+  const com5 = inv.simular({ tipo: 'isento', indexador: 'cdi', taxa: 95, tributacao: '5' }, CENARIO_2027);
+  quase(isenta.valorBruto, cdb.valorBruto, 1e-9, 'mesmo bruto');
+  assert.equal(isenta.irTotal, 0);
+  quase(isenta.valorLiquido, isenta.valorBruto, 1e-9);
+  quase(com5.irTotal, 0.05 * com5.rendimentoBruto, 1e-9, 'IR de 5%');
+  // Sem IOF: a LCA tem alíquota zero (Decreto 6.306/2007, art. 32, § 2º, V) e a carência
+  // mínima de 6 meses impede resgatar LCI ou LCA antes de 30 dias
+  const curta = inv.simular({ tipo: 'isento', indexador: 'pre', taxa: 12, tributacao: 'isento' },
+    { ...CENARIO_2027, dataResgate: '2027-01-11' });
+  assert.equal(curta.iof, 0);
+});
+
+test('Investimentos: CDB equivalente de um CDB % do CDI é a própria taxa e reproduz o líquido da LCI', () => {
+  const inv = carregarInvestimentos();
+  const cenario = { ...CENARIO_2027, dataResgate: '2029-01-01' };
+  const cdb = inv.simular({ tipo: 'cdb', indexador: 'cdi', taxa: 110 }, cenario);
+  quase(cdb.cdbEquivalente, 110, 1e-9, 'CDB 110%');
+
+  const lci = inv.simular({ tipo: 'isento', indexador: 'cdi', taxa: 92, tributacao: 'isento' }, cenario);
+  assert.ok(lci.cdbEquivalente > 92, `equivalente ${lci.cdbEquivalente}`);
+  const espelho = inv.simular({ tipo: 'cdb', indexador: 'cdi', taxa: lci.cdbEquivalente }, cenario);
+  quase(espelho.valorLiquido, lci.valorLiquido, 1e-6, 'CDB equivalente rende o mesmo líquido');
+});
+
+test('Investimentos: fundo sem taxa e sem come-cotas no período rende igual ao CDB', () => {
+  const inv = carregarInvestimentos();
+  const cenario = { ...CENARIO_2027, dataInicio: '2027-06-01', dataResgate: '2027-10-01' };
+  const cdb = inv.simular({ tipo: 'cdb', indexador: 'cdi', taxa: 100 }, cenario);
+  const fundo = inv.simular({ tipo: 'fundo_lp', indexador: 'cdi', taxa: 100, taxaAdm: 0 }, cenario);
+  assert.equal(fundo.comeCotas.length, 0);
+  quase(fundo.valorLiquido, cdb.valorLiquido, 1e-9);
+  // taxa de administração de 1% a.a. provisionada à razão de 1/252 por dia útil
+  const comTaxa = inv.simular({ tipo: 'fundo_lp', indexador: 'cdi', taxa: 100, taxaAdm: 1 }, cenario);
+  assert.ok(comTaxa.valorLiquido < fundo.valorLiquido);
+  assert.ok(comTaxa.taxaAdmPaga > 0);
+});
+
+test('Investimentos: come-cotas no último dia útil de maio e novembro, 15% no longo prazo e 20% no curto', () => {
+  const inv = carregarInvestimentos();
+  const cenario = { ...CENARIO_2027, dataInicio: '2027-01-04', dataResgate: '2028-01-04' };
+  const lp = inv.simular({ tipo: 'fundo_lp', indexador: 'pre', taxa: 12, taxaAdm: 0 }, cenario);
+  assert.deepEqual(lp.comeCotas.map(c => c.data), ['2027-05-31', '2027-11-30']);
+  const n1 = inv.rodar("contarDiasUteis('2027-01-04', '2027-06-01')"); // inclui o rendimento do dia 31/5
+  const ganho1 = 10000 * (1.12 ** (n1 / 252) - 1);
+  quase(lp.comeCotas[0].valor, 0.15 * ganho1, 1e-9, '1º come-cotas LP');
+
+  const cp = inv.simular({ tipo: 'fundo_cp', indexador: 'pre', taxa: 12, taxaAdm: 0 }, cenario);
+  quase(cp.comeCotas[0].valor, 0.20 * ganho1, 1e-9, '1º come-cotas CP');
+
+  // 31/5/2029 é Corpus Christi: o come-cotas cai na quarta, 30/5
+  const r2029 = inv.simular({ tipo: 'fundo_lp', indexador: 'pre', taxa: 12, taxaAdm: 0 },
+    { ...CENARIO_2027, dataInicio: '2029-01-02', dataResgate: '2029-07-02' });
+  assert.deepEqual(r2029.comeCotas.map(c => c.data), ['2029-05-30']);
+});
+
+test('Investimentos: come-cotas antecipa o IR e deixa o fundo atrás do CDB de mesma taxa', () => {
+  const inv = carregarInvestimentos();
+  const cenario = { ...CENARIO_2027, dataResgate: '2029-01-01' };
+  const cdb = inv.simular({ tipo: 'cdb', indexador: 'cdi', taxa: 100 }, cenario);
+  const fundo = inv.simular({ tipo: 'fundo_lp', indexador: 'cdi', taxa: 100, taxaAdm: 0 }, cenario);
+  assert.equal(fundo.comeCotas.length, 4);
+  assert.ok(fundo.valorLiquido < cdb.valorLiquido, 'come-cotas custa rendimento');
+  // Com alíquota final de 15%, igual à do come-cotas, cada período entre cobranças multiplica
+  // o saldo líquido por 0,85 × g + 0,15, sendo g o fator do CDI no período
+  const diaria = 1.1365 ** (1 / 252) - 1;
+  const limites = ['2027-01-01', '2027-06-01', '2027-12-01', '2028-06-01', '2028-12-01', '2029-01-01'];
+  let esperado = 10000;
+  for (let i = 0; i < limites.length - 1; i++) {
+    const n = inv.rodar(`contarDiasUteis('${limites[i]}', '${limites[i + 1]}')`);
+    esperado *= 0.85 * (1 + diaria) ** n + 0.15;
+  }
+  quase(fundo.valorLiquido, esperado, 1e-6, 'fórmula fechada do come-cotas');
+  // Acima de 720 dias a alíquota final é 15%, a mesma do come-cotas: o IR total fica perto de 15% do ganho
+  quase(fundo.irTotal / fundo.rendimentoBruto, 0.15, 0.001, 'IR efetivo');
+});
+
+test('Investimentos: fundo de ações paga 15% só no resgate, sem come-cotas e sem IOF', () => {
+  const inv = carregarInvestimentos();
+  const r = inv.simular({ tipo: 'fundo_acoes', indexador: 'pre', taxa: 15, taxaAdm: 0 },
+    { ...CENARIO_2027, dataResgate: '2029-01-01' });
+  assert.equal(r.comeCotas.length, 0);
+  quase(r.irTotal, 0.15 * r.rendimentoBruto, 1e-9);
+  const curto = inv.simular({ tipo: 'fundo_acoes', indexador: 'pre', taxa: 15, taxaAdm: 0 },
+    { ...CENARIO_2027, dataResgate: '2027-01-11' });
+  assert.equal(curto.iof, 0);
+});
+
+test('Investimentos: valor bruto = líquido + IOF + IR em todos os tipos', () => {
+  const inv = carregarInvestimentos();
+  const produtos = [
+    { tipo: 'cdb', indexador: 'cdi', taxa: 110 },
+    { tipo: 'isento', indexador: 'ipca', taxa: 6, tributacao: '5' },
+    { tipo: 'fundo_lp', indexador: 'cdi_mais', taxa: 1, taxaAdm: 1.5 },
+    { tipo: 'fundo_cp', indexador: 'cdi', taxa: 100, taxaAdm: 0.5 },
+    { tipo: 'fundo_acoes', indexador: 'pre', taxa: 15, taxaAdm: 2 },
+  ];
+  for (const resgate of ['2027-01-20', '2027-08-15', '2029-03-10']) {
+    for (const p of produtos) {
+      const r = inv.simular(p, { ...CENARIO_2027, dataResgate: resgate });
+      quase(r.valorBruto, r.valorLiquido + r.iof + r.irTotal, 1e-9, `${p.tipo} ${resgate}`);
+      quase(r.irTotal, r.irComeCotas + r.irResgate, 1e-9, `${p.tipo} ${resgate}`);
+    }
+  }
+});
+
+test('Investimentos: série do gráfico termina no líquido e mostra o salto de faixa do IR em 181 dias', () => {
+  const inv = carregarInvestimentos();
+  const r = inv.simular({ tipo: 'cdb', indexador: 'cdi', taxa: 100 }, CENARIO_2027);
+  const ultimo = r.serie[r.serie.length - 1];
+  assert.equal(ultimo.dia, 365);
+  quase(ultimo.liquido, r.valorLiquido, 1e-9);
+  const dia = d => r.serie.find(p => p.dia === d).liquido;
+  assert.ok(dia(181) - dia(180) > 0.2 * (dia(180) - dia(179)), 'degrau na troca de 22,5% para 20%');
+});
+
+test('Investimentos: avisa prazo mínimo da LCI/LCA e IOF antes de 30 dias', () => {
+  const inv = carregarInvestimentos();
+  const avisos = (produto, resgate) =>
+    inv.rodar(`avisosDoProduto(${JSON.stringify(produto)}, ${JSON.stringify({ ...CENARIO_2027, dataResgate: resgate })})`).join(' ');
+  assert.match(avisos({ tipo: 'isento', indexador: 'cdi', taxa: 92 }, '2027-04-01'), /6 meses/);
+  assert.doesNotMatch(avisos({ tipo: 'isento', indexador: 'cdi', taxa: 92 }, '2027-07-01'), /6 meses/);
+  assert.match(avisos({ tipo: 'isento', indexador: 'ipca', taxa: 6 }, '2027-07-01'), /IPCA/);
+  assert.match(avisos({ tipo: 'cdb', indexador: 'cdi', taxa: 100 }, '2027-01-20'), /IOF/);
+  assert.equal(avisos({ tipo: 'cdb', indexador: 'cdi', taxa: 100 }, '2027-03-01'), '');
+});
+
+test('Investimentos: tabela ordena do maior para o menor líquido e destaca o melhor', () => {
+  const inv = carregarInvestimentos();
+  inv.rodar(`
+    estado.produtos = [
+      { id: 1, cor: 0, nome: 'CDB fraco', tipo: 'cdb', indexador: 'cdi', taxa: 90, taxaAdm: 0, tributacao: 'isento' },
+      { id: 2, cor: 1, nome: 'CDB forte', tipo: 'cdb', indexador: 'cdi', taxa: 120, taxaAdm: 0, tributacao: 'isento' },
+      { id: 3, cor: 2, nome: 'LCA <b>x</b>', tipo: 'isento', indexador: 'cdi', taxa: 95, taxaAdm: 0, tributacao: 'isento' },
+    ];
+    renderizarProdutos();
+    atualizar();
+  `);
+  const corpo = inv.el('rankingCorpo').innerHTML;
+  const posicao = nome => corpo.indexOf(nome);
+  assert.ok(posicao('CDB forte') < posicao('LCA &lt;b&gt;x&lt;/b&gt;'));
+  assert.ok(posicao('LCA &lt;b&gt;x&lt;/b&gt;') < posicao('CDB fraco'));
+  assert.doesNotMatch(corpo, /<b>x<\/b>/, 'nome escapado');
+  assert.match(inv.el('kpiMelhorNome').textContent, /CDB forte/);
+});
+
+test('Investimentos: campos globais recalculam e valor negativo vale zero', () => {
+  const inv = carregarInvestimentos();
+  inv.digitar('dataInicio', '2027-01-01');
+  inv.digitar('prazoQuantidade', '365');
+  inv.el('prazoUnidade').value = 'dias';
+  inv.el('prazoUnidade').disparar('change');
+  assert.match(inv.el('resumoPrazo').textContent, /01\/01\/2028/);
+  assert.match(inv.el('resumoPrazo').textContent, /251 dias úteis/);
+  inv.digitar('valorInicial', '-5000');
+  assert.equal(semEspacosEspeciais(inv.el('kpiMelhorValor').textContent), 'R$ 0,00');
+});

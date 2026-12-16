@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora Salário Líquido → Bruto (2026)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#0f4c81',
+              dark: '#0a365c',
+              light: '#e6f0f8',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Print styles for Consolidado Anual */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .shadow-sm, .shadow-md {
+        box-shadow: none !important;
+      }
+      input {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Cabeçalho Principal -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#0f4c81] text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+                Calculadora Salário Líquido → Bruto
+              </h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#e6f0f8] text-[#0f4c81]">
+                Regras 2026
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Reconstrua seu salário bruto mensal e o consolidado anual com INSS, IRRF e Redução da Lei nº 15.270/2025
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegação em Abas -->
+      <nav class="flex gap-1 sm:gap-2 overflow-x-auto -mb-px" aria-label="Abas principais">
+        <button id="tab-btn-mensal" onclick="switchTab('mensal')" class="tab-btn whitespace-nowrap px-4 py-3 text-sm font-semibold border-b-2 border-[#0f4c81] text-[#0f4c81] transition-colors">
+          1. Cálculo Mensal (Líquido → Bruto)
+        </button>
+        <button id="tab-btn-anual" onclick="switchTab('anual')" class="tab-btn whitespace-nowrap px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 transition-colors flex items-center gap-2">
+          <span>2. Consolidado Anual 2026 (Jan–Dez + 13º)</span>
+          <span id="badge-meses-preenchidos" class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 tabular-nums">0/13</span>
+        </button>
+        <button id="tab-btn-tabelas" onclick="switchTab('tabelas')" class="tab-btn whitespace-nowrap px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 transition-colors">
+          3. Tabelas Oficiais 2026 &amp; Memória de Cálculo
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ========================================================= -->
+    <!-- ABA 1: CÁLCULO MENSAL (LÍQUIDO -> BRUTO)                  -->
+    <!-- ========================================================= -->
+    <section id="tab-mensal" class="tab-panel">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Coluna Esquerda: Formulário -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-5">
+            <h2 class="text-base font-bold text-slate-900">Dados do Depósito Mensal</h2>
+            <button type="button" onclick="resetMensalForm()" class="text-xs font-medium text-slate-500 hover:text-[#0f4c81] transition-colors">
+              Limpar campos
+            </button>
+          </div>
+
+          <div class="space-y-5">
+            <!-- Salário Líquido -->
+            <div>
+              <label for="input-liquido" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Salário Líquido Recebido no Mês (R$)
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-semibold pointer-events-none">R$</span>
+                <input
+                  type="text"
+                  id="input-liquido"
+                  inputmode="decimal"
+                  value="4.498,49"
+                  placeholder="0,00"
+                  class="w-full pl-11 pr-4 py-3 text-lg font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f4c81]/30 focus:border-[#0f4c81] focus:bg-white transition tabular-nums"
+                />
+              </div>
+              <!-- Botões rápidos de exemplo -->
+              <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <span class="text-xs text-slate-400 mr-1">Exemplos:</span>
+                <button type="button" onclick="setLiquidoExemplo(4000)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-[#e6f0f8] hover:text-[#0f4c81] text-slate-600 transition tabular-nums">R$ 4.000</button>
+                <button type="button" onclick="setLiquidoExemplo(5500)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-[#e6f0f8] hover:text-[#0f4c81] text-slate-600 transition tabular-nums">R$ 5.500</button>
+                <button type="button" onclick="setLiquidoExemplo(8000)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-[#e6f0f8] hover:text-[#0f4c81] text-slate-600 transition tabular-nums">R$ 8.000</button>
+                <button type="button" onclick="setLiquidoExemplo(12000)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-[#e6f0f8] hover:text-[#0f4c81] text-slate-600 transition tabular-nums">R$ 12.000</button>
+              </div>
+            </div>
+
+            <!-- Dependentes -->
+            <div>
+              <label for="input-dependentes" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Número de Dependentes (IRRF)
+              </label>
+              <div class="flex items-center gap-3">
+                <div class="flex items-center border border-slate-300 rounded-xl overflow-hidden bg-white">
+                  <button type="button" onclick="adjustDependentes(-1)" class="px-3.5 py-2.5 text-slate-600 hover:bg-slate-100 font-bold transition" aria-label="Diminuir dependentes">−</button>
+                  <input
+                    type="number"
+                    id="input-dependentes"
+                    min="0"
+                    max="20"
+                    value="0"
+                    class="w-14 text-center py-2.5 font-semibold text-slate-900 focus:outline-none tabular-nums"
+                  />
+                  <button type="button" onclick="adjustDependentes(1)" class="px-3.5 py-2.5 text-slate-600 hover:bg-slate-100 font-bold transition" aria-label="Aumentar dependentes">+</button>
+                </div>
+                <span class="text-xs text-slate-500">R$ 189,59 de dedução por dependente</span>
+              </div>
+            </div>
+
+            <!-- Outros Descontos NÃO dedutíveis -->
+            <div>
+              <label for="input-outros-descontos" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Outros Descontos em Folha NÃO dedutíveis do IR (R$)
+              </label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-medium pointer-events-none">R$</span>
+                <input
+                  type="text"
+                  id="input-outros-descontos"
+                  inputmode="decimal"
+                  value="0,00"
+                  placeholder="0,00"
+                  class="w-full pl-11 pr-4 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f4c81]/30 focus:border-[#0f4c81] transition tabular-nums"
+                />
+              </div>
+              <p class="mt-1.5 text-xs text-slate-500">
+                Ex: Vale-Transporte, Plano de Saúde, VR/VA, Gympass, empréstimo consignado.
+              </p>
+            </div>
+
+            <!-- Seção Expansível: Opções Avançadas -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/60">
+              <button
+                type="button"
+                id="btn-toggle-avancadas"
+                onclick="toggleAvancadas()"
+                class="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100/70 transition"
+                aria-expanded="false"
+              >
+                <span class="flex items-center gap-2">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#0f4c81]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                  </svg>
+                  Opções Avançadas
+                </span>
+                <svg id="icon-avancadas" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              <div id="painel-avancadas" class="hidden px-4 pb-4 pt-2 space-y-4 border-t border-slate-200 bg-white">
+                <!-- Pensão / Previdência -->
+                <div>
+                  <label for="input-deducao-extra" class="block text-xs font-semibold text-slate-700 mb-1">
+                    Pensão Alimentícia Judicial / Previdência Privada em folha (R$)
+                  </label>
+                  <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs font-medium pointer-events-none">R$</span>
+                    <input
+                      type="text"
+                      id="input-deducao-extra"
+                      inputmode="decimal"
+                      value="0,00"
+                      placeholder="0,00"
+                      class="w-full pl-9 pr-3 py-2 text-sm font-semibold text-slate-900 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f4c81]/30 focus:border-[#0f4c81] tabular-nums"
+                    />
+                  </div>
+                  <p class="mt-1 text-[11px] text-slate-500">Valores descontados em folha que deduzem a base de cálculo do IRRF.</p>
+                </div>
+
+                <!-- Verbas Isentas -->
+                <div>
+                  <label for="input-verbas-isentas" class="block text-xs font-semibold text-slate-700 mb-1">
+                    Verbas Isentas recebidas juntas no depósito (R$)
+                  </label>
+                  <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs font-medium pointer-events-none">R$</span>
+                    <input
+                      type="text"
+                      id="input-verbas-isentas"
+                      inputmode="decimal"
+                      value="0,00"
+                      placeholder="0,00"
+                      class="w-full pl-9 pr-3 py-2 text-sm font-semibold text-slate-900 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f4c81]/30 focus:border-[#0f4c81] tabular-nums"
+                    />
+                  </div>
+                  <p class="mt-1 text-[11px] text-slate-500">Ex: auxílio home office, reembolsos ou ajudas de custo sem incidência de INSS/IR.</p>
+                </div>
+
+                <!-- Checkbox Desconto Simplificado -->
+                <label class="flex items-start gap-2.5 cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    id="input-simplificado"
+                    checked
+                    class="mt-0.5 w-4 h-4 rounded border-slate-300 text-[#0f4c81] focus:ring-[#0f4c81]"
+                  />
+                  <span class="text-xs text-slate-700 leading-relaxed">
+                    <strong>Aplicar Desconto Simplificado (R$ 607,20)</strong> automaticamente quando mais vantajoso que as deduções legais (regra padrão da Receita Federal em 2026).
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Painel de Resultado -->
+        <div class="lg:col-span-7 space-y-5">
+
+          <!-- Cartão Principal Destacado -->
+          <div class="bg-gradient-to-br from-[#0f4c81] to-[#0a365c] rounded-2xl p-6 text-white shadow-md">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-sky-200">
+                  Salário Bruto Estimado (2026)
+                </p>
+                <p id="res-bruto" class="text-3xl sm:text-4xl font-extrabold tracking-tight mt-1 tabular-nums">
+                  R$ 5.000,00
+                </p>
+                <p id="res-subinfo" class="text-xs text-sky-100/90 mt-1.5">
+                  Cálculo exato com as tabelas progressivas e redução de IR 2026
+                </p>
+              </div>
+              <div class="flex sm:flex-col gap-4 sm:gap-2 sm:text-right border-t sm:border-t-0 border-white/15 pt-3 sm:pt-0">
+                <div>
+                  <p class="text-[11px] uppercase tracking-wider text-sky-200">Total de Descontos</p>
+                  <p id="res-total-descontos" class="text-base sm:text-lg font-bold tabular-nums">R$ 501,51</p>
+                </div>
+                <div>
+                  <p class="text-[11px] uppercase tracking-wider text-sky-200">Alíquota Efetiva Total</p>
+                  <p id="res-aliquota-efetiva" class="text-base sm:text-lg font-bold text-emerald-300 tabular-nums">10,03%</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Barra Visual Proporcional -->
+            <div class="mt-6">
+              <div class="flex items-center justify-between text-[11px] text-sky-100 mb-1.5">
+                <span>Distribuição do Salário Bruto</span>
+                <span id="barra-legenda-pct" class="tabular-nums">Líquido: 89,97%</span>
+              </div>
+              <div class="w-full h-3.5 bg-white/15 rounded-full overflow-hidden flex">
+                <div id="bar-liquido" class="bg-emerald-400 h-full transition-all duration-300" style="width: 89.97%"></div>
+                <div id="bar-inss" class="bg-sky-300 h-full transition-all duration-300" style="width: 10.03%"></div>
+                <div id="bar-irrf" class="bg-amber-400 h-full transition-all duration-300" style="width: 0%"></div>
+                <div id="bar-outros" class="bg-rose-400 h-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-[11px] text-sky-100">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>Líquido</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-300"></span>INSS</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>IRRF</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>Outros Descontos</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Espelho de Contracheque Reconstruído -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Espelho de Contracheque Reconstruído</h3>
+                <p class="text-xs text-slate-500">Prova real dos proventos e descontos oficiais de 2026</p>
+              </div>
+              <!-- Texto e cores atualizados por atualizarCalculoMensal() -->
+              <span id="badge-conferencia" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Conferido</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
+                  <tr>
+                    <th class="px-5 py-3 font-semibold">Descrição</th>
+                    <th class="px-5 py-3 font-semibold text-right">Referência / Detalhe</th>
+                    <th class="px-5 py-3 font-semibold text-right">Valor (R$)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 tabular-nums">
+                  <!-- Salário Bruto -->
+                  <tr class="bg-white">
+                    <td class="px-5 py-3.5 font-semibold text-slate-900">Salário Bruto Estimado (+)</td>
+                    <td class="px-5 py-3.5 text-right text-xs text-slate-500">Rendimento tributável</td>
+                    <td id="tbl-bruto" class="px-5 py-3.5 text-right font-bold text-slate-900">R$ 5.000,00</td>
+                  </tr>
+
+                  <!-- Verbas Isentas (opcional) -->
+                  <tr id="row-verbas-isentas" class="hidden bg-white">
+                    <td class="px-5 py-3 font-medium text-slate-800">Verbas Isentas (+)</td>
+                    <td class="px-5 py-3 text-right text-xs text-slate-500">Sem incidência INSS/IR</td>
+                    <td id="tbl-verbas-isentas" class="px-5 py-3 text-right font-semibold text-emerald-700">R$ 0,00</td>
+                  </tr>
+
+                  <!-- INSS 2026 -->
+                  <tr class="bg-white">
+                    <td class="px-5 py-3.5">
+                      <div class="font-medium text-slate-800">INSS 2026 (−)</div>
+                      <div id="tbl-inss-teto-aviso" class="hidden mt-1 inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                        Teto atingido (R$ 988,09)
+                      </div>
+                    </td>
+                    <td id="tbl-inss-ref" class="px-5 py-3.5 text-right text-xs text-slate-500">Alíquota efetiva: 10,03%</td>
+                    <td id="tbl-inss" class="px-5 py-3.5 text-right font-semibold text-rose-600">− R$ 501,51</td>
+                  </tr>
+
+                  <!-- IRRF 2026 -->
+                  <tr class="bg-white">
+                    <td class="px-5 py-3.5 align-top">
+                      <div class="font-medium text-slate-800">IRRF 2026 (−)</div>
+                      <div id="tbl-irrf-detalhes" class="mt-1.5 space-y-0.5 text-xs text-slate-500">
+                        <!-- Preenchido via JS -->
+                      </div>
+                    </td>
+                    <td id="tbl-irrf-ref" class="px-5 py-3.5 text-right text-xs text-slate-500 align-top">Alíquota efetiva: 0,00%</td>
+                    <td id="tbl-irrf" class="px-5 py-3.5 text-right font-semibold text-rose-600 align-top">− R$ 0,00</td>
+                  </tr>
+
+                  <!-- Pensão / Previdência dedutível (opcional) -->
+                  <tr id="row-deducao-extra" class="hidden bg-white">
+                    <td class="px-5 py-3 font-medium text-slate-800">Pensão / Previdência Dedutível (−)</td>
+                    <td id="tbl-deducao-extra-ref" class="px-5 py-3 text-right text-xs text-slate-500">Deduzida da base do IR</td>
+                    <td id="tbl-deducao-extra" class="px-5 py-3 text-right font-semibold text-rose-600">− R$ 0,00</td>
+                  </tr>
+
+                  <!-- Outros Descontos (opcional) -->
+                  <tr id="row-outros-descontos" class="hidden bg-white">
+                    <td class="px-5 py-3 font-medium text-slate-800">Outros Descontos em Folha (−)</td>
+                    <td class="px-5 py-3 text-right text-xs text-slate-500">Não dedutíveis do IR</td>
+                    <td id="tbl-outros-descontos" class="px-5 py-3 text-right font-semibold text-rose-600">− R$ 0,00</td>
+                  </tr>
+
+                  <!-- Linha Final: Salário Líquido Conferido -->
+                  <tr class="bg-emerald-50/70 border-t-2 border-emerald-200">
+                    <td class="px-5 py-4 font-bold text-emerald-900">Salário Líquido Conferido (=)</td>
+                    <td id="tbl-liquido-ref" class="px-5 py-4 text-right text-xs font-medium text-emerald-700">Bate exatamente com o informado</td>
+                    <td id="tbl-liquido" class="px-5 py-4 text-right text-base font-extrabold text-emerald-700">R$ 4.498,49</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Ação: Salvar no Consolidado 2026 -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-lg bg-[#e6f0f8] text-[#0f4c81] flex items-center justify-center shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-slate-900">Montar seu Consolidado 2026</p>
+                <p class="text-xs text-slate-500">Salve este resultado diretamente em um mês da tabela anual</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="select-mes-salvar" class="px-3 py-2.5 text-sm font-medium text-slate-700 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f4c81]/30 focus:border-[#0f4c81]">
+                <option value="0">Janeiro/2026</option>
+                <option value="1">Fevereiro/2026</option>
+                <option value="2">Março/2026</option>
+                <option value="3">Abril/2026</option>
+                <option value="4">Maio/2026</option>
+                <option value="5">Junho/2026</option>
+                <option value="6">Julho/2026</option>
+                <option value="7">Agosto/2026</option>
+                <option value="8">Setembro/2026</option>
+                <option value="9">Outubro/2026</option>
+                <option value="10">Novembro/2026</option>
+                <option value="11">Dezembro/2026</option>
+                <option value="12">13º Salário 2026</option>
+              </select>
+              <button
+                type="button"
+                onclick="salvarNoConsolidado()"
+                class="px-4 py-2.5 text-sm font-semibold text-white bg-[#0f4c81] hover:bg-[#0a365c] rounded-xl shadow-sm transition whitespace-nowrap"
+              >
+                Salvar no Consolidado
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 2: CONSOLIDADO ANUAL 2026 (JAN-DEZ + 13º)             -->
+    <!-- ========================================================= -->
+    <section id="tab-anual" class="tab-panel hidden space-y-6">
+
+      <!-- Cabeçalho de Impressão -->
+      <div class="hidden print-only mb-4 border-b border-slate-300 pb-3">
+        <h1 class="text-xl font-bold text-slate-900">Consolidado Anual 2026 — Salário Líquido → Bruto</h1>
+        <p class="text-xs text-slate-600">Estimativa gerada com base nas tabelas oficiais de INSS e IRRF 2026 (Lei nº 15.270/2025)</p>
+      </div>
+
+      <!-- Cartões de Resumo Anual -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Salário Bruto (2026)</p>
+          <p id="anual-total-bruto" class="text-2xl font-extrabold text-[#0f4c81] mt-1.5 tabular-nums">R$ 0,00</p>
+          <p class="text-xs text-slate-400 mt-1">Soma estimada dos rendimentos, com o 13º</p>
+          <p id="anual-jandez-bruto" class="text-xs text-slate-600 mt-1 tabular-nums">Sem o 13º (ajuste anual): R$ 0,00</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total INSS Estimado (2026)</p>
+          <p id="anual-total-inss" class="text-2xl font-extrabold text-slate-800 mt-1.5 tabular-nums">R$ 0,00</p>
+          <p class="text-xs text-slate-400 mt-1">Contribuição previdenciária, com o 13º</p>
+          <p id="anual-jandez-inss" class="text-xs text-slate-600 mt-1 tabular-nums">Sem o 13º (ajuste anual): R$ 0,00</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total IRRF Retido (2026)</p>
+          <p id="anual-total-irrf" class="text-2xl font-extrabold text-amber-600 mt-1.5 tabular-nums">R$ 0,00</p>
+          <p class="text-xs text-slate-400 mt-1">Já com redução Lei nº 15.270/2025, com o 13º</p>
+          <p id="anual-jandez-irrf" class="text-xs text-slate-600 mt-1 tabular-nums">Sem o 13º (ajuste anual): R$ 0,00</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-emerald-200 bg-emerald-50/30 p-5 shadow-sm">
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Total Líquido Informado (2026)</p>
+          <p id="anual-total-liquido" class="text-2xl font-extrabold text-emerald-700 mt-1.5 tabular-nums">R$ 0,00</p>
+          <p class="text-xs text-emerald-600/80 mt-1">Soma dos depósitos informados</p>
+        </div>
+      </div>
+
+      <!-- Barra de Configuração Padrão + Ações -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 no-print">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div class="flex flex-wrap items-end gap-4">
+            <div>
+              <label for="anual-padrao-dep" class="block text-xs font-semibold text-slate-600 mb-1">Dependentes padrão</label>
+              <input
+                type="number"
+                id="anual-padrao-dep"
+                min="0"
+                max="20"
+                value="0"
+                class="w-24 px-3 py-2 text-sm font-semibold text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f4c81]/30 focus:border-[#0f4c81] tabular-nums"
+              />
+            </div>
+            <div>
+              <label for="anual-padrao-outros" class="block text-xs font-semibold text-slate-600 mb-1">Outros descontos fixos/mês (R$)</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs font-medium pointer-events-none">R$</span>
+                <input
+                  type="text"
+                  id="anual-padrao-outros"
+                  inputmode="decimal"
+                  value="0,00"
+                  class="w-36 pl-8 pr-3 py-2 text-sm font-semibold text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0f4c81]/30 focus:border-[#0f4c81] tabular-nums"
+                />
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="aplicarPadraoTodosMeses()"
+              class="px-4 py-2 text-sm font-semibold text-[#0f4c81] bg-[#e6f0f8] hover:bg-[#d5e6f4] rounded-xl transition"
+            >
+              Aplicar padrão a todos os meses
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onclick="exportarCSV()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Exportar CSV (Excel)
+            </button>
+            <button
+              type="button"
+              onclick="window.print()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              Imprimir / Salvar PDF
+            </button>
+            <button
+              type="button"
+              onclick="abrirModalLimpar()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition"
+            >
+              Limpar Tabela
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabela Editável Jan-Dez + 13º -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="px-2 py-3.5 font-semibold">Competência</th>
+                <th class="px-2 py-3.5 font-semibold">Líquido Recebido (R$)</th>
+                <th class="px-2 py-3.5 font-semibold">Outros Desc. (R$)</th>
+                <th class="px-2 py-3.5 font-semibold">Dep.</th>
+                <th class="px-2 py-3.5 font-semibold">Pensão/Prev. (R$)</th>
+                <th class="px-2 py-3.5 font-semibold">Verbas Isentas (R$)</th>
+                <th class="px-2 py-3.5 font-semibold text-right">Bruto Estimado</th>
+                <th class="px-2 py-3.5 font-semibold text-right">INSS 2026</th>
+                <th class="px-2 py-3.5 font-semibold text-right">IRRF 2026</th>
+                <th class="px-2 py-3.5 font-semibold text-right">Redução IR 2026</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-anual" class="divide-y divide-slate-100 tabular-nums">
+              <!-- Linhas geradas via JS -->
+            </tbody>
+            <tfoot class="bg-slate-50 border-t-2 border-slate-200 font-bold text-slate-900 tabular-nums">
+              <tr class="font-semibold text-slate-700">
+                <td class="px-2 py-3.5">
+                  <div>Subtotal Jan–Dez</div>
+                  <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Ajuste anual (sem o 13º)</span>
+                </td>
+                <td id="tfoot-jandez-liquido" class="px-2 py-3.5">R$ 0,00</td>
+                <td id="tfoot-jandez-outros" class="px-2 py-3.5">R$ 0,00</td>
+                <td class="px-2 py-3.5"></td>
+                <td id="tfoot-jandez-deducao" class="px-2 py-3.5">R$ 0,00</td>
+                <td id="tfoot-jandez-verbas" class="px-2 py-3.5">R$ 0,00</td>
+                <td id="tfoot-jandez-bruto" class="px-2 py-3.5 text-right">R$ 0,00</td>
+                <td id="tfoot-jandez-inss" class="px-2 py-3.5 text-right">R$ 0,00</td>
+                <td id="tfoot-jandez-irrf" class="px-2 py-3.5 text-right">R$ 0,00</td>
+                <td id="tfoot-jandez-reducao" class="px-2 py-3.5 text-right">R$ 0,00</td>
+              </tr>
+              <tr>
+                <td class="px-2 py-3.5">TOTAL 2026 (com 13º)</td>
+                <td id="tfoot-liquido" class="px-2 py-3.5 text-emerald-700">R$ 0,00</td>
+                <td id="tfoot-outros" class="px-2 py-3.5 text-slate-600">R$ 0,00</td>
+                <td class="px-2 py-3.5"></td>
+                <td id="tfoot-deducao" class="px-2 py-3.5 text-slate-600">R$ 0,00</td>
+                <td id="tfoot-verbas" class="px-2 py-3.5 text-slate-600">R$ 0,00</td>
+                <td id="tfoot-bruto" class="px-2 py-3.5 text-right text-[#0f4c81]">R$ 0,00</td>
+                <td id="tfoot-inss" class="px-2 py-3.5 text-right">R$ 0,00</td>
+                <td id="tfoot-irrf" class="px-2 py-3.5 text-right text-amber-700">R$ 0,00</td>
+                <td id="tfoot-reducao" class="px-2 py-3.5 text-right text-emerald-700">R$ 0,00</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Nota Explicativa 13º Salário -->
+      <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+          <strong>Nota sobre o 13º Salário 2026:</strong> No 13º salário, o cálculo do INSS e do IRRF (incluindo a redução mensal da Lei nº 15.270/2025) incide de forma <strong>exclusiva na fonte e separada</strong> dos salários mensais. Caso tenha recebido o 13º em duas parcelas, informe a soma líquida total recebida (1ª parcela + 2ª parcela) na linha "13º Salário 2026". Seus dados ficam salvos automaticamente neste navegador.
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ABA 3: TABELAS OFICIAIS 2026 & MEMÓRIA DE CÁLCULO         -->
+    <!-- ========================================================= -->
+    <section id="tab-tabelas" class="tab-panel hidden space-y-6">
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Tabela INSS 2026 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70">
+            <h2 class="text-base font-bold text-slate-900">Tabela Progressiva INSS 2026</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Portaria Interministerial MPS/MF nº 13/2026 — Cálculo progressivo por faixa</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left tabular-nums">
+              <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Salário de Contribuição (R$)</th>
+                  <th class="px-5 py-3 font-semibold text-right">Alíquota</th>
+                  <th class="px-5 py-3 font-semibold text-right">Parcela a Deduzir</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="px-5 py-3 text-slate-800">Até R$ 1.621,00</td>
+                  <td class="px-5 py-3 text-right font-semibold text-[#0f4c81]">7,5%</td>
+                  <td class="px-5 py-3 text-right text-slate-600">R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3 text-slate-800">De R$ 1.621,01 até R$ 2.902,84</td>
+                  <td class="px-5 py-3 text-right font-semibold text-[#0f4c81]">9,0%</td>
+                  <td class="px-5 py-3 text-right text-slate-600">R$ 24,32</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3 text-slate-800">De R$ 2.902,85 até R$ 4.354,27</td>
+                  <td class="px-5 py-3 text-right font-semibold text-[#0f4c81]">12,0%</td>
+                  <td class="px-5 py-3 text-right text-slate-600">R$ 111,40</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3 text-slate-800">De R$ 4.354,28 até R$ 8.475,55</td>
+                  <td class="px-5 py-3 text-right font-semibold text-[#0f4c81]">14,0%</td>
+                  <td class="px-5 py-3 text-right text-slate-600">R$ 198,49</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 text-xs text-slate-600 flex flex-wrap justify-between gap-2 tabular-nums">
+            <span><strong>Teto de contribuição:</strong> R$ 8.475,55</span>
+            <span><strong>Desconto máximo:</strong> R$ 988,09</span>
+          </div>
+        </div>
+
+        <!-- Tabela IRRF 2026 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70">
+            <h2 class="text-base font-bold text-slate-900">Tabela Progressiva Mensal IRRF 2026</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Aplicada sobre a base de cálculo (Bruto − maior entre Deduções Legais ou Simplificado)</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left tabular-nums">
+              <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Base de Cálculo Mensal (R$)</th>
+                  <th class="px-5 py-3 font-semibold text-right">Alíquota</th>
+                  <th class="px-5 py-3 font-semibold text-right">Parcela a Deduzir</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="px-5 py-3 text-slate-800">Até R$ 2.428,80</td>
+                  <td class="px-5 py-3 text-right font-semibold text-emerald-600">Isento</td>
+                  <td class="px-5 py-3 text-right text-slate-600">R$ 0,00</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3 text-slate-800">De R$ 2.428,81 até R$ 2.826,65</td>
+                  <td class="px-5 py-3 text-right font-semibold text-[#0f4c81]">7,5%</td>
+                  <td class="px-5 py-3 text-right text-slate-600">R$ 182,16</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3 text-slate-800">De R$ 2.826,66 até R$ 3.751,05</td>
+                  <td class="px-5 py-3 text-right font-semibold text-[#0f4c81]">15,0%</td>
+                  <td class="px-5 py-3 text-right text-slate-600">R$ 394,16</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3 text-slate-800">De R$ 3.751,06 até R$ 4.664,68</td>
+                  <td class="px-5 py-3 text-right font-semibold text-[#0f4c81]">22,5%</td>
+                  <td class="px-5 py-3 text-right text-slate-600">R$ 675,49</td>
+                </tr>
+                <tr>
+                  <td class="px-5 py-3 text-slate-800">Acima de R$ 4.664,68</td>
+                  <td class="px-5 py-3 text-right font-semibold text-[#0f4c81]">27,5%</td>
+                  <td class="px-5 py-3 text-right text-slate-600">R$ 908,73</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 text-xs text-slate-600 flex flex-wrap justify-between gap-2 tabular-nums">
+            <span><strong>Dedução por dependente:</strong> R$ 189,59</span>
+            <span><strong>Desconto simplificado mensal:</strong> R$ 607,20</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabela Redução Mensal IRRF 2026 (Lei 15.270/2025) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 bg-emerald-50/50">
+          <h2 class="text-base font-bold text-slate-900">Tabela de Redução Mensal do IRRF 2026 (Lei nº 15.270/2025)</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Redutor aplicado sobre o imposto apurado na tabela progressiva, conforme o rendimento tributável mensal (salário bruto)</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left tabular-nums">
+            <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="px-5 py-3 font-semibold">Faixa de Rendimento Tributável Mensal (Bruto)</th>
+                <th class="px-5 py-3 font-semibold">Fórmula / Regra de Redução do Imposto</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="px-5 py-3.5 font-semibold text-emerald-700">Até R$ 5.000,00</td>
+                <td class="px-5 py-3.5 text-slate-700">Redução de até <strong>R$ 312,89</strong>, limitada ao imposto apurado. O IRRF mensal zera quando a fonte pagadora aplica o desconto simplificado de R$ 607,20 (ou deduções legais maiores); com deduções legais menores que isso, pode sobrar imposto.</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5 font-semibold text-[#0f4c81]">De R$ 5.000,01 até R$ 7.350,00</td>
+                <td class="px-5 py-3.5 text-slate-700">Redução = <strong>R$ 978,62 − (0,133145 × rendimento tributável mensal)</strong>.</td>
+              </tr>
+              <tr>
+                <td class="px-5 py-3.5 font-semibold text-slate-700">Acima de R$ 7.350,00</td>
+                <td class="px-5 py-3.5 text-slate-700">Sem redução adicional (aplica-se integralmente o imposto da tabela progressiva).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Memória de Cálculo & Como funciona o cálculo reverso -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Como funciona o cálculo reverso (Líquido → Bruto)?</h3>
+        <div class="text-sm text-slate-600 space-y-2.5 leading-relaxed">
+          <p>
+            Como o INSS, o IRRF e a redução da Lei nº 15.270/2025 mudam de faixa e de regra conforme o salário bruto aumenta (incluindo a escolha automática entre deduções legais e desconto simplificado de R$ 607,20), não existe uma fórmula linear única para inverter o cálculo.
+          </p>
+          <p>
+            Esta calculadora utiliza um motor numérico de <strong>busca binária (bisseção com 60 iterações)</strong> seguido de um <strong>refinamento centavo a centavo</strong>, encontrando o salário bruto que reproduz o valor líquido depositado na sua conta. Quando dois ou três brutos vizinhos dão o mesmo líquido, fica o mais próximo da solução contínua.
+          </p>
+          <p>
+            O INSS é somado faixa a faixa e arredondado ao centavo só no total (meio centavo para cima), o que dá o desconto máximo de R$ 988,09. O IRRF e a redução também são arredondados ao centavo. Alguns sistemas de folha truncam cada faixa do INSS e podem diferir do holerite em até R$ 0,02.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="border-t border-slate-200 bg-white mt-auto no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Calculadora Salário Líquido → Bruto (2026) • Ferramenta de estimativa contábil</span>
+      <span>Base: Portaria MPS/MF nº 13/2026 &amp; Lei nº 15.270/2025</span>
+    </div>
+  </footer>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+      </svg>
+      <span id="toast-msg">Salvo com sucesso!</span>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmação para Limpar Tabela (substitui confirm()) -->
+  <div id="modal-limpar" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-base font-bold text-slate-900">Limpar Consolidado Anual 2026?</h3>
+      <p class="text-sm text-slate-600 mt-2">
+        Todos os valores digitados nos 12 meses e no 13º salário serão zerados. Esta ação não pode ser desfeita.
+      </p>
+      <div class="mt-5 flex justify-end gap-2.5">
+        <button type="button" onclick="fecharModalLimpar()" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+          Cancelar
+        </button>
+        <button type="button" onclick="confirmarLimparTabela()" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">
+          Sim, limpar tudo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MOTOR DE CÁLCULO 2026 E LÓGICA DA APLICAÇÃO               -->
+  <!-- ========================================================= -->
+  <script>
+    // =========================================================
+    // 1. CONSTANTES OFICIAIS 2026
+    // =========================================================
+    const DEDUCAO_DEPENDENTE_2026 = 189.59;
+    const DESCONTO_SIMPLIFICADO_2026 = 607.20;
+    const TETO_INSS_2026 = 8475.55;
+    const DESCONTO_MAX_INSS_2026 = 988.09;
+
+    const MESES_2026 = [
+      'Janeiro/2026', 'Fevereiro/2026', 'Março/2026', 'Abril/2026',
+      'Maio/2026', 'Junho/2026', 'Julho/2026', 'Agosto/2026',
+      'Setembro/2026', 'Outubro/2026', 'Novembro/2026', 'Dezembro/2026',
+      '13º Salário 2026'
+    ];
+
+    const STORAGE_KEY = 'calc_salario_2026_consolidado_v1';
+
+    // Selo do espelho de contracheque, conforme o líquido reconstruído bate ou não com o informado
+    const SELOS_CONFERENCIA = {
+      ok: { texto: '✓ Conferido', classes: ['bg-emerald-50', 'text-emerald-700', 'border-emerald-200'] },
+      aviso: { texto: '≈ Diferença de centavos', classes: ['bg-amber-50', 'text-amber-700', 'border-amber-200'] },
+      erro: { texto: '✕ Não confere', classes: ['bg-rose-50', 'text-rose-700', 'border-rose-200'] },
+      neutro: { texto: 'Aguardando valor', classes: ['bg-slate-100', 'text-slate-600', 'border-slate-200'] },
+    };
+
+    // =========================================================
+    // 2. FUNÇÕES DE FORMATAÇÃO E PARSING (PT-BR)
+    // =========================================================
+    // Arredonda ao centavo, meio centavo para cima. O toFixed(6) tira o ruído de ponto flutuante
+    // antes do Math.round (ex.: 1621 × 0,075 = 121,57499999999999 vira 121,58).
+    function round2(val) {
+      return Math.round(Number((val * 100).toFixed(6))) / 100;
+    }
+
+    function formatBRL(val) {
+      const num = Number.isFinite(val) ? val : 0;
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatNumberBR(val) {
+      const num = Number.isFinite(val) ? val : 0;
+      return num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatPct(val) {
+      const num = Number.isFinite(val) ? val : 0;
+      return num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+    }
+
+    function parseMoneyBR(str) {
+      if (typeof str === 'number') return Number.isFinite(str) ? Math.max(0, str) : 0;
+      if (!str) return 0;
+      // Nenhum campo aceita valor negativo: "-5000" vale zero, não 5000
+      if (/[-−]/.test(String(str))) return 0;
+      // Remove tudo exceto dígitos, vírgula e ponto
+      let clean = String(str).trim().replace(/[^\d.,]/g, '');
+      if (!clean) return 0;
+      const temVirgula = clean.includes(',');
+      const temPonto = clean.includes('.');
+      if (temVirgula && temPonto) {
+        // O separador que aparece por último é o decimal: "1.234,56" ou "1,234.56"
+        if (clean.lastIndexOf(',') > clean.lastIndexOf('.')) {
+          clean = clean.replace(/\./g, '').replace(',', '.');
+        } else {
+          clean = clean.replace(/,/g, '');
+        }
+      } else if (temVirgula) {
+        clean = clean.replace(',', '.');
+      } else if (temPonto) {
+        // Vários pontos ou exatamente 3 dígitos após o ponto: ponto de milhar ("5.000", "1.234.567")
+        const parts = clean.split('.');
+        if (parts.length > 2 || parts[1].length === 3) {
+          clean = parts.join('');
+        }
+      }
+      const parsed = parseFloat(clean);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+    }
+
+    // =========================================================
+    // 3. MOTOR DE CÁLCULO OFICIAL 2026
+    // =========================================================
+
+    /**
+     * Calcula o INSS 2026 progressivamente faixa por faixa até o teto de R$ 8.475,55.
+     * @param {number} bruto
+     * @param {boolean} arredondar - true para valor oficial arredondado em 2 casas
+     */
+    function calcularINSS2026(bruto, arredondar = true) {
+      if (bruto <= 0) return 0;
+      const base = Math.min(bruto, TETO_INSS_2026);
+      let inss = 0;
+
+      // Faixa 1: até 1.621,00 (7,5%)
+      const f1 = Math.min(base, 1621.00);
+      inss += f1 * 0.075;
+
+      // Faixa 2: de 1.621,00 até 2.902,84 (9,0%)
+      if (base > 1621.00) {
+        const f2 = Math.min(base, 2902.84) - 1621.00;
+        inss += f2 * 0.09;
+      }
+
+      // Faixa 3: de 2.902,84 até 4.354,27 (12,0%)
+      if (base > 2902.84) {
+        const f3 = Math.min(base, 4354.27) - 2902.84;
+        inss += f3 * 0.12;
+      }
+
+      // Faixa 4: de 4.354,27 até 8.475,55 (14,0%)
+      if (base > 4354.27) {
+        const f4 = base - 4354.27;
+        inss += f4 * 0.14;
+      }
+
+      return arredondar ? round2(inss) : inss;
+    }
+
+    /**
+     * Calcula o IRRF 2026 completo, incluindo escolha automática do Desconto Simplificado
+     * e a Redução Mensal da Lei nº 15.270/2025.
+     */
+    function calcularIRRF2026(bruto, dependentes = 0, deducaoExtraIR = 0, usarSimplificadoAuto = true, arredondar = true) {
+      if (bruto <= 0) {
+        return {
+          inss: 0,
+          deducoesLegais: 0,
+          deducaoUsada: 0,
+          usouSimplificado: false,
+          baseIR: 0,
+          aliquotaTabela: 0,
+          irrfTabela: 0,
+          reducao: 0,
+          irrfFinal: 0
+        };
+      }
+
+      const inss = calcularINSS2026(bruto, arredondar);
+      const deducoesLegais = inss + (dependentes * DEDUCAO_DEPENDENTE_2026) + deducaoExtraIR;
+      const usouSimplificado = usarSimplificadoAuto && (DESCONTO_SIMPLIFICADO_2026 > deducoesLegais);
+      const deducaoUsada = usouSimplificado ? DESCONTO_SIMPLIFICADO_2026 : deducoesLegais;
+      const baseIR = Math.max(0, bruto - deducaoUsada);
+
+      // Tabela Progressiva Mensal IRRF 2026
+      let aliquotaTabela = 0;
+      let parcelaDeduzir = 0;
+      if (baseIR <= 2428.80) {
+        aliquotaTabela = 0;
+        parcelaDeduzir = 0;
+      } else if (baseIR <= 2826.65) {
+        aliquotaTabela = 0.075;
+        parcelaDeduzir = 182.16;
+      } else if (baseIR <= 3751.05) {
+        aliquotaTabela = 0.15;
+        parcelaDeduzir = 394.16;
+      } else if (baseIR <= 4664.68) {
+        aliquotaTabela = 0.225;
+        parcelaDeduzir = 675.49;
+      } else {
+        aliquotaTabela = 0.275;
+        parcelaDeduzir = 908.73;
+      }
+
+      let irrfTabela = Math.max(0, baseIR * aliquotaTabela - parcelaDeduzir);
+      if (arredondar) irrfTabela = round2(irrfTabela);
+
+      // Redução Mensal da Lei nº 15.270/2025 (baseada no rendimento tributável mensal = bruto)
+      let reducao = 0;
+      if (bruto <= 5000.00) {
+        reducao = Math.min(irrfTabela, 312.89);
+      } else if (bruto <= 7350.00) {
+        const calcRed = 978.62 - (0.133145 * bruto);
+        const redArred = arredondar ? round2(calcRed) : calcRed;
+        reducao = Math.min(irrfTabela, Math.max(0, redArred));
+      } else {
+        reducao = 0;
+      }
+
+      let irrfFinal = Math.max(0, irrfTabela - reducao);
+      if (arredondar) irrfFinal = round2(irrfFinal);
+
+      return {
+        inss,
+        deducoesLegais: arredondar ? round2(deducoesLegais) : deducoesLegais,
+        deducaoUsada: arredondar ? round2(deducaoUsada) : deducaoUsada,
+        usouSimplificado,
+        baseIR: arredondar ? round2(baseIR) : baseIR,
+        aliquotaTabela,
+        irrfTabela,
+        reducao: arredondar ? round2(reducao) : reducao,
+        irrfFinal
+      };
+    }
+
+    /**
+     * Calcula o salário líquido completo a partir de um salário bruto.
+     */
+    function calcularLiquidoDeBruto(bruto, dependentes, outrosDescontos, deducaoExtraIR, verbasIsentas, usarSimplificadoAuto, arredondar = true) {
+      const irObj = calcularIRRF2026(bruto, dependentes, deducaoExtraIR, usarSimplificadoAuto, arredondar);
+      const liquido = bruto + verbasIsentas - irObj.inss - irObj.irrfFinal - deducaoExtraIR - outrosDescontos;
+      return {
+        bruto: arredondar ? round2(bruto) : bruto,
+        liquido: arredondar ? round2(liquido) : liquido,
+        ...irObj
+      };
+    }
+
+    /**
+     * Encontra o salário bruto exato que reproduz o líquido alvo usando busca binária (60 iterações)
+     * seguida de refinamento centavo a centavo (±10 centavos) com arredondamento oficial.
+     */
+    function encontrarBrutoPorLiquido(liquidoAlvo, dependentes = 0, outrosDescontos = 0, deducaoExtraIR = 0, verbasIsentas = 0, usarSimplificadoAuto = true) {
+      if (liquidoAlvo <= 0) {
+        return calcularLiquidoDeBruto(0, dependentes, outrosDescontos, deducaoExtraIR, verbasIsentas, usarSimplificadoAuto, true);
+      }
+
+      // Caso o líquido alvo seja menor ou igual às verbas isentas menos descontos
+      const liquidoComBrutoZero = verbasIsentas - outrosDescontos - deducaoExtraIR;
+      if (liquidoAlvo <= liquidoComBrutoZero) {
+        return calcularLiquidoDeBruto(0, dependentes, outrosDescontos, deducaoExtraIR, verbasIsentas, usarSimplificadoAuto, true);
+      }
+
+      // Busca binária sem arredondamento intermediário
+      let low = 0;
+      let high = Math.max(20000, (liquidoAlvo + outrosDescontos + deducaoExtraIR) * 2.2);
+
+      // Garante que high supera o líquido alvo
+      while (calcularLiquidoDeBruto(high, dependentes, outrosDescontos, deducaoExtraIR, verbasIsentas, usarSimplificadoAuto, false).liquido < liquidoAlvo) {
+        high *= 2;
+        if (high > 1e9) break;
+      }
+
+      for (let i = 0; i < 60; i++) {
+        const mid = (low + high) / 2;
+        const liqMid = calcularLiquidoDeBruto(mid, dependentes, outrosDescontos, deducaoExtraIR, verbasIsentas, usarSimplificadoAuto, false).liquido;
+        if (liqMid < liquidoAlvo) {
+          low = mid;
+        } else {
+          high = mid;
+        }
+      }
+
+      const estimativaCentavos = Math.round(((low + high) / 2) * 100);
+      let melhorResultado = null;
+      let menorErro = Infinity;
+
+      // Refinamento centavo a centavo em uma janela de ±10 centavos, do centro para fora
+      // (0, +1, −1, +2, −2, …). Vários brutos vizinhos podem dar o mesmo líquido arredondado;
+      // assim fica o mais próximo da raiz contínua, e não sempre o menor deles.
+      for (let passo = 0; passo <= 20; passo++) {
+        const delta = passo % 2 === 1 ? (passo + 1) / 2 : -passo / 2;
+        const candBruto = Math.max(0, (estimativaCentavos + delta) / 100);
+        const res = calcularLiquidoDeBruto(candBruto, dependentes, outrosDescontos, deducaoExtraIR, verbasIsentas, usarSimplificadoAuto, true);
+        const erro = Math.abs(round2(res.liquido - liquidoAlvo));
+
+        if (erro < menorErro) {
+          menorErro = erro;
+          melhorResultado = res;
+        }
+        if (erro === 0) break;
+      }
+
+      return melhorResultado;
+    }
+
+    // =========================================================
+    // 4. CONTROLE DE ABAS E UI GERAL
+    // =========================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('border-[#0f4c81]', 'text-[#0f4c81]', 'font-semibold');
+        btn.classList.add('border-transparent', 'text-slate-500', 'font-medium');
+      });
+
+      const activeBtn = document.getElementById('tab-btn-' + tabId);
+      activeBtn.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
+      activeBtn.classList.add('border-[#0f4c81]', 'text-[#0f4c81]', 'font-semibold');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3000);
+    }
+
+    // =========================================================
+    // 5. LÓGICA DA ABA 1: CÁLCULO MENSAL
+    // =========================================================
+    function toggleAvancadas() {
+      const panel = document.getElementById('painel-avancadas');
+      const icon = document.getElementById('icon-avancadas');
+      const btn = document.getElementById('btn-toggle-avancadas');
+      const isHidden = panel.classList.toggle('hidden');
+      icon.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+      btn.setAttribute('aria-expanded', String(!isHidden));
+    }
+
+    function setLiquidoExemplo(valor) {
+      document.getElementById('input-liquido').value = formatNumberBR(valor);
+      atualizarCalculoMensal();
+    }
+
+    function adjustDependentes(delta) {
+      const input = document.getElementById('input-dependentes');
+      const atual = parseInt(input.value, 10) || 0;
+      input.value = Math.max(0, Math.min(20, atual + delta));
+      atualizarCalculoMensal();
+    }
+
+    function resetMensalForm() {
+      document.getElementById('input-liquido').value = '0,00';
+      document.getElementById('input-dependentes').value = '0';
+      document.getElementById('input-outros-descontos').value = '0,00';
+      document.getElementById('input-deducao-extra').value = '0,00';
+      document.getElementById('input-verbas-isentas').value = '0,00';
+      document.getElementById('input-simplificado').checked = true;
+      atualizarCalculoMensal();
+    }
+
+    function atualizarCalculoMensal() {
+      const liquidoAlvo = parseMoneyBR(document.getElementById('input-liquido').value);
+      const dependentes = Math.max(0, parseInt(document.getElementById('input-dependentes').value, 10) || 0);
+      const outrosDescontos = parseMoneyBR(document.getElementById('input-outros-descontos').value);
+      const deducaoExtra = parseMoneyBR(document.getElementById('input-deducao-extra').value);
+      const verbasIsentas = parseMoneyBR(document.getElementById('input-verbas-isentas').value);
+      const usarSimplificado = document.getElementById('input-simplificado').checked;
+
+      const res = encontrarBrutoPorLiquido(
+        liquidoAlvo,
+        dependentes,
+        outrosDescontos,
+        deducaoExtra,
+        verbasIsentas,
+        usarSimplificado
+      );
+
+      const totalDescontos = round2(res.inss + res.irrfFinal + deducaoExtra + outrosDescontos);
+      const totalProventos = round2(res.bruto + verbasIsentas);
+      const aliquotaEfetivaTotal = totalProventos > 0 ? (totalDescontos / totalProventos) * 100 : 0;
+
+      // Cartão Principal
+      document.getElementById('res-bruto').textContent = formatBRL(res.bruto);
+      document.getElementById('res-total-descontos').textContent = formatBRL(totalDescontos);
+      document.getElementById('res-aliquota-efetiva').textContent = formatPct(aliquotaEfetivaTotal);
+
+      // Barra Proporcional
+      const baseBarra = totalProventos > 0 ? totalProventos : 1;
+      const pctLiq = totalProventos > 0 ? Math.max(0, (res.liquido / baseBarra) * 100) : 0;
+      const pctInss = totalProventos > 0 ? (res.inss / baseBarra) * 100 : 0;
+      const pctIrrf = totalProventos > 0 ? (res.irrfFinal / baseBarra) * 100 : 0;
+      const pctOutros = totalProventos > 0 ? ((outrosDescontos + deducaoExtra) / baseBarra) * 100 : 0;
+
+      document.getElementById('bar-liquido').style.width = pctLiq.toFixed(2) + '%';
+      document.getElementById('bar-inss').style.width = pctInss.toFixed(2) + '%';
+      document.getElementById('bar-irrf').style.width = pctIrrf.toFixed(2) + '%';
+      document.getElementById('bar-outros').style.width = pctOutros.toFixed(2) + '%';
+      document.getElementById('barra-legenda-pct').textContent = 'Líquido: ' + formatPct(pctLiq);
+
+      // Tabela Espelho de Contracheque
+      document.getElementById('tbl-bruto').textContent = formatBRL(res.bruto);
+
+      // Verbas Isentas
+      const rowIsentas = document.getElementById('row-verbas-isentas');
+      if (verbasIsentas > 0) {
+        rowIsentas.classList.remove('hidden');
+        document.getElementById('tbl-verbas-isentas').textContent = '+ ' + formatBRL(verbasIsentas);
+      } else {
+        rowIsentas.classList.add('hidden');
+      }
+
+      // INSS
+      const aliqInssEfetiva = res.bruto > 0 ? (res.inss / res.bruto) * 100 : 0;
+      document.getElementById('tbl-inss').textContent = '− ' + formatBRL(res.inss);
+      document.getElementById('tbl-inss-ref').textContent = 'Alíquota efetiva: ' + formatPct(aliqInssEfetiva);
+      const avisoTeto = document.getElementById('tbl-inss-teto-aviso');
+      // O bruto invertido pode ficar 1 centavo abaixo do teto com o desconto já no máximo
+      if (res.bruto >= TETO_INSS_2026 || res.inss >= DESCONTO_MAX_INSS_2026) {
+        avisoTeto.classList.remove('hidden');
+      } else {
+        avisoTeto.classList.add('hidden');
+      }
+
+      // IRRF Detalhado
+      const aliqIrrfEfetiva = res.bruto > 0 ? (res.irrfFinal / res.bruto) * 100 : 0;
+      document.getElementById('tbl-irrf').textContent = '− ' + formatBRL(res.irrfFinal);
+      document.getElementById('tbl-irrf-ref').textContent = 'Alíquota efetiva: ' + formatPct(aliqIrrfEfetiva);
+
+      const tipoDeducao = res.usouSimplificado
+        ? `Desconto Simplificado (${formatBRL(DESCONTO_SIMPLIFICADO_2026)})`
+        : `Deduções Legais (${formatBRL(res.deducoesLegais)})`;
+
+      let detalhesHtml = `
+        <div>• Dedução aplicada: <span class="font-medium text-slate-700">${tipoDeducao}</span></div>
+        <div>• Base de cálculo IR: <span class="font-medium text-slate-700">${formatBRL(res.baseIR)}</span> (faixa ${(res.aliquotaTabela * 100).toFixed(1).replace('.', ',')}%)</div>
+        <div>• Imposto pela tabela: <span class="font-medium text-slate-700">${formatBRL(res.irrfTabela)}</span></div>
+      `;
+      if (res.reducao > 0) {
+        detalhesHtml += `<div class="text-emerald-700 font-medium">• Redução Lei nº 15.270/2025: − ${formatBRL(res.reducao)}</div>`;
+      } else if (res.bruto > 0 && res.bruto <= 7350 && res.irrfTabela === 0) {
+        detalhesHtml += `<div class="text-emerald-700">• Isento pela faixa de base de cálculo</div>`;
+      }
+      document.getElementById('tbl-irrf-detalhes').innerHTML = detalhesHtml;
+
+      // Pensão / Previdência Dedutível
+      const rowExtra = document.getElementById('row-deducao-extra');
+      if (deducaoExtra > 0) {
+        rowExtra.classList.remove('hidden');
+        document.getElementById('tbl-deducao-extra').textContent = '− ' + formatBRL(deducaoExtra);
+        document.getElementById('tbl-deducao-extra-ref').textContent = res.usouSimplificado
+          ? 'Fora da base do IR: o desconto simplificado substitui as deduções'
+          : 'Deduzida da base do IR';
+      } else {
+        rowExtra.classList.add('hidden');
+      }
+
+      // Outros Descontos
+      const rowOutros = document.getElementById('row-outros-descontos');
+      if (outrosDescontos > 0) {
+        rowOutros.classList.remove('hidden');
+        document.getElementById('tbl-outros-descontos').textContent = '− ' + formatBRL(outrosDescontos);
+      } else {
+        rowOutros.classList.add('hidden');
+      }
+
+      // Salário Líquido Conferido
+      document.getElementById('tbl-liquido').textContent = formatBRL(res.liquido);
+      const diff = Math.abs(round2(res.liquido - liquidoAlvo));
+      const refLiquido = document.getElementById('tbl-liquido-ref');
+      // Líquido que sobra com bruto zero: abaixo dele nenhum salário reproduz o valor informado
+      const liquidoComBrutoZero = verbasIsentas - outrosDescontos - deducaoExtra;
+      let situacao;
+      if (liquidoAlvo <= 0) {
+        situacao = 'neutro';
+        refLiquido.textContent = 'Informe o salário líquido recebido';
+      } else if (diff === 0) {
+        situacao = 'ok';
+        refLiquido.textContent = 'Bate exatamente com o líquido informado';
+      } else if (liquidoAlvo < liquidoComBrutoZero) {
+        situacao = 'erro';
+        refLiquido.textContent = `Nenhum salário chega a esse líquido: só as verbas isentas menos os descontos já dão ${formatBRL(liquidoComBrutoZero)}`;
+      } else if (diff <= 0.02) {
+        situacao = 'aviso';
+        refLiquido.textContent = `Diferença de arredondamento: ${formatBRL(diff)}`;
+      } else {
+        situacao = 'erro';
+        refLiquido.textContent = `Diferença de ${formatBRL(diff)}: confira os valores informados`;
+      }
+      atualizarSeloConferencia(situacao);
+    }
+
+    function atualizarSeloConferencia(situacao) {
+      const selo = document.getElementById('badge-conferencia');
+      Object.values(SELOS_CONFERENCIA).forEach(s => selo.classList.remove(...s.classes));
+      selo.classList.add(...SELOS_CONFERENCIA[situacao].classes);
+      selo.textContent = SELOS_CONFERENCIA[situacao].texto;
+    }
+
+    // =========================================================
+    // 6. LÓGICA DA ABA 2: CONSOLIDADO ANUAL 2026
+    // =========================================================
+    let estadoAnual = {
+      padraoDep: 0,
+      padraoOutros: 0,
+      linhas: MESES_2026.map(() => ({
+        liquido: 0,
+        outros: 0,
+        dependentes: 0,
+        deducaoExtra: 0,
+        verbasIsentas: 0,
+        usarSimplificado: true
+      }))
+    };
+
+    function carregarEstadoAnual() {
+      try {
+        const salvo = localStorage.getItem(STORAGE_KEY);
+        if (salvo) {
+          const parsed = JSON.parse(salvo);
+          if (parsed && Array.isArray(parsed.linhas) && parsed.linhas.length === 13) {
+            estadoAnual = parsed;
+          }
+        }
+      } catch (e) {
+        // Ignora erro de storage
+      }
+      document.getElementById('anual-padrao-dep').value = estadoAnual.padraoDep || 0;
+      document.getElementById('anual-padrao-outros').value = formatNumberBR(estadoAnual.padraoOutros || 0);
+    }
+
+    function salvarEstadoAnual() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(estadoAnual));
+      } catch (e) {
+        // Ignora erro de quota
+      }
+    }
+
+    function salvarNoConsolidado() {
+      const idx = parseInt(document.getElementById('select-mes-salvar').value, 10);
+      const liquido = parseMoneyBR(document.getElementById('input-liquido').value);
+      const dependentes = Math.max(0, parseInt(document.getElementById('input-dependentes').value, 10) || 0);
+      const outros = parseMoneyBR(document.getElementById('input-outros-descontos').value);
+      const deducaoExtra = parseMoneyBR(document.getElementById('input-deducao-extra').value);
+      const verbasIsentas = parseMoneyBR(document.getElementById('input-verbas-isentas').value);
+      const usarSimplificado = document.getElementById('input-simplificado').checked;
+
+      estadoAnual.linhas[idx] = {
+        liquido,
+        outros,
+        dependentes,
+        deducaoExtra,
+        verbasIsentas,
+        usarSimplificado
+      };
+
+      salvarEstadoAnual();
+      renderizarTabelaAnual();
+      showToast(`${MESES_2026[idx]} salvo no Consolidado 2026!`);
+
+      // Avança automaticamente o seletor para o próximo mês para agilizar
+      if (idx < 12) {
+        document.getElementById('select-mes-salvar').value = String(idx + 1);
+      }
+    }
+
+    function aplicarPadraoTodosMeses() {
+      const dep = Math.max(0, parseInt(document.getElementById('anual-padrao-dep').value, 10) || 0);
+      const outros = parseMoneyBR(document.getElementById('anual-padrao-outros').value);
+      estadoAnual.padraoDep = dep;
+      estadoAnual.padraoOutros = outros;
+
+      estadoAnual.linhas.forEach((linha, idx) => {
+        linha.dependentes = dep;
+        // O 13º normalmente não tem VT/VR: os outros descontos padrão não se aplicam a ele
+        if (idx < 12) {
+          linha.outros = outros;
+        }
+      });
+
+      salvarEstadoAnual();
+      renderizarTabelaAnual();
+      showToast('Padrão aplicado aos meses de 2026!');
+    }
+
+    function atualizarLinhaAnual(idx, campo, valorStr) {
+      const val = parseMoneyBR(valorStr);
+      estadoAnual.linhas[idx][campo] = val;
+      salvarEstadoAnual();
+      recalcularTotaisELinha(idx);
+    }
+
+    function atualizarDependentesLinha(idx, valorStr) {
+      const dep = parseInt(valorStr, 10);
+      estadoAnual.linhas[idx].dependentes = Number.isFinite(dep) ? Math.max(0, Math.min(20, dep)) : 0;
+      salvarEstadoAnual();
+      recalcularTotaisELinha(idx);
+    }
+
+    // Campo monetário editável de uma linha do consolidado
+    function campoMoedaLinha(idx, campo, valor) {
+      return `
+        <div class="relative w-28">
+          <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-400 text-xs pointer-events-none no-print">R$</span>
+          <input
+            type="text"
+            inputmode="decimal"
+            value="${valor > 0 ? formatNumberBR(valor) : ''}"
+            placeholder="0,00"
+            oninput="atualizarLinhaAnual(${idx}, '${campo}', this.value)"
+            onblur="this.value = parseMoneyBR(this.value) > 0 ? formatNumberBR(parseMoneyBR(this.value)) : ''"
+            class="w-full pl-8 pr-2.5 py-1.5 text-sm text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f4c81]/30 focus:border-[#0f4c81] tabular-nums"
+          />
+        </div>`;
+    }
+
+    /**
+     * Soma as linhas preenchidas do consolidado. Com incluir13 = false, soma só Jan–Dez,
+     * que são os rendimentos do ajuste anual (o 13º tem tributação exclusiva na fonte).
+     */
+    function totalizarLinhas(incluir13) {
+      const tot = { preenchidos: 0, liquido: 0, outros: 0, deducaoExtra: 0, verbasIsentas: 0, bruto: 0, inss: 0, irrf: 0, reducao: 0 };
+      estadoAnual.linhas.forEach((linha, idx) => {
+        if (idx === 12 && !incluir13) return;
+        if (!(linha.liquido > 0)) return;
+        const res = calcularResultadoLinha(linha);
+        tot.preenchidos++;
+        tot.liquido += linha.liquido;
+        tot.outros += linha.outros || 0;
+        tot.deducaoExtra += linha.deducaoExtra || 0;
+        tot.verbasIsentas += linha.verbasIsentas || 0;
+        tot.bruto += res.bruto;
+        tot.inss += res.inss;
+        tot.irrf += res.irrfFinal;
+        tot.reducao += res.reducao;
+      });
+      return tot;
+    }
+
+    function calcularResultadoLinha(linha) {
+      if (!linha.liquido || linha.liquido <= 0) {
+        return { bruto: 0, inss: 0, irrfFinal: 0, reducao: 0 };
+      }
+      return encontrarBrutoPorLiquido(
+        linha.liquido,
+        linha.dependentes || 0,
+        linha.outros || 0,
+        linha.deducaoExtra || 0,
+        linha.verbasIsentas || 0,
+        linha.usarSimplificado !== false
+      );
+    }
+
+    function renderizarTabelaAnual() {
+      const tbody = document.getElementById('tbody-anual');
+      tbody.innerHTML = '';
+
+      estadoAnual.linhas.forEach((linha, idx) => {
+        const res = calcularResultadoLinha(linha);
+        const is13 = idx === 12;
+        const tr = document.createElement('tr');
+        tr.className = is13 ? 'bg-sky-50/50 font-medium' : 'hover:bg-slate-50/70 transition-colors';
+
+        tr.innerHTML = `
+          <td class="px-2 py-2.5 whitespace-nowrap">
+            <div class="font-semibold text-slate-800">${MESES_2026[idx]}</div>
+            ${is13 ? '<span class="text-[10px] font-semibold uppercase tracking-wide text-[#0f4c81]">Tributação exclusiva</span>' : ''}
+            ${linha.usarSimplificado === false ? '<div class="text-[10px] font-semibold uppercase tracking-wide text-amber-700">Sem desconto simplificado</div>' : ''}
+          </td>
+          <td class="px-2 py-2">
+            <div class="relative w-32">
+              <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-400 text-xs pointer-events-none no-print">R$</span>
+              <input
+                type="text"
+                inputmode="decimal"
+                value="${linha.liquido > 0 ? formatNumberBR(linha.liquido) : ''}"
+                placeholder="0,00"
+                oninput="atualizarLinhaAnual(${idx}, 'liquido', this.value)"
+                onblur="this.value = parseMoneyBR(this.value) > 0 ? formatNumberBR(parseMoneyBR(this.value)) : ''"
+                class="w-full pl-8 pr-2.5 py-1.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f4c81]/30 focus:border-[#0f4c81] tabular-nums"
+              />
+            </div>
+          </td>
+          <td class="px-2 py-2">${campoMoedaLinha(idx, 'outros', linha.outros)}</td>
+          <td class="px-2 py-2">
+            <input
+              type="number"
+              min="0"
+              max="20"
+              value="${linha.dependentes || 0}"
+              oninput="atualizarDependentesLinha(${idx}, this.value)"
+              aria-label="Dependentes em ${MESES_2026[idx]}"
+              class="w-16 px-2 py-1.5 text-sm text-center text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0f4c81]/30 focus:border-[#0f4c81] tabular-nums"
+            />
+          </td>
+          <td class="px-2 py-2">${campoMoedaLinha(idx, 'deducaoExtra', linha.deducaoExtra)}</td>
+          <td class="px-2 py-2">${campoMoedaLinha(idx, 'verbasIsentas', linha.verbasIsentas)}</td>
+          <td id="row-bruto-${idx}" class="px-2 py-2.5 text-right font-bold text-[#0f4c81] whitespace-nowrap">${formatBRL(res.bruto)}</td>
+          <td id="row-inss-${idx}" class="px-2 py-2.5 text-right text-slate-700 whitespace-nowrap">${formatBRL(res.inss)}</td>
+          <td id="row-irrf-${idx}" class="px-2 py-2.5 text-right text-amber-700 font-medium whitespace-nowrap">${formatBRL(res.irrfFinal)}</td>
+          <td id="row-reducao-${idx}" class="px-2 py-2.5 text-right text-emerald-700 whitespace-nowrap">${formatBRL(res.reducao)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      atualizarTotaisAnuais();
+    }
+
+    function recalcularTotaisELinha(idx) {
+      const res = calcularResultadoLinha(estadoAnual.linhas[idx]);
+      document.getElementById(`row-bruto-${idx}`).textContent = formatBRL(res.bruto);
+      document.getElementById(`row-inss-${idx}`).textContent = formatBRL(res.inss);
+      document.getElementById(`row-irrf-${idx}`).textContent = formatBRL(res.irrfFinal);
+      document.getElementById(`row-reducao-${idx}`).textContent = formatBRL(res.reducao);
+      atualizarTotaisAnuais();
+    }
+
+    function atualizarTotaisAnuais() {
+      const total = totalizarLinhas(true);
+      const janDez = totalizarLinhas(false);
+
+      document.getElementById('anual-total-bruto').textContent = formatBRL(total.bruto);
+      document.getElementById('anual-total-inss').textContent = formatBRL(total.inss);
+      document.getElementById('anual-total-irrf').textContent = formatBRL(total.irrf);
+      document.getElementById('anual-total-liquido').textContent = formatBRL(total.liquido);
+      document.getElementById('anual-jandez-bruto').textContent = 'Sem o 13º (ajuste anual): ' + formatBRL(janDez.bruto);
+      document.getElementById('anual-jandez-inss').textContent = 'Sem o 13º (ajuste anual): ' + formatBRL(janDez.inss);
+      document.getElementById('anual-jandez-irrf').textContent = 'Sem o 13º (ajuste anual): ' + formatBRL(janDez.irrf);
+
+      const linhasRodape = [['tfoot-jandez-', janDez], ['tfoot-', total]];
+      for (const [prefixo, tot] of linhasRodape) {
+        document.getElementById(prefixo + 'liquido').textContent = formatBRL(tot.liquido);
+        document.getElementById(prefixo + 'outros').textContent = formatBRL(tot.outros);
+        document.getElementById(prefixo + 'deducao').textContent = formatBRL(tot.deducaoExtra);
+        document.getElementById(prefixo + 'verbas').textContent = formatBRL(tot.verbasIsentas);
+        document.getElementById(prefixo + 'bruto').textContent = formatBRL(tot.bruto);
+        document.getElementById(prefixo + 'inss').textContent = formatBRL(tot.inss);
+        document.getElementById(prefixo + 'irrf').textContent = formatBRL(tot.irrf);
+        document.getElementById(prefixo + 'reducao').textContent = formatBRL(tot.reducao);
+      }
+
+      const preenchidos = total.preenchidos;
+      const badge = document.getElementById('badge-meses-preenchidos');
+      badge.textContent = `${preenchidos}/13`;
+      if (preenchidos > 0) {
+        badge.classList.remove('bg-slate-100', 'text-slate-600');
+        badge.classList.add('bg-emerald-100', 'text-emerald-700');
+      } else {
+        badge.classList.add('bg-slate-100', 'text-slate-600');
+        badge.classList.remove('bg-emerald-100', 'text-emerald-700');
+      }
+    }
+
+    // Modal Limpar Tabela
+    function abrirModalLimpar() {
+      const modal = document.getElementById('modal-limpar');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function fecharModalLimpar() {
+      const modal = document.getElementById('modal-limpar');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmarLimparTabela() {
+      estadoAnual.linhas = MESES_2026.map(() => ({
+        liquido: 0,
+        outros: 0,
+        dependentes: estadoAnual.padraoDep || 0,
+        deducaoExtra: 0,
+        verbasIsentas: 0,
+        usarSimplificado: true
+      }));
+      salvarEstadoAnual();
+      renderizarTabelaAnual();
+      fecharModalLimpar();
+      showToast('Tabela anual limpa com sucesso.');
+    }
+
+    // Exportar CSV com BOM UTF-8 e separador ponto-e-vírgula (padrão Excel PT-BR)
+    function exportarCSV() {
+      const headers = [
+        'Competência',
+        'Líquido Recebido (R$)',
+        'Outros Descontos (R$)',
+        'Dependentes',
+        'Pensão/Prev. Dedutível (R$)',
+        'Verbas Isentas (R$)',
+        'Desconto Simplificado',
+        'Salário Bruto Estimado (R$)',
+        'INSS 2026 (R$)',
+        'IRRF 2026 (R$)',
+        'Redução IR 2026 (R$)'
+      ];
+
+      const rows = [headers.join(';')];
+
+      estadoAnual.linhas.forEach((linha, idx) => {
+        const res = calcularResultadoLinha(linha);
+        const preenchida = linha.liquido > 0;
+
+        rows.push([
+          MESES_2026[idx],
+          formatNumberBR(linha.liquido || 0),
+          formatNumberBR(preenchida ? (linha.outros || 0) : 0),
+          preenchida ? String(linha.dependentes || 0) : '0',
+          formatNumberBR(preenchida ? (linha.deducaoExtra || 0) : 0),
+          formatNumberBR(preenchida ? (linha.verbasIsentas || 0) : 0),
+          linha.usarSimplificado === false ? 'Não' : 'Sim',
+          formatNumberBR(res.bruto),
+          formatNumberBR(res.inss),
+          formatNumberBR(res.irrfFinal),
+          formatNumberBR(res.reducao)
+        ].join(';'));
+      });
+
+      const linhaTotal = (rotulo, tot) => [
+        rotulo,
+        formatNumberBR(tot.liquido),
+        formatNumberBR(tot.outros),
+        '',
+        formatNumberBR(tot.deducaoExtra),
+        formatNumberBR(tot.verbasIsentas),
+        '',
+        formatNumberBR(tot.bruto),
+        formatNumberBR(tot.inss),
+        formatNumberBR(tot.irrf),
+        formatNumberBR(tot.reducao)
+      ].join(';');
+
+      rows.push(linhaTotal('Subtotal Jan–Dez (ajuste anual, sem o 13º)', totalizarLinhas(false)));
+      rows.push(linhaTotal('TOTAL 2026 (com 13º)', totalizarLinhas(true)));
+
+      const csvContent = '\uFEFF' + rows.join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', 'consolidado-salarios-2026.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Arquivo CSV exportado para Excel!');
+    }
+
+    // =========================================================
+    // 7. INICIALIZAÇÃO E LISTENERS
+    // =========================================================
+    function setupMoneyInputFormatting(id) {
+      const el = document.getElementById(id);
+      el.addEventListener('input', atualizarCalculoMensal);
+      el.addEventListener('blur', () => {
+        const val = parseMoneyBR(el.value);
+        el.value = formatNumberBR(val);
+        atualizarCalculoMensal();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupMoneyInputFormatting('input-liquido');
+      setupMoneyInputFormatting('input-outros-descontos');
+      setupMoneyInputFormatting('input-deducao-extra');
+      setupMoneyInputFormatting('input-verbas-isentas');
+
+      document.getElementById('input-dependentes').addEventListener('input', atualizarCalculoMensal);
+      document.getElementById('input-simplificado').addEventListener('change', atualizarCalculoMensal);
+
+      // Formatação do campo padrão de outros descontos na aba anual
+      const padraoOutrosEl = document.getElementById('anual-padrao-outros');
+      padraoOutrosEl.addEventListener('blur', () => {
+        padraoOutrosEl.value = formatNumberBR(parseMoneyBR(padraoOutrosEl.value));
+      });
+
+      carregarEstadoAnual();
+      renderizarTabelaAnual();
+      atualizarCalculoMensal();
+    });
+  </script>
+</body>
+</html>

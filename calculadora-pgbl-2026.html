@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Dedução Fiscal — PGBL (IRPF 2026/2027)</title>
+  <style>
+    /* ==========================================================================
+       VARIÁVEIS E DESIGN TOKENS (PALETA ARDÓSIA, AZUL-PETRÓLEO E ESMERALDA)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --teal: #0f766e;
+      --teal-dark: #115e59;
+      --teal-light: #f0fdfa;
+      --teal-border: #99f6e4;
+
+      --emerald: #059669;
+      --emerald-light: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --amber-border: #fde68a;
+
+      --red: #dc2626;
+      --red-light: #fef2f2;
+      --red-border: #fecaca;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 48px;
+    }
+
+    /* ==========================================================================
+       CABEÇALHO
+       ========================================================================== */
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+      color: #ffffff;
+      padding: 24px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-title-group h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge-year {
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(20, 184, 166, 0.2);
+      border: 1px solid rgba(94, 234, 212, 0.4);
+      color: #ccfbf1;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .header-title-group p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-header {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-header:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-header:active {
+      transform: scale(0.98);
+    }
+
+    /* ==========================================================================
+       LAYOUT PRINCIPAL (2 COLUNAS NO DESKTOP, 1 NO MOBILE)
+       ========================================================================== */
+    .container {
+      max-width: 1320px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: minmax(340px, 430px) 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+    }
+
+    .card + .card {
+      margin-top: 20px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title-sub {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       ENTRADAS E FORMULÁRIO
+       ========================================================================== */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-page);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--teal);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .form-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      line-height: 1.4;
+    }
+
+    .form-warning {
+      font-size: 0.77rem;
+      color: var(--amber);
+      background: var(--amber-light);
+      border: 1px solid var(--amber-border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-top: 6px;
+      display: none;
+    }
+
+    .form-warning.visible {
+      display: block;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #ffffff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      font-family: var(--font-sans);
+    }
+
+    .input-field.has-prefix {
+      padding-left: 38px;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .input-field:disabled {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      cursor: not-allowed;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .computed-pill {
+      background: var(--teal-light);
+      border: 1px solid var(--teal-border);
+      color: var(--teal-dark);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .toggle-label {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-switch {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--border-strong);
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider-switch:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+
+    .switch input:checked + .slider-switch {
+      background-color: var(--teal);
+    }
+
+    .switch input:checked + .slider-switch:before {
+      transform: translateX(18px);
+    }
+
+    /* Stepper Dependentes */
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+    }
+
+    .stepper-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stepper-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .stepper-btn:hover {
+      background: var(--bg-page);
+    }
+
+    .stepper-val {
+      font-size: 1rem;
+      font-weight: 700;
+      min-width: 22px;
+      text-align: center;
+    }
+
+    .stepper-deducao {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--teal);
+    }
+
+    /* Educação por pessoa */
+    .educacao-lista {
+      display: grid;
+      gap: 8px;
+    }
+
+    .educacao-item {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .educacao-item-label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* Simulador de Aporte PGBL */
+    .simulator-card {
+      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%);
+      border: 1px solid var(--teal-border);
+    }
+
+    .range-slider {
+      width: 100%;
+      margin: 14px 0 8px;
+      accent-color: var(--teal);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--teal);
+      color: #ffffff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background: var(--teal-dark);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-row-quick {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-secondary-sm {
+      flex: 1;
+      background: #ffffff;
+      color: var(--teal-dark);
+      border: 1px solid var(--teal-border);
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-secondary-sm:hover {
+      background: var(--teal-light);
+    }
+
+    /* ==========================================================================
+       BANNER DE DIAGNÓSTICO INTELIGENTE
+       ========================================================================== */
+    .diagnosis-banner {
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      border: 1px solid;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .diagnosis-banner.status-emerald {
+      background: var(--emerald-light);
+      border-color: var(--emerald-border);
+      color: #065f46;
+    }
+
+    .diagnosis-banner.status-amber {
+      background: var(--amber-light);
+      border-color: var(--amber-border);
+      color: #92400e;
+    }
+
+    .diagnosis-banner.status-red {
+      background: var(--red-light);
+      border-color: var(--red-border);
+      color: #991b1b;
+    }
+
+    .diagnosis-banner.status-slate {
+      background: #f8fafc;
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .diagnosis-icon {
+      font-size: 1.4rem;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .diagnosis-content h2 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .diagnosis-content p {
+      font-size: 0.87rem;
+      line-height: 1.48;
+    }
+
+    /* ==========================================================================
+       4 KPI CARDS
+       ========================================================================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-card.highlight {
+      border-color: var(--emerald-border);
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .kpi-card.highlight .kpi-value {
+      color: var(--emerald);
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+
+    /* ==========================================================================
+       GRÁFICO SVG INTERATIVO
+       ========================================================================== */
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .legend-line {
+      width: 16px;
+      height: 0;
+      border-top: 2px dashed var(--amber);
+      display: inline-block;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.94);
+      color: #ffffff;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transition: opacity 0.12s;
+      z-index: 20;
+      min-width: 180px;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       TABELA COMPARATIVA (3 COLUNAS)
+       ========================================================================== */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      min-width: 520px;
+    }
+
+    .comp-table th,
+    .comp-table td {
+      padding: 10px 12px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .comp-table th:first-child,
+    .comp-table td:first-child {
+      text-align: left;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .comp-table thead th {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+    }
+
+    .comp-table thead th.col-winner {
+      background: var(--emerald-light);
+      color: #065f46;
+      border-top: 2px solid var(--emerald);
+    }
+
+    .comp-table td.col-winner {
+      background: rgba(236, 253, 245, 0.45);
+    }
+
+    .comp-table tr.row-total td {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      border-top: 2px solid var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .comp-table tr.row-total td.col-winner {
+      background: var(--emerald-light);
+      color: #065f46;
+    }
+
+    .comp-table tr.row-economia td {
+      font-weight: 700;
+      color: var(--emerald);
+      border-bottom: none;
+    }
+
+    .winner-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      background: var(--emerald);
+      color: #ffffff;
+      padding: 2px 6px;
+      border-radius: 999px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    /* ==========================================================================
+       ACCORDION (LONGO PRAZO & CHECKLIST)
+       ========================================================================== */
+    .accordion-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      padding: 4px 0;
+      text-align: left;
+    }
+
+    .accordion-chevron {
+      transition: transform 0.2s;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+    }
+
+    .accordion-header[aria-expanded="true"] .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .accordion-body.open {
+      display: block;
+    }
+
+    .checklist {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .checklist li {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .check-icon {
+      color: var(--emerald);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .info-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.83rem;
+      line-height: 1.5;
+    }
+
+    .footer-note {
+      max-width: 1320px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Utilitário para esconder abas */
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       ESTILOS DE IMPRESSÃO
+       ========================================================================== */
+    @media print {
+      body {
+        background: #ffffff;
+        padding-bottom: 0;
+      }
+      .header {
+        background: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .header-actions,
+      .btn-primary,
+      .btn-row-quick,
+      .range-slider {
+        display: none !important;
+      }
+      .container {
+        grid-template-columns: 1fr;
+        margin-top: 12px;
+      }
+      .card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      .accordion-body {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CABEÇALHO -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-title-group">
+        <h1>
+          Calculadora de Dedução Fiscal — PGBL
+          <span class="badge-year">IRPF 2026 / Declaração 2027</span>
+        </h1>
+        <p>Simule o aporte ideal em PGBL com as regras oficiais do Ano-Calendário 2026 (Lei 15.270/2025 e INSS 2026).</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-header" id="btnReset" title="Restaurar valores iniciais">
+          ↺ Restaurar Padrão
+        </button>
+        <button type="button" class="btn-header" id="btnPrint" title="Imprimir ou salvar como PDF">
+          🖨 Imprimir Relatório
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="container">
+
+    <!-- COLUNA ESQUERDA: ENTRADAS -->
+    <section aria-label="Parâmetros da Simulação">
+
+      <!-- CARD 1: RENDA TRIBUTÁVEL -->
+      <div class="card">
+        <div class="card-title">
+          <span>1. Renda Bruta Tributável (2026)</span>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" id="tabAnual" role="tab" aria-selected="true">Renda Anual Direta</button>
+          <button type="button" class="tab-btn" id="tabMensal" role="tab" aria-selected="false">Estimar por Renda Mensal</button>
+        </div>
+
+        <!-- Modo Anual -->
+        <div id="panelAnual">
+          <div class="form-group">
+            <label class="form-label" for="rendaAnual">
+              <span>Renda Bruta Tributável Anual</span>
+            </label>
+            <div class="input-wrap">
+              <span class="input-prefix">R$</span>
+              <input type="text" inputmode="decimal" class="input-field has-prefix" id="rendaAnual" value="144.000,00">
+            </div>
+            <p class="form-hint">Não inclua 13º salário, PLR nem rendimentos isentos/exclusivos (como dividendos, poupança ou rendimentos de renda fixa tributados na fonte).</p>
+          </div>
+        </div>
+
+        <!-- Modo Mensal -->
+        <div id="panelMensal" class="hidden">
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label" for="salarioMensal">Salário Bruto Mensal</label>
+              <div class="input-wrap">
+                <span class="input-prefix">R$</span>
+                <input type="text" inputmode="decimal" class="input-field has-prefix" id="salarioMensal" value="12.000,00">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mesesTrabalhados">Meses no Ano</label>
+              <input type="number" class="input-field" id="mesesTrabalhados" min="1" max="12" value="12">
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top: 10px;">
+            <div class="form-group">
+              <label class="form-label" for="incluirFerias">Incluir 1/3 de Férias?</label>
+              <label class="toggle-row" style="margin-top: 8px;">
+                <span class="toggle-label" id="lblFerias">Não incluído</span>
+                <span class="switch">
+                  <input type="checkbox" id="incluirFerias">
+                  <span class="slider-switch"></span>
+                </span>
+              </label>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="outrosRendimentos">Outros Trib. (ex: Aluguel/ano)</label>
+              <div class="input-wrap">
+                <span class="input-prefix">R$</span>
+                <input type="text" inputmode="decimal" class="input-field has-prefix" id="outrosRendimentos" value="0,00">
+              </div>
+            </div>
+          </div>
+
+          <div class="computed-pill">
+            <span>Renda Bruta Anual Estimada:</span>
+            <strong id="rendaAnualCalculadaDisplay">R$ 144.000,00</strong>
+          </div>
+          <p class="form-hint">Não inclua 13º salário, PLR nem rendimentos isentos/exclusivos.</p>
+        </div>
+      </div>
+
+      <!-- CARD 2: PREVIDÊNCIA JÁ APORTADA -->
+      <div class="card">
+        <div class="card-title">
+          <span>2. Previdência Complementar Já Aportada</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="previdenciaJaAportada">
+            <span>Total já aportado em 2026</span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-prefix">R$</span>
+            <input type="text" inputmode="decimal" class="input-field has-prefix" id="previdenciaJaAportada" value="0,00">
+          </div>
+          <p class="form-hint">Some outros PGBLs e sua contribuição para fundo de pensão da empresa (EFPC/FAPI) em 2026 — não inclua a parte patronal da empresa.</p>
+        </div>
+      </div>
+
+      <!-- CARD 3: DEDUÇÕES LEGAIS ANUAIS -->
+      <div class="card">
+        <div class="card-title">
+          <span>3. Deduções Legais Anuais (2026)</span>
+        </div>
+
+        <!-- INSS -->
+        <div class="form-group">
+          <label class="form-label" for="inssAnual">
+            <span>Previdência Oficial (INSS / RPPS)</span>
+          </label>
+          <label class="toggle-row">
+            <span class="toggle-label">Estimar INSS CLT 2026 automaticamente</span>
+            <span class="switch">
+              <input type="checkbox" id="autoInss" checked>
+              <span class="slider-switch"></span>
+            </span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-prefix">R$</span>
+            <input type="text" inputmode="decimal" class="input-field has-prefix" id="inssAnual" value="11.857,08" disabled>
+          </div>
+          <p class="form-hint" id="inssHint">Portaria MPS/MF nº 13/2026 (teto R$ 988,09/mês × 12 = R$ 11.857,08/ano; 13º fora do ajuste).</p>
+          <div class="form-warning" id="warnInss"></div>
+        </div>
+
+        <!-- Dependentes -->
+        <div class="form-group">
+          <label class="form-label">
+            <span>Número de Dependentes</span>
+            <span class="card-title-sub">R$ 2.275,08 / dependente</span>
+          </label>
+          <div class="stepper-row">
+            <div class="stepper-controls">
+              <button type="button" class="stepper-btn" id="btnDepMinus" aria-label="Remover dependente">−</button>
+              <span class="stepper-val" id="numDependentesDisplay">0</span>
+              <button type="button" class="stepper-btn" id="btnDepPlus" aria-label="Adicionar dependente">+</button>
+            </div>
+            <span class="stepper-deducao" id="deducaoDependentesDisplay">R$ 0,00</span>
+          </div>
+        </div>
+
+        <!-- Despesas Médicas -->
+        <div class="form-group">
+          <label class="form-label" for="despesasMedicas">
+            <span>Despesas Médicas Anuais</span>
+            <span class="card-title-sub">Sem limite legal</span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-prefix">R$</span>
+            <input type="text" inputmode="decimal" class="input-field has-prefix" id="despesasMedicas" value="0,00">
+          </div>
+        </div>
+
+        <!-- Despesas Educação -->
+        <div class="form-group">
+          <label class="form-label">
+            <span>Despesas com Educação Anuais</span>
+            <span class="card-title-sub">Limite: R$ 3.561,50 por pessoa</span>
+          </label>
+          <!-- Uma linha por pessoa (titular + dependentes), preenchida via JS -->
+          <div class="educacao-lista" id="educacaoLista"></div>
+          <p class="form-hint">O limite vale para cada pessoa: a sobra do limite de uma não cobre o excesso de outra.</p>
+          <div class="form-warning" id="warnEducacao"></div>
+        </div>
+
+        <!-- Outras Deduções -->
+        <div class="form-group">
+          <label class="form-label" for="outrasDeducoes">
+            <span>Outras Deduções (Pensão Judicial / Livro-Caixa)</span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-prefix">R$</span>
+            <input type="text" inputmode="decimal" class="input-field has-prefix" id="outrasDeducoes" value="0,00">
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 4: SIMULADOR DE APORTE PGBL -->
+      <div class="card simulator-card">
+        <div class="card-title">
+          <span>4. Simulador de Aporte em PGBL</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="aporteSimuladoInput">
+            <span>Aporte Adicional Simulado</span>
+            <span class="card-title-sub" id="percentualRendaBadge">12,0% da renda</span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-prefix">R$</span>
+            <input type="text" inputmode="decimal" class="input-field has-prefix" id="aporteSimuladoInput" value="17.280,00">
+          </div>
+
+          <input type="range" class="range-slider" id="aporteSlider" min="0" max="34560" step="10" value="17280">
+          <div class="range-labels">
+            <span>R$ 0</span>
+            <span id="sliderMidLabel">Teto 12%: R$ 17,3k</span>
+            <span id="sliderMaxLabel">R$ 34,6k</span>
+          </div>
+
+          <button type="button" class="btn-primary" id="btnUsarMaximo">
+            Usar Aporte Máximo Dedutível
+          </button>
+
+          <div class="btn-row-quick">
+            <button type="button" class="btn-secondary-sm" id="btnUsarOtimo">Usar Aporte Ótimo Real</button>
+            <button type="button" class="btn-secondary-sm" id="btnZerarAporte">Zerar Aporte</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- COLUNA DIREITA: RESULTADOS, GRÁFICO E TABELA -->
+    <section aria-label="Resultados e Análise Fiscal">
+
+      <!-- BANNER DE DIAGNÓSTICO INTELIGENTE -->
+      <div class="diagnosis-banner status-emerald" id="diagnosisBanner" role="status">
+        <div class="diagnosis-icon" id="diagnosisIcon">✓</div>
+        <div class="diagnosis-content">
+          <h2 id="diagnosisTitle">Cenário favorável para investir em PGBL</h2>
+          <p id="diagnosisText">Calculando...</p>
+        </div>
+      </div>
+
+      <!-- 4 KPI CARDS -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Aporte Máximo Dedutível Restante</div>
+          <div class="kpi-value" id="kpiLimiteRestante">R$ 17.280,00</div>
+          <div class="kpi-sub" id="kpiLimiteSub">Teto 12% total: R$ 17.280,00 (R$ 0,00 já usado)</div>
+        </div>
+
+        <div class="kpi-card highlight">
+          <div class="kpi-label">Economia Real de IR</div>
+          <div class="kpi-value" id="kpiEconomiaReal">R$ 3.161,70</div>
+          <div class="kpi-sub" id="kpiEconomiaSub">Restituição maior ou menos imposto a pagar</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Retorno Fiscal Efetivo</div>
+          <div class="kpi-value" id="kpiRetornoFiscal">18,30%</div>
+          <div class="kpi-sub" id="kpiRetornoSub">Economia de IR dividida pelo aporte simulado</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Melhor Modelo de Declaração</div>
+          <div class="kpi-value" id="kpiMelhorModelo">Completa</div>
+          <div class="kpi-sub" id="kpiModeloSub">Economiza R$ 3.161,70 frente à Simplificada</div>
+        </div>
+      </div>
+
+      <!-- GRÁFICO INTERATIVO EM SVG PURO -->
+      <div class="card">
+        <div class="card-title">
+          <span>Curva de Economia Real de IR × Aporte em PGBL</span>
+          <span class="card-title-sub">Passe o mouse ou toque para explorar</span>
+        </div>
+
+        <div class="chart-wrapper" id="chartWrapper">
+          <svg id="chartSvg" class="chart-svg" viewBox="0 0 720 310" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gráfico de economia real de Imposto de Renda em função do aporte em PGBL"></svg>
+          <div class="chart-tooltip" id="chartTooltip"></div>
+        </div>
+
+        <div class="chart-legend">
+          <span class="legend-item"><span class="legend-dot" style="background: #0f766e;"></span> Economia Real de IR</span>
+          <span class="legend-item"><span class="legend-line"></span> Limite dedutível (12%)</span>
+          <span class="legend-item" id="legendBreakeven"><span class="legend-dot" style="background: #dc2626;"></span> Break-even vs. Simplificada</span>
+          <span class="legend-item"><span class="legend-dot" style="background: #059669; border: 2px solid #064e3b;"></span> Aporte Simulado Atual</span>
+        </div>
+      </div>
+
+      <!-- TABELA COMPARATIVA DETALHADA (3 COLUNAS) -->
+      <div class="card">
+        <div class="card-title">
+          <span>Comparativo Detalhado — Declaração 2027 (Ano-Base 2026)</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="comp-table">
+            <thead>
+              <tr>
+                <th>Item do Cálculo</th>
+                <th id="thSimp">Simplificada</th>
+                <th id="thCompAtual">Completa (Atual)</th>
+                <th id="thCompPgbl">Completa (+ PGBL)</th>
+              </tr>
+            </thead>
+            <tbody id="compTableBody">
+              <!-- Preenchido via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ACCORDION: LONGO PRAZO & CHECKLIST -->
+      <div class="card">
+        <button type="button" class="accordion-header" id="accordionBtn" aria-expanded="false" aria-controls="accordionBody">
+          <span>Entenda a Vantagem no Longo Prazo & Checklist de Regras</span>
+          <span class="accordion-chevron">▾</span>
+        </button>
+
+        <div class="accordion-body" id="accordionBody">
+          <ul class="checklist">
+            <li>
+              <span class="check-icon">✓</span>
+              <span><strong>Contribuição à Previdência Oficial:</strong> Para deduzir o PGBL, é obrigatório contribuir para o INSS ou regime próprio (RPPS), salvo aposentados/pensionistas.</span>
+            </li>
+            <li>
+              <span class="check-icon">✓</span>
+              <span><strong>Declaração Completa:</strong> O benefício fiscal de 12% só existe no modelo de Deduções Legais (Declaração Completa).</span>
+            </li>
+            <li>
+              <span class="check-icon">✓</span>
+              <span><strong>Prazo Bancário:</strong> O aporte precisa ser liquidado até o último dia útil bancário de dezembro de 2026 para valer na Declaração de 2027.</span>
+            </li>
+            <li>
+              <span class="check-icon">✓</span>
+              <span><strong>Tributação no Resgate:</strong> Diferente do VGBL, no PGBL o IR no resgate incide sobre o <em>valor total</em> (principal + rendimentos). O ganho vem do diferimento fiscal (o imposto economizado hoje rende juros compostos por anos).</span>
+            </li>
+            <li>
+              <span class="check-icon">✓</span>
+              <span><strong>Tabela Regressiva (10% após 10 anos):</strong> Para quem está na faixa de 27,5% hoje e pretende manter o recurso por mais de 10 anos, a tabela regressiva reduz a alíquota de resgate para apenas 10% — gerando uma arbitragem tributária muito expressiva.</span>
+            </li>
+            <li>
+              <span class="check-icon">!</span>
+              <span><strong>Rendas acima de R$ 600 mil/ano:</strong> A partir de 2026 vale a tributação mínima de altas rendas (Lei 15.270/2025), que soma também dividendos e outros rendimentos isentos. Para quem tem muitos rendimentos isentos, ela pode reduzir ou anular a economia do PGBL. Esta calculadora não simula esse imposto.</span>
+            </li>
+          </ul>
+          <div class="info-box">
+            <strong>Dica sobre excedentes:</strong> Qualquer valor investido acima do limite legal de 12% da renda bruta tributável não gera dedução fiscal, mas ainda assim seria tributado sobre o total no resgate caso colocado em PGBL. Por isso, direcione sempre eventual excedente para um <strong>VGBL</strong> ou outros investimentos.
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="footer-note">
+    Simulação baseada nas regras oficiais do IRPF Ano-Calendário 2026 / Exercício 2027 (Lei nº 15.270/2025 e Portaria MPS/MF nº 13/2026). Valores para fins de planejamento financeiro; consulte sempre seu contador ou o programa oficial da Receita Federal.
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         CONSTANTES FISCAIS OFICIAIS (ANO-CALENDÁRIO 2026 / DECLARAÇÃO 2027)
+         ======================================================================== */
+      const STORAGE_KEY = "calc_pgbl_2026_v1";
+
+      const DEDUCAO_DEPENDENTE_2026 = 2275.08;
+      const LIMITE_EDUCACAO_PESSOA_2026 = 3561.50;
+      const TETO_SIMPLIFICADO_2026 = 17640.00;
+      const PERC_SIMPLIFICADO = 0.20;
+      const PERC_TETO_PGBL = 0.12;
+      // Art. 11-A da Lei 9.250/1995 (incluído pela Lei 15.270/2025): redução de até R$ 2.694,15 para rendimentos até R$ 60.000
+      const REDUCAO_MAXIMA_ATE_60K_2026 = 2694.15;
+
+      const DEFAULTS = {
+        modoRenda: "anual", // "anual" | "mensal"
+        rendaAnual: 144000,
+        salarioMensal: 12000,
+        mesesTrabalhados: 12,
+        incluirFerias: false,
+        outrosRendimentos: 0,
+        previdenciaJaAportada: 0,
+        autoInss: true,
+        inssManual: 11857.08,
+        numDependentes: 0,
+        despesasMedicas: 0,
+        educacaoPorPessoa: [0], // índice 0 = titular; 1..n = dependentes
+        outrasDeducoes: 0,
+        aporteSimulado: 17280
+      };
+
+      // Cópia nova do array a cada uso: o estado nunca compartilha o array de DEFAULTS.
+      function estadoPadrao() {
+        return { ...DEFAULTS, educacaoPorPessoa: [...DEFAULTS.educacaoPorPessoa] };
+      }
+
+      let state = estadoPadrao();
+
+      /* ========================================================================
+         REFERÊNCIAS DOM
+         ======================================================================== */
+      const el = {
+        tabAnual: document.getElementById("tabAnual"),
+        tabMensal: document.getElementById("tabMensal"),
+        panelAnual: document.getElementById("panelAnual"),
+        panelMensal: document.getElementById("panelMensal"),
+
+        rendaAnual: document.getElementById("rendaAnual"),
+        salarioMensal: document.getElementById("salarioMensal"),
+        mesesTrabalhados: document.getElementById("mesesTrabalhados"),
+        incluirFerias: document.getElementById("incluirFerias"),
+        lblFerias: document.getElementById("lblFerias"),
+        outrosRendimentos: document.getElementById("outrosRendimentos"),
+        rendaAnualCalculadaDisplay: document.getElementById("rendaAnualCalculadaDisplay"),
+
+        previdenciaJaAportada: document.getElementById("previdenciaJaAportada"),
+        autoInss: document.getElementById("autoInss"),
+        inssAnual: document.getElementById("inssAnual"),
+        inssHint: document.getElementById("inssHint"),
+        warnInss: document.getElementById("warnInss"),
+
+        btnDepMinus: document.getElementById("btnDepMinus"),
+        btnDepPlus: document.getElementById("btnDepPlus"),
+        numDependentesDisplay: document.getElementById("numDependentesDisplay"),
+        deducaoDependentesDisplay: document.getElementById("deducaoDependentesDisplay"),
+
+        despesasMedicas: document.getElementById("despesasMedicas"),
+        educacaoLista: document.getElementById("educacaoLista"),
+        warnEducacao: document.getElementById("warnEducacao"),
+        outrasDeducoes: document.getElementById("outrasDeducoes"),
+
+        aporteSimuladoInput: document.getElementById("aporteSimuladoInput"),
+        aporteSlider: document.getElementById("aporteSlider"),
+        percentualRendaBadge: document.getElementById("percentualRendaBadge"),
+        sliderMidLabel: document.getElementById("sliderMidLabel"),
+        sliderMaxLabel: document.getElementById("sliderMaxLabel"),
+        btnUsarMaximo: document.getElementById("btnUsarMaximo"),
+        btnUsarOtimo: document.getElementById("btnUsarOtimo"),
+        btnZerarAporte: document.getElementById("btnZerarAporte"),
+
+        diagnosisBanner: document.getElementById("diagnosisBanner"),
+        diagnosisIcon: document.getElementById("diagnosisIcon"),
+        diagnosisTitle: document.getElementById("diagnosisTitle"),
+        diagnosisText: document.getElementById("diagnosisText"),
+
+        kpiLimiteRestante: document.getElementById("kpiLimiteRestante"),
+        kpiLimiteSub: document.getElementById("kpiLimiteSub"),
+        kpiEconomiaReal: document.getElementById("kpiEconomiaReal"),
+        kpiEconomiaSub: document.getElementById("kpiEconomiaSub"),
+        kpiRetornoFiscal: document.getElementById("kpiRetornoFiscal"),
+        kpiRetornoSub: document.getElementById("kpiRetornoSub"),
+        kpiMelhorModelo: document.getElementById("kpiMelhorModelo"),
+        kpiModeloSub: document.getElementById("kpiModeloSub"),
+
+        chartWrapper: document.getElementById("chartWrapper"),
+        chartSvg: document.getElementById("chartSvg"),
+        chartTooltip: document.getElementById("chartTooltip"),
+        legendBreakeven: document.getElementById("legendBreakeven"),
+
+        thSimp: document.getElementById("thSimp"),
+        thCompAtual: document.getElementById("thCompAtual"),
+        thCompPgbl: document.getElementById("thCompPgbl"),
+        compTableBody: document.getElementById("compTableBody"),
+
+        accordionBtn: document.getElementById("accordionBtn"),
+        accordionBody: document.getElementById("accordionBody"),
+
+        btnReset: document.getElementById("btnReset"),
+        btnPrint: document.getElementById("btnPrint")
+      };
+
+      /* ========================================================================
+         FORMATADORES E PARSERS BRL
+         ======================================================================== */
+      const fmtBRL = new Intl.NumberFormat("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      const fmtNum = new Intl.NumberFormat("pt-BR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      const fmtPct = new Intl.NumberFormat("pt-BR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      function formatCurrency(val) {
+        return fmtBRL.format(isFinite(val) ? val : 0);
+      }
+
+      function formatInputNumber(val) {
+        return fmtNum.format(isFinite(val) ? Math.max(0, val) : 0);
+      }
+
+      function formatCompactBRL(val) {
+        if (val >= 1000) {
+          const k = val / 1000;
+          return "R$ " + (Number.isInteger(k) ? k : k.toFixed(1).replace(".", ",")) + "k";
+        }
+        return "R$ " + Math.round(val);
+      }
+
+      /**
+       * Faz o parse flexível de strings monetárias em pt-BR ou en-US
+       * Ex: "144.000,50" -> 144000.5 | "1,234.56" -> 1234.56 | "144000" -> 144000 | "12000.5" -> 12000.5
+       */
+      function parseBRL(str) {
+        if (typeof str === "number") return isFinite(str) ? Math.max(0, str) : 0;
+        if (!str) return 0;
+        // Nenhum campo aceita valor negativo: "-5000" vale zero, não 5000
+        if (/[-−]/.test(String(str))) return 0;
+        let cleaned = String(str).replace(/[^\d.,]/g, "").trim();
+        if (!cleaned) return 0;
+
+        const hasComma = cleaned.includes(",");
+        const hasDot = cleaned.includes(".");
+
+        if (hasComma && hasDot) {
+          // O separador que aparece por último é o decimal
+          if (cleaned.lastIndexOf(",") > cleaned.lastIndexOf(".")) {
+            // pt-BR: ponto milhar, vírgula decimal (1.234,56)
+            cleaned = cleaned.replace(/\./g, "").replace(",", ".");
+          } else {
+            // en-US: vírgula milhar, ponto decimal (1,234.56)
+            cleaned = cleaned.replace(/,/g, "");
+          }
+        } else if (hasComma) {
+          cleaned = cleaned.replace(",", ".");
+        } else if (hasDot) {
+          // Se houver múltiplos pontos ou exatamente 3 dígitos após o ponto, trata como milhar
+          const parts = cleaned.split(".");
+          if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) {
+            cleaned = cleaned.replace(/\./g, "");
+          }
+        }
+        const n = parseFloat(cleaned);
+        return isFinite(n) ? Math.max(0, n) : 0;
+      }
+
+      /* ========================================================================
+         MOTOR FISCAL (ANO-CALENDÁRIO 2026 / EXERCÍCIO 2027)
+         ======================================================================== */
+
+      /**
+       * Arredonda ao centavo, meio centavo para cima. O toFixed(6) tira o ruído de ponto
+       * flutuante antes do Math.round (ex.: 1621 × 0,075 = 121,57499999999999 vira 121,58).
+       */
+      function arredondarCentavos(valor) {
+        return Math.round(Number((valor * 100).toFixed(6))) / 100;
+      }
+
+      // Faixas do INSS 2026 (Portaria Interministerial MPS/MF nº 13/2026): [limite da faixa, alíquota]
+      const FAIXAS_INSS_2026 = [[1621.00, 0.075], [2902.84, 0.09], [4354.27, 0.12], [8475.55, 0.14]];
+
+      /**
+       * Contribuição mensal do empregado em 2026, faixa a faixa até o teto, arredondada ao centavo.
+       */
+      function calcularINSSMensal2026(salarioContribuicao) {
+        const base = Math.min(Math.max(0, salarioContribuicao), FAIXAS_INSS_2026[FAIXAS_INSS_2026.length - 1][0]);
+        let total = 0;
+        let pisoFaixa = 0;
+        for (const [limiteFaixa, aliquota] of FAIXAS_INSS_2026) {
+          if (base > pisoFaixa) total += (Math.min(base, limiteFaixa) - pisoFaixa) * aliquota;
+          pisoFaixa = limiteFaixa;
+        }
+        return arredondarCentavos(total);
+      }
+
+      /**
+       * Estimativa automática do INSS 2026 (CLT): contribuição mensal × meses com salário.
+       */
+      function calcularINSSAnual2026(rendaMensal, meses) {
+        return arredondarCentavos(calcularINSSMensal2026(rendaMensal) * meses);
+      }
+
+      /**
+       * Tabela Progressiva Anual do IRPF (Ano-Calendário 2026 / Exercício 2027)
+       */
+      function calcularIRProgressivo(baseCalculo) {
+        const base = Math.max(0, baseCalculo);
+        let valor = 0;
+        if (base <= 29145.60) {
+          valor = 0;
+        } else if (base <= 33919.80) {
+          valor = base * 0.075 - 2185.92;
+        } else if (base <= 45012.60) {
+          valor = base * 0.150 - 4729.91;
+        } else if (base <= 55976.16) {
+          valor = base * 0.225 - 8105.85;
+        } else {
+          valor = base * 0.275 - 10904.66;
+        }
+        return arredondarCentavos(Math.max(0, valor));
+      }
+
+      /**
+       * Aplica a Tabela de Redução Anual do IRPF 2026 (Lei 15.270/2025)
+       */
+      function calcularIRComReducao2026(baseCalculo, rendaBrutaTributavel) {
+        const base = Math.max(0, baseCalculo);
+        const impostoBruto = calcularIRProgressivo(base);
+        let reducaoAplicada = 0;
+        let impostoFinal = impostoBruto;
+
+        if (rendaBrutaTributavel <= 60000.00) {
+          // Redução de até R$ 2.694,15 (Lei 15.270/2025). Zera o imposto na Simplificada, mas não
+          // necessariamente na Completa com poucas deduções.
+          reducaoAplicada = Math.min(impostoBruto, REDUCAO_MAXIMA_ATE_60K_2026);
+          impostoFinal = arredondarCentavos(impostoBruto - reducaoAplicada);
+        } else if (rendaBrutaTributavel < 88200.00) {
+          // Em R$ 88.200,00 a fórmula dá R$ 0,015; o art. 11-A diz que a redução zera "para
+          // rendimentos a partir de R$ 88.200,00", por isso a faixa termina antes desse valor.
+          const reducaoTabela = arredondarCentavos(Math.max(0, 8429.73 - (0.095575 * rendaBrutaTributavel)));
+          reducaoAplicada = Math.min(impostoBruto, reducaoTabela);
+          impostoFinal = arredondarCentavos(Math.max(0, impostoBruto - reducaoAplicada));
+        } else {
+          reducaoAplicada = 0;
+          impostoFinal = impostoBruto;
+        }
+
+        return {
+          baseCalculo: base,
+          impostoBruto,
+          reducaoAplicada,
+          impostoFinal
+        };
+      }
+
+      /**
+       * Retorna a renda bruta tributável anual conforme o modo selecionado
+       */
+      function getMesesTrabalhados() {
+        return Math.max(1, Math.min(12, Math.round(state.mesesTrabalhados || 12)));
+      }
+
+      /**
+       * Devolve um array novo com um gasto de educação por pessoa (titular + dependentes)
+       */
+      function ajustarEducacaoPorPessoa(lista, numDependentes) {
+        const origem = Array.isArray(lista) ? lista : [];
+        const totalPessoas = 1 + Math.max(0, Math.min(20, Math.round(Number(numDependentes) || 0)));
+        const ajustada = [];
+        for (let i = 0; i < totalPessoas; i++) {
+          const gasto = Number(origem[i]);
+          ajustada.push(isFinite(gasto) ? Math.max(0, gasto) : 0);
+        }
+        return ajustada;
+      }
+
+      function getRendaBrutaTributavel() {
+        if (state.modoRenda === "anual") {
+          return Math.max(0, state.rendaAnual);
+        }
+        const meses = getMesesTrabalhados();
+        const baseSalarios = state.salarioMensal * meses;
+        const ferias = state.incluirFerias ? (state.salarioMensal / 3) : 0;
+        return Math.max(0, baseSalarios + ferias + state.outrosRendimentos);
+      }
+
+      /**
+       * Calcula o cenário fiscal completo para o estado atual e um dado aporte adicional
+       */
+      function calcularCenario(aporteAdicionalPGBL) {
+        const renda = getRendaBrutaTributavel();
+        const rendaMensalBase = state.modoRenda === "mensal" ? state.salarioMensal : (renda / 12);
+
+        // No modo anual a estimativa supõe 12 salários iguais (a interface avisa sobre isso)
+        const mesesInss = state.modoRenda === "mensal" ? getMesesTrabalhados() : 12;
+        // Férias gozadas + 1/3 entram no salário de contribuição do mês das férias
+        const feriasNoInss = state.modoRenda === "mensal" && state.incluirFerias;
+        const inssMensal = calcularINSSMensal2026(rendaMensalBase);
+        const inssMesFerias = feriasNoInss ? calcularINSSMensal2026(rendaMensalBase * 4 / 3) : 0;
+        let inss;
+        if (!state.autoInss) {
+          inss = Math.max(0, state.inssManual);
+        } else if (feriasNoInss) {
+          inss = arredondarCentavos(inssMensal * (mesesInss - 1) + inssMesFerias);
+        } else {
+          inss = calcularINSSAnual2026(rendaMensalBase, mesesInss);
+        }
+        const deducaoDependentes = state.numDependentes * DEDUCAO_DEPENDENTE_2026;
+        // Limite por pessoa: a sobra de uma pessoa não cobre o excesso de outra
+        const educacaoDedutivel = state.educacaoPorPessoa.reduce(
+          (soma, gasto) => soma + Math.min(Math.max(0, gasto), LIMITE_EDUCACAO_PESSOA_2026),
+          0
+        );
+        const saude = Math.max(0, state.despesasMedicas);
+        const outras = Math.max(0, state.outrasDeducoes);
+
+        const teto12 = PERC_TETO_PGBL * renda;
+        const jaAportado = Math.max(0, state.previdenciaJaAportada);
+        const limiteRestante = Math.max(0, teto12 - jaAportado);
+
+        // 1. Declaração Simplificada
+        const descontoSimplificado = Math.min(PERC_SIMPLIFICADO * renda, TETO_SIMPLIFICADO_2026);
+        const simplificada = calcularIRComReducao2026(renda - descontoSimplificado, renda);
+
+        // 2. Declaração Completa (Atual, sem aporte adicional)
+        const previdenciaAtualDedutivel = Math.min(teto12, jaAportado);
+        const deducoesBaseSemAdicional = inss + deducaoDependentes + saude + educacaoDedutivel + outras + previdenciaAtualDedutivel;
+        const completaAtual = calcularIRComReducao2026(renda - deducoesBaseSemAdicional, renda);
+        const melhorIRSemAdicional = Math.min(simplificada.impostoFinal, completaAtual.impostoFinal);
+
+        // Função auxiliar para avaliar qualquer aporte adicional
+        function avaliarAporte(aporte) {
+          const ap = Math.max(0, aporte);
+          const prevTotalDedutivel = Math.min(teto12, jaAportado + ap);
+          const deducoesComAdicional = inss + deducaoDependentes + saude + educacaoDedutivel + outras + prevTotalDedutivel;
+          const completaComAdicional = calcularIRComReducao2026(renda - deducoesComAdicional, renda);
+          const melhorIRComAdicional = Math.min(simplificada.impostoFinal, completaComAdicional.impostoFinal);
+          const economiaReal = Math.max(0, melhorIRSemAdicional - melhorIRComAdicional);
+          const retornoFiscalPct = ap > 0 ? (economiaReal / ap) * 100 : 0;
+
+          return {
+            aporte: ap,
+            prevTotalDedutivel,
+            deducoesComAdicional,
+            completaComAdicional,
+            melhorIRComAdicional,
+            economiaReal,
+            retornoFiscalPct
+          };
+        }
+
+        const simulado = avaliarAporte(aporteAdicionalPGBL);
+        const noTeto = avaliarAporte(limiteRestante);
+
+        // Ponto de equilíbrio (Break-even vs. Simplificada)
+        const breakEvenSimplificada = Math.max(0, descontoSimplificado - deducoesBaseSemAdicional);
+
+        // Aporte Ótimo Real: menor aporte em [0, limiteRestante] que atinge a economia máxima.
+        // Os impostos já vêm em centavos; a tolerância de meio centavo só absorve o ruído de
+        // ponto flutuante, sem aceitar aportes que deixem R$ 0,01 de imposto.
+        let aporteOtimoReal = 0;
+        if (noTeto.economiaReal > 0.01 && limiteRestante > 0) {
+          let lo = 0;
+          let hi = limiteRestante;
+          for (let i = 0; i < 36; i++) {
+            const mid = (lo + hi) / 2;
+            const resMid = avaliarAporte(mid);
+            if (resMid.economiaReal >= noTeto.economiaReal - 0.005) {
+              hi = mid;
+            } else {
+              lo = mid;
+            }
+          }
+          aporteOtimoReal = Math.ceil(hi * 100) / 100;
+          if (limiteRestante - aporteOtimoReal < 1) {
+            aporteOtimoReal = limiteRestante;
+          }
+        }
+
+        return {
+          renda,
+          inss,
+          inssMensal,
+          inssMesFerias,
+          feriasNoInss,
+          deducaoDependentes,
+          educacaoDedutivel,
+          saude,
+          outras,
+          teto12,
+          jaAportado,
+          limiteRestante,
+          descontoSimplificado,
+          simplificada,
+          deducoesBaseSemAdicional,
+          completaAtual,
+          melhorIRSemAdicional,
+          simulado,
+          noTeto,
+          breakEvenSimplificada,
+          aporteOtimoReal,
+          avaliarAporte
+        };
+      }
+
+      /* ========================================================================
+         ATUALIZAÇÃO DA INTERFACE
+         ======================================================================== */
+      let lastCalc = null;
+
+      function updateUI() {
+        const calc = calcularCenario(state.aporteSimulado);
+        lastCalc = calc;
+
+        // Atualiza campos derivados no formulário
+        el.rendaAnualCalculadaDisplay.textContent = formatCurrency(calc.renda);
+        el.lblFerias.textContent = state.incluirFerias ? "Incluído (+1/3)" : "Não incluído";
+
+        if (state.autoInss) {
+          el.inssAnual.value = formatInputNumber(calc.inss);
+          el.inssAnual.disabled = true;
+          if (state.modoRenda === "mensal") {
+            const meses = getMesesTrabalhados();
+            if (calc.feriasNoInss) {
+              const mesesSemFerias = meses - 1;
+              const parteSemFerias = mesesSemFerias > 0
+                ? `${formatCurrency(calc.inssMensal)}/mês × ${mesesSemFerias} ${mesesSemFerias === 1 ? "mês" : "meses"} + `
+                : "";
+              el.inssHint.textContent = `Estimativa pela Portaria MPS/MF nº 13/2026: ${parteSemFerias}${formatCurrency(calc.inssMesFerias)} no mês das férias (salário + 1/3, limitado ao teto). Férias divididas entre dois meses mudam um pouco este valor. O INSS do 13º fica fora do ajuste.`;
+            } else {
+              el.inssHint.textContent = `Estimativa pela Portaria MPS/MF nº 13/2026: ${formatCurrency(calc.inssMensal)}/mês × ${meses} ${meses === 1 ? "mês" : "meses"}. O INSS do 13º fica fora do ajuste.`;
+            }
+            el.warnInss.classList.remove("visible");
+          } else {
+            el.inssHint.textContent = `Estimativa pela Portaria MPS/MF nº 13/2026: ${formatCurrency(calc.inssMensal)}/mês × 12 meses, como se a renda anual fosse 12 salários iguais. O INSS do 13º fica fora do ajuste.`;
+            el.warnInss.textContent = "Se você trocou de emprego, ficou algum mês sem salário ou parte da renda não é salário (aluguel, por exemplo), esta estimativa erra. Desligue-a e informe a soma do INSS descontado nos holerites de 2026, incluindo a rescisão e sem o INSS do 13º.";
+            el.warnInss.classList.add("visible");
+          }
+        } else {
+          el.inssAnual.disabled = false;
+          el.inssHint.textContent = "Informe a soma do INSS (ou RPPS) descontado em 2026 nos holerites e na rescisão, sem o INSS do 13º.";
+          if (calc.inss <= 0 && calc.renda > 0) {
+            el.warnInss.textContent = "Sem contribuição ao INSS ou a regime próprio (RPPS) em 2026, o PGBL não é dedutível. A exceção são aposentados e pensionistas desses regimes.";
+            el.warnInss.classList.add("visible");
+          } else {
+            el.warnInss.classList.remove("visible");
+          }
+        }
+
+        el.numDependentesDisplay.textContent = state.numDependentes;
+        el.deducaoDependentesDisplay.textContent = formatCurrency(calc.deducaoDependentes);
+
+        const excessosEducacao = state.educacaoPorPessoa
+          .map((gasto, i) => ({ nome: nomePessoaEducacao(i), excesso: gasto - LIMITE_EDUCACAO_PESSOA_2026 }))
+          .filter(p => p.excesso > 0.005);
+        if (excessosEducacao.length > 0) {
+          const lista = excessosEducacao.map(p => `${p.nome} (+${formatCurrency(p.excesso)})`).join(", ");
+          el.warnEducacao.textContent = `Atenção: acima do limite de ${formatCurrency(LIMITE_EDUCACAO_PESSOA_2026)} por pessoa: ${lista}. Apenas o limite de cada pessoa foi considerado.`;
+          el.warnEducacao.classList.add("visible");
+        } else {
+          el.warnEducacao.classList.remove("visible");
+        }
+
+        // Atualiza Slider do Simulador. O máximo é o dobro do limite para que o rótulo do
+        // meio da régua fique exatamente sobre o limite dedutível.
+        const sliderMax = calc.limiteRestante > 0 ? Math.ceil(calc.limiteRestante * 2) : 20000;
+        el.aporteSlider.max = sliderMax;
+        el.aporteSlider.value = Math.min(state.aporteSimulado, sliderMax);
+        el.sliderMidLabel.textContent = (calc.jaAportado > 0 ? "Limite restante: " : "Teto 12%: ") + formatCompactBRL(calc.limiteRestante);
+        el.sliderMaxLabel.textContent = formatCompactBRL(sliderMax);
+
+        const pctRenda = calc.renda > 0 ? (state.aporteSimulado / calc.renda) * 100 : 0;
+        el.percentualRendaBadge.textContent = `${fmtPct.format(pctRenda)}% da renda`;
+
+        // Atualiza 4 KPI Cards
+        el.kpiLimiteRestante.textContent = formatCurrency(calc.limiteRestante);
+        el.kpiLimiteSub.textContent = `Teto 12% total: ${formatCurrency(calc.teto12)} (${formatCurrency(calc.jaAportado)} já usado)`;
+
+        el.kpiEconomiaReal.textContent = formatCurrency(calc.simulado.economiaReal);
+        if (calc.simulado.economiaReal > 0) {
+          el.kpiEconomiaSub.textContent = `Reduz seu IR devido de ${formatCurrency(calc.melhorIRSemAdicional)} para ${formatCurrency(calc.simulado.melhorIRComAdicional)}`;
+        } else {
+          el.kpiEconomiaSub.textContent = "Nenhuma economia adicional de IR neste aporte";
+        }
+
+        el.kpiRetornoFiscal.textContent = fmtPct.format(calc.simulado.retornoFiscalPct) + "%";
+        el.kpiRetornoSub.textContent = state.aporteSimulado > 0
+          ? `Sobre o aporte de ${formatCurrency(state.aporteSimulado)}`
+          : "Simule um aporte maior que R$ 0";
+
+        // Melhor modelo
+        const irSimp = calc.simplificada.impostoFinal;
+        const irCompPgbl = calc.simulado.completaComAdicional.impostoFinal;
+        const diffModelos = Math.abs(irSimp - irCompPgbl);
+
+        if (irCompPgbl < irSimp - 0.005) {
+          el.kpiMelhorModelo.textContent = "Completa";
+          el.kpiModeloSub.textContent = `Economiza ${formatCurrency(diffModelos)} frente à Simplificada`;
+        } else if (irSimp < irCompPgbl - 0.005) {
+          el.kpiMelhorModelo.textContent = "Simplificada";
+          el.kpiModeloSub.textContent = `Economiza ${formatCurrency(diffModelos)} frente à Completa`;
+        } else {
+          el.kpiMelhorModelo.textContent = "Empate";
+          el.kpiModeloSub.textContent = "Ambos os modelos geram o mesmo imposto";
+        }
+
+        // Atualiza Banner de Diagnóstico Inteligente
+        renderDiagnosis(calc);
+
+        // Atualiza Tabela Comparativa
+        renderTable(calc);
+
+        // Atualiza Gráfico SVG
+        renderChart(calc);
+
+        // Salva no localStorage
+        saveState();
+      }
+
+      /* ========================================================================
+         BANNER DE DIAGNÓSTICO INTELIGENTE
+         ======================================================================== */
+      function renderDiagnosis(calc) {
+        const banner = el.diagnosisBanner;
+        banner.className = "diagnosis-banner";
+
+        const ap = state.aporteSimulado;
+        const excedente = Math.max(0, ap - calc.limiteRestante);
+
+        if (calc.renda <= 60000) {
+          banner.classList.add("status-amber");
+          el.diagnosisIcon.textContent = "ℹ";
+          el.diagnosisTitle.textContent = "Renda isenta de IRPF pela regra de 2026 (até R$ 60.000/ano)";
+          el.diagnosisText.textContent = "Com a Lei 15.270/2025, sua renda bruta tributável anual já possui isenção total de Imposto de Renda. Investir em PGBL não gera dedução fiscal neste cenário — considere um VGBL ou outros investimentos.";
+          return;
+        }
+
+        if (calc.melhorIRSemAdicional <= 0.005) {
+          banner.classList.add("status-amber");
+          el.diagnosisIcon.textContent = "ℹ";
+          if (calc.completaAtual.impostoFinal <= 0.005 && calc.simplificada.impostoFinal > 0.005) {
+            el.diagnosisTitle.textContent = "Seu IR já é zero na Declaração Completa, sem aporte em PGBL";
+            el.diagnosisText.textContent = `Suas deduções atuais (${formatCurrency(calc.deducoesBaseSemAdicional)}) já zeram o imposto na Declaração Completa. Um aporte em PGBL não reduz mais nada neste ano — considere um VGBL ou outros investimentos.`;
+          } else {
+            el.diagnosisTitle.textContent = "Seu IR já é zero na Declaração Simplificada";
+            el.diagnosisText.textContent = `Com o desconto simplificado (${formatCurrency(calc.descontoSimplificado)}) e a redução da Lei 15.270/2025, o imposto devido já é zero. Um aporte em PGBL não gera economia de IR neste ano — considere um VGBL ou outros investimentos.`;
+          }
+          return;
+        }
+
+        if (calc.limiteRestante <= 0.01) {
+          banner.classList.add("status-amber");
+          el.diagnosisIcon.textContent = "⚠";
+          el.diagnosisTitle.textContent = "Você já atingiu o teto legal de 12% em Previdência Complementar";
+          el.diagnosisText.textContent = `Seus aportes já realizados (${formatCurrency(calc.jaAportado)}) consomem 100% do limite dedutível de ${formatCurrency(calc.teto12)}. Novos aportes em PGBL este ano não trarão dedução adicional.`;
+          return;
+        }
+
+        if (calc.noTeto.economiaReal <= 0.01) {
+          banner.classList.add("status-red");
+          el.diagnosisIcon.textContent = "✕";
+          el.diagnosisTitle.textContent = "A Declaração Simplificada continua vencendo mesmo no teto de 12%";
+          el.diagnosisText.textContent = `Mesmo aportando o máximo permitido (${formatCurrency(calc.limiteRestante)}), suas deduções totais (${formatCurrency(calc.noTeto.deducoesComAdicional)}) não superam o Desconto Simplificado (${formatCurrency(calc.descontoSimplificado)}). Neste cenário, o PGBL não gera economia fiscal.`;
+          return;
+        }
+
+        if (excedente > 0.5) {
+          banner.classList.add("status-red");
+          el.diagnosisIcon.textContent = "⚠";
+          el.diagnosisTitle.textContent = `Aporte simulado ultrapassa o teto legal de 12% em ${formatCurrency(excedente)}`;
+          el.diagnosisText.textContent = `Apenas ${formatCurrency(calc.limiteRestante)} do seu aporte gera dedução fiscal (economia de ${formatCurrency(calc.simulado.economiaReal)}). Direcione o excedente de ${formatCurrency(excedente)} para um VGBL ou outro investimento para evitar pagar IR sobre o principal no resgate.`;
+          return;
+        }
+
+        if (ap > calc.aporteOtimoReal + 1 && calc.aporteOtimoReal < calc.limiteRestante - 1) {
+          banner.classList.add("status-amber");
+          el.diagnosisIcon.textContent = "💡";
+          el.diagnosisTitle.textContent = `Seu IR já zera antes do teto de 12% (Aporte Ótimo Real: ${formatCurrency(calc.aporteOtimoReal)})`;
+          el.diagnosisText.textContent = `Você atingiu a economia máxima de ${formatCurrency(calc.simulado.economiaReal)} com ${formatCurrency(calc.aporteOtimoReal)}. Aportar acima disso não reduz mais o imposto devido.`;
+          return;
+        }
+
+        if (calc.breakEvenSimplificada > 0.01) {
+          banner.classList.add("status-amber");
+          el.diagnosisIcon.textContent = "⚡";
+          if (ap <= calc.breakEvenSimplificada) {
+            el.diagnosisTitle.textContent = "Aporte ainda abaixo do ponto de equilíbrio vs. Simplificada";
+            el.diagnosisText.textContent = `Você precisa aportar pelo menos ${formatCurrency(calc.breakEvenSimplificada)} apenas para igualar o Desconto Simplificado (${formatCurrency(calc.descontoSimplificado)}). Aumente o aporte acima desse valor para começar a gerar economia real de IR.`;
+          } else {
+            el.diagnosisTitle.textContent = `Efeito degrau: PGBL vale a pena, mas parte do aporte empata a Simplificada`;
+            el.diagnosisText.textContent = `Os primeiros ${formatCurrency(calc.breakEvenSimplificada)} do aporte serviram para superar a Declaração Simplificada. O restante gerou ${formatCurrency(calc.simulado.economiaReal)} de economia real (retorno fiscal efetivo de ${fmtPct.format(calc.simulado.retornoFiscalPct)}% sobre o total aportado).`;
+          }
+          return;
+        }
+
+        // Cenário ótimo: Declaração Completa já vence sem aporte adicional
+        banner.classList.add("status-emerald");
+        el.diagnosisIcon.textContent = "✓";
+        if (ap <= 0) {
+          el.diagnosisTitle.textContent = "Cenário excelente para PGBL! Simule um aporte";
+          el.diagnosisText.textContent = `Sua Declaração Completa já vence a Simplificada. Cada real aportado em PGBL (até ${formatCurrency(calc.aporteOtimoReal)}) gera dedução imediata, podendo economizar até ${formatCurrency(calc.noTeto.economiaReal)} em IR.`;
+        } else {
+          el.diagnosisTitle.textContent = `Excelente eficiência fiscal: retorno imediato de ${fmtPct.format(calc.simulado.retornoFiscalPct)}%`;
+          el.diagnosisText.textContent = `Sua Declaração Completa já supera a Simplificada. Com o aporte de ${formatCurrency(ap)}, você economiza ${formatCurrency(calc.simulado.economiaReal)} no IRPF 2026/2027 (o aporte ótimo máximo dedutível é ${formatCurrency(calc.aporteOtimoReal)}).`;
+        }
+      }
+
+      /* ========================================================================
+         TABELA COMPARATIVA (3 COLUNAS)
+         ======================================================================== */
+      function renderTable(calc) {
+        const irS = calc.simplificada.impostoFinal;
+        const irCA = calc.completaAtual.impostoFinal;
+        const irCP = calc.simulado.completaComAdicional.impostoFinal;
+
+        // "Completa (+ PGBL)" só vence quando o aporte reduz o imposto abaixo das duas opções sem
+        // aporte. Sem economia, vence a Simplificada ou a Completa atual (as duas, se empatarem).
+        const winCP = irCP < Math.min(irS, irCA) - 0.005;
+        const winS = !winCP && irS <= irCA + 0.005;
+        const winCA = !winCP && irCA <= irS + 0.005;
+
+        el.thSimp.className = winS ? "col-winner" : "";
+        el.thCompAtual.className = winCA ? "col-winner" : "";
+        el.thCompPgbl.className = winCP ? "col-winner" : "";
+
+        el.thSimp.innerHTML = "Simplificada" + (winS ? ' <span class="winner-tag">Melhor</span>' : "");
+        el.thCompAtual.innerHTML = "Completa (Atual)" + (winCA ? ' <span class="winner-tag">Melhor</span>' : "");
+        el.thCompPgbl.innerHTML = "Completa (+ PGBL)" + (winCP ? ' <span class="winner-tag">Melhor</span>' : "");
+
+        const clsS = winS ? ' class="col-winner"' : "";
+        const clsCA = winCA ? ' class="col-winner"' : "";
+        const clsCP = winCP ? ' class="col-winner"' : "";
+
+        const rows = [
+          [
+            "Renda Bruta Tributável",
+            formatCurrency(calc.renda),
+            formatCurrency(calc.renda),
+            formatCurrency(calc.renda)
+          ],
+          [
+            "Deduções / Desconto Simplificado",
+            "− " + formatCurrency(calc.descontoSimplificado),
+            "− " + formatCurrency(calc.deducoesBaseSemAdicional),
+            "− " + formatCurrency(calc.simulado.deducoesComAdicional)
+          ],
+          [
+            "Base de Cálculo do IR",
+            formatCurrency(calc.simplificada.baseCalculo),
+            formatCurrency(calc.completaAtual.baseCalculo),
+            formatCurrency(calc.simulado.completaComAdicional.baseCalculo)
+          ],
+          [
+            "IR pela Tabela Progressiva",
+            formatCurrency(calc.simplificada.impostoBruto),
+            formatCurrency(calc.completaAtual.impostoBruto),
+            formatCurrency(calc.simulado.completaComAdicional.impostoBruto)
+          ],
+          [
+            "Redutor Anual 2026 (Lei 15.270/25)",
+            "− " + formatCurrency(calc.simplificada.reducaoAplicada),
+            "− " + formatCurrency(calc.completaAtual.reducaoAplicada),
+            "− " + formatCurrency(calc.simulado.completaComAdicional.reducaoAplicada)
+          ]
+        ];
+
+        let html = rows.map(r => `
+          <tr>
+            <td>${r[0]}</td>
+            <td${clsS}>${r[1]}</td>
+            <td${clsCA}>${r[2]}</td>
+            <td${clsCP}>${r[3]}</td>
+          </tr>
+        `).join("");
+
+        html += `
+          <tr class="row-total">
+            <td>IR Final Devido</td>
+            <td${clsS}>${formatCurrency(irS)}</td>
+            <td${clsCA}>${formatCurrency(irCA)}</td>
+            <td${clsCP}>${formatCurrency(irCP)}</td>
+          </tr>
+          <tr class="row-economia">
+            <td>Economia Real de IR (vs. melhor atual)</td>
+            <td${clsS}>—</td>
+            <td${clsCA}>R$ 0,00</td>
+            <td${clsCP}>+ ${formatCurrency(calc.simulado.economiaReal)}</td>
+          </tr>
+        `;
+
+        el.compTableBody.innerHTML = html;
+      }
+
+      /* ========================================================================
+         GRÁFICO INTERATIVO EM SVG PURO
+         ======================================================================== */
+      let chartMeta = null;
+
+      function renderChart(calc) {
+        const W = 720;
+        const H = 310;
+        const pad = { top: 24, right: 26, bottom: 44, left: 68 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const maxX = Math.max(
+          calc.limiteRestante * 1.25,
+          state.aporteSimulado * 1.05,
+          1000
+        );
+
+        // Amostragem de pontos (incluindo pontos críticos exatos)
+        const numSamples = 80;
+        const xSet = new Set();
+        for (let i = 0; i <= numSamples; i++) {
+          xSet.add((maxX * i) / numSamples);
+        }
+        if (calc.limiteRestante <= maxX) xSet.add(calc.limiteRestante);
+        if (calc.breakEvenSimplificada > 0 && calc.breakEvenSimplificada <= maxX) {
+          xSet.add(calc.breakEvenSimplificada);
+        }
+        if (state.aporteSimulado <= maxX) xSet.add(state.aporteSimulado);
+
+        const xs = Array.from(xSet).sort((a, b) => a - b);
+        const points = xs.map(x => {
+          const res = calc.avaliarAporte(x);
+          return { x, y: res.economiaReal, pct: res.retornoFiscalPct };
+        });
+
+        const maxEcon = Math.max(...points.map(p => p.y), 100);
+        const maxY = maxEcon * 1.15;
+
+        const scaleX = x => pad.left + (x / maxX) * plotW;
+        const scaleY = y => pad.top + plotH - (y / maxY) * plotH;
+
+        chartMeta = { W, H, pad, plotW, plotH, maxX, maxY, scaleX, scaleY, calc };
+
+        // Gridlines horizontais (Y)
+        let svgParts = [];
+        svgParts.push(`
+          <defs>
+            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0f766e" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#0f766e" stop-opacity="0.01"/>
+            </linearGradient>
+          </defs>
+        `);
+
+        const yTicks = 4;
+        for (let i = 0; i <= yTicks; i++) {
+          const valY = (maxY * i) / yTicks;
+          const py = scaleY(valY);
+          svgParts.push(`<line x1="${pad.left}" y1="${py}" x2="${W - pad.right}" y2="${py}" stroke="#e2e8f0" stroke-width="1"/>`);
+          svgParts.push(`<text x="${pad.left - 10}" y="${py + 4}" text-anchor="end" font-size="11" fill="#64748b">${formatCompactBRL(valY)}</text>`);
+        }
+
+        // Ticks eixo X
+        const xTicks = 4;
+        for (let i = 0; i <= xTicks; i++) {
+          const valX = (maxX * i) / xTicks;
+          const px = scaleX(valX);
+          svgParts.push(`<line x1="${px}" y1="${pad.top + plotH}" x2="${px}" y2="${pad.top + plotH + 5}" stroke="#cbd5e1" stroke-width="1"/>`);
+          svgParts.push(`<text x="${px}" y="${pad.top + plotH + 20}" text-anchor="middle" font-size="11" fill="#64748b">${formatCompactBRL(valX)}</text>`);
+        }
+
+        // Rótulo eixo X
+        svgParts.push(`<text x="${pad.left + plotW / 2}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">Aporte Adicional em PGBL (R$)</text>`);
+
+        // Área e Linha da Curva
+        const pathD = points.map((p, idx) => `${idx === 0 ? "M" : "L"} ${scaleX(p.x).toFixed(1)} ${scaleY(p.y).toFixed(1)}`).join(" ");
+        const areaD = `${pathD} L ${scaleX(maxX).toFixed(1)} ${(pad.top + plotH).toFixed(1)} L ${scaleX(0).toFixed(1)} ${(pad.top + plotH).toFixed(1)} Z`;
+
+        svgParts.push(`<path d="${areaD}" fill="url(#areaGrad)"/>`);
+        svgParts.push(`<path d="${pathD}" fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`);
+
+        // Linha vertical tracejada do Teto de 12%
+        if (calc.limiteRestante > 0 && calc.limiteRestante <= maxX) {
+          const tx = scaleX(calc.limiteRestante);
+          svgParts.push(`<line x1="${tx}" y1="${pad.top}" x2="${tx}" y2="${pad.top + plotH}" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4"/>`);
+          svgParts.push(`<rect x="${Math.min(tx - 42, W - pad.right - 88)}" y="${pad.top - 16}" width="84" height="18" rx="4" fill="#fffbeb" stroke="#fde68a"/>`);
+          svgParts.push(`<text x="${Math.min(tx, W - pad.right - 46)}" y="${pad.top - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">${calc.jaAportado > 0 ? "Saldo 12%" : "Teto 12%"}</text>`);
+        }
+
+        // Ponto de Break-even vs. Simplificada: só quando existe economia depois dele, dentro do limite
+        const breakEvenAlcancavel = calc.breakEvenSimplificada > 0.01
+          && calc.breakEvenSimplificada < calc.limiteRestante
+          && calc.noTeto.economiaReal > 0.01;
+        if (breakEvenAlcancavel && calc.breakEvenSimplificada <= maxX) {
+          el.legendBreakeven.style.display = "inline-flex";
+          const bx = scaleX(calc.breakEvenSimplificada);
+          const by = scaleY(0);
+          svgParts.push(`<circle cx="${bx}" cy="${by}" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>`);
+        } else {
+          el.legendBreakeven.style.display = "none";
+        }
+
+        // Marcador do Aporte Simulado Atual
+        const curX = scaleX(Math.min(state.aporteSimulado, maxX));
+        const curY = scaleY(calc.simulado.economiaReal);
+        svgParts.push(`<line x1="${curX}" y1="${curY}" x2="${curX}" y2="${pad.top + plotH}" stroke="#059669" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.7"/>`);
+        svgParts.push(`<circle cx="${curX}" cy="${curY}" r="6.5" fill="#059669" stroke="#ffffff" stroke-width="2.5"/>`);
+
+        // Linha e círculo de hover (inicialmente ocultos)
+        svgParts.push(`<line id="hoverLine" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2" visibility="hidden"/>`);
+        svgParts.push(`<circle id="hoverDot" cx="0" cy="0" r="5" fill="#0f172a" stroke="#ffffff" stroke-width="2" visibility="hidden"/>`);
+
+        // Retângulo invisível para captura de eventos de mouse/touch
+        svgParts.push(`<rect id="chartHitArea" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor: crosshair;"/>`);
+
+        el.chartSvg.innerHTML = svgParts.join("");
+        attachChartInteractions();
+      }
+
+      function attachChartInteractions() {
+        const hitArea = document.getElementById("chartHitArea");
+        const hoverLine = document.getElementById("hoverLine");
+        const hoverDot = document.getElementById("hoverDot");
+        if (!hitArea || !chartMeta) return;
+
+        function handlePointer(clientX) {
+          const rect = el.chartSvg.getBoundingClientRect();
+          const relX = ((clientX - rect.left) / rect.width) * chartMeta.W;
+          const clampedX = Math.max(chartMeta.pad.left, Math.min(chartMeta.pad.left + chartMeta.plotW, relX));
+          const aporteVal = ((clampedX - chartMeta.pad.left) / chartMeta.plotW) * chartMeta.maxX;
+          const res = chartMeta.calc.avaliarAporte(aporteVal);
+
+          const px = chartMeta.scaleX(aporteVal);
+          const py = chartMeta.scaleY(res.economiaReal);
+
+          hoverLine.setAttribute("x1", px);
+          hoverLine.setAttribute("x2", px);
+          hoverLine.setAttribute("visibility", "visible");
+
+          hoverDot.setAttribute("cx", px);
+          hoverDot.setAttribute("cy", py);
+          hoverDot.setAttribute("visibility", "visible");
+
+          el.chartTooltip.innerHTML = `
+            <div><strong>Aporte:</strong> ${formatCurrency(aporteVal)}</div>
+            <div><strong>Economia de IR:</strong> <span style="color:#6ee7b7;font-weight:700;">${formatCurrency(res.economiaReal)}</span></div>
+            <div><strong>Retorno Fiscal:</strong> ${fmtPct.format(res.retornoFiscalPct)}%</div>
+          `;
+          el.chartTooltip.classList.add("visible");
+
+          // Posiciona tooltip dentro do wrapper sem vazar
+          const wrapRect = el.chartWrapper.getBoundingClientRect();
+          const tipW = el.chartTooltip.offsetWidth || 185;
+          let leftPx = (px / chartMeta.W) * wrapRect.width + 14;
+          if (leftPx + tipW > wrapRect.width - 8) {
+            leftPx = (px / chartMeta.W) * wrapRect.width - tipW - 14;
+          }
+          const topPx = Math.max(6, (py / chartMeta.H) * wrapRect.height - 32);
+
+          el.chartTooltip.style.left = Math.max(6, leftPx) + "px";
+          el.chartTooltip.style.top = topPx + "px";
+        }
+
+        function hideTooltip() {
+          hoverLine.setAttribute("visibility", "hidden");
+          hoverDot.setAttribute("visibility", "hidden");
+          el.chartTooltip.classList.remove("visible");
+        }
+
+        hitArea.addEventListener("mousemove", e => handlePointer(e.clientX));
+        hitArea.addEventListener("mouseleave", hideTooltip);
+        hitArea.addEventListener("touchstart", e => {
+          if (e.touches && e.touches[0]) handlePointer(e.touches[0].clientX);
+        }, { passive: true });
+        hitArea.addEventListener("touchmove", e => {
+          if (e.touches && e.touches[0]) handlePointer(e.touches[0].clientX);
+        }, { passive: true });
+        hitArea.addEventListener("touchend", hideTooltip);
+      }
+
+      /* ========================================================================
+         PERSISTÊNCIA (LOCALSTORAGE)
+         ======================================================================== */
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignora silenciosamente se bloqueado
+        }
+      }
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const { despesasEducacao, ...parsed } = JSON.parse(saved);
+            state = { ...estadoPadrao(), ...parsed };
+            // A versão anterior guardava um único total de educação: ele passa para o titular
+            const educacaoSalva = Array.isArray(parsed.educacaoPorPessoa) ? parsed.educacaoPorPessoa : [despesasEducacao];
+            state.educacaoPorPessoa = ajustarEducacaoPorPessoa(educacaoSalva, state.numDependentes);
+          }
+        } catch (e) {
+          state = estadoPadrao();
+        }
+      }
+
+      function nomePessoaEducacao(indice) {
+        return indice === 0 ? "Titular" : `Dependente ${indice}`;
+      }
+
+      /**
+       * Recria um campo de educação por pessoa. Chamada só quando o número de pessoas muda
+       * (ou no carregamento/restauração), para não tirar o foco de quem está digitando.
+       */
+      function renderEducacaoInputs() {
+        el.educacaoLista.replaceChildren();
+        state.educacaoPorPessoa.forEach((gasto, indice) => {
+          const inputId = "educacaoPessoa" + indice;
+
+          const label = document.createElement("label");
+          label.className = "educacao-item-label";
+          label.htmlFor = inputId;
+          label.textContent = nomePessoaEducacao(indice);
+
+          const prefix = document.createElement("span");
+          prefix.className = "input-prefix";
+          prefix.textContent = "R$";
+
+          const input = document.createElement("input");
+          input.type = "text";
+          input.inputMode = "decimal";
+          input.className = "input-field has-prefix";
+          input.id = inputId;
+          input.value = formatInputNumber(gasto);
+          input.addEventListener("input", () => {
+            const lista = [...state.educacaoPorPessoa];
+            lista[indice] = parseBRL(input.value);
+            state.educacaoPorPessoa = lista;
+            updateUI();
+          });
+          input.addEventListener("blur", () => {
+            input.value = formatInputNumber(state.educacaoPorPessoa[indice]);
+          });
+
+          const wrap = document.createElement("div");
+          wrap.className = "input-wrap";
+          wrap.append(prefix, input);
+
+          const row = document.createElement("div");
+          row.className = "educacao-item";
+          row.append(label, wrap);
+          el.educacaoLista.append(row);
+        });
+      }
+
+      function syncInputsFromState() {
+        const isAnual = state.modoRenda === "anual";
+        el.tabAnual.classList.toggle("active", isAnual);
+        el.tabMensal.classList.toggle("active", !isAnual);
+        el.tabAnual.setAttribute("aria-selected", String(isAnual));
+        el.tabMensal.setAttribute("aria-selected", String(!isAnual));
+        el.panelAnual.classList.toggle("hidden", !isAnual);
+        el.panelMensal.classList.toggle("hidden", isAnual);
+
+        el.rendaAnual.value = formatInputNumber(state.rendaAnual);
+        el.salarioMensal.value = formatInputNumber(state.salarioMensal);
+        el.mesesTrabalhados.value = state.mesesTrabalhados;
+        el.incluirFerias.checked = Boolean(state.incluirFerias);
+        el.outrosRendimentos.value = formatInputNumber(state.outrosRendimentos);
+
+        el.previdenciaJaAportada.value = formatInputNumber(state.previdenciaJaAportada);
+        el.autoInss.checked = Boolean(state.autoInss);
+        if (!state.autoInss) {
+          el.inssAnual.value = formatInputNumber(state.inssManual);
+        }
+
+        el.despesasMedicas.value = formatInputNumber(state.despesasMedicas);
+        renderEducacaoInputs();
+        el.outrasDeducoes.value = formatInputNumber(state.outrasDeducoes);
+        el.aporteSimuladoInput.value = formatInputNumber(state.aporteSimulado);
+      }
+
+      /* ========================================================================
+         EVENT LISTENERS
+         ======================================================================== */
+      function bindCurrencyInput(inputEl, stateKey) {
+        inputEl.addEventListener("input", () => {
+          state[stateKey] = parseBRL(inputEl.value);
+          updateUI();
+        });
+        inputEl.addEventListener("blur", () => {
+          inputEl.value = formatInputNumber(state[stateKey]);
+        });
+      }
+
+      bindCurrencyInput(el.rendaAnual, "rendaAnual");
+      bindCurrencyInput(el.salarioMensal, "salarioMensal");
+      bindCurrencyInput(el.outrosRendimentos, "outrosRendimentos");
+      bindCurrencyInput(el.previdenciaJaAportada, "previdenciaJaAportada");
+      bindCurrencyInput(el.inssAnual, "inssManual");
+      bindCurrencyInput(el.despesasMedicas, "despesasMedicas");
+      bindCurrencyInput(el.outrasDeducoes, "outrasDeducoes");
+      bindCurrencyInput(el.aporteSimuladoInput, "aporteSimulado");
+
+      el.tabAnual.addEventListener("click", () => {
+        state.modoRenda = "anual";
+        syncInputsFromState();
+        updateUI();
+      });
+
+      el.tabMensal.addEventListener("click", () => {
+        state.modoRenda = "mensal";
+        syncInputsFromState();
+        updateUI();
+      });
+
+      el.mesesTrabalhados.addEventListener("input", () => {
+        const v = parseInt(el.mesesTrabalhados.value, 10);
+        state.mesesTrabalhados = isNaN(v) ? 12 : Math.max(1, Math.min(12, v));
+        updateUI();
+      });
+
+      // Mostra no campo o número de meses que o cálculo usou (ex.: 20 vira 12)
+      el.mesesTrabalhados.addEventListener("blur", () => {
+        el.mesesTrabalhados.value = getMesesTrabalhados();
+      });
+
+      el.incluirFerias.addEventListener("change", () => {
+        state.incluirFerias = el.incluirFerias.checked;
+        updateUI();
+      });
+
+      el.autoInss.addEventListener("change", () => {
+        state.autoInss = el.autoInss.checked;
+        if (!state.autoInss && lastCalc) {
+          state.inssManual = lastCalc.inss;
+          el.inssAnual.value = formatInputNumber(state.inssManual);
+        }
+        updateUI();
+      });
+
+      function alterarDependentes(novoNumero) {
+        state.numDependentes = novoNumero;
+        state.educacaoPorPessoa = ajustarEducacaoPorPessoa(state.educacaoPorPessoa, novoNumero);
+        renderEducacaoInputs();
+        updateUI();
+      }
+
+      el.btnDepMinus.addEventListener("click", () => {
+        alterarDependentes(Math.max(0, state.numDependentes - 1));
+      });
+
+      el.btnDepPlus.addEventListener("click", () => {
+        alterarDependentes(Math.min(20, state.numDependentes + 1));
+      });
+
+      el.aporteSlider.addEventListener("input", () => {
+        state.aporteSimulado = parseFloat(el.aporteSlider.value) || 0;
+        el.aporteSimuladoInput.value = formatInputNumber(state.aporteSimulado);
+        updateUI();
+      });
+
+      el.btnUsarMaximo.addEventListener("click", () => {
+        if (!lastCalc) return;
+        state.aporteSimulado = Math.round(lastCalc.limiteRestante * 100) / 100;
+        el.aporteSimuladoInput.value = formatInputNumber(state.aporteSimulado);
+        updateUI();
+      });
+
+      el.btnUsarOtimo.addEventListener("click", () => {
+        if (!lastCalc) return;
+        state.aporteSimulado = Math.round(lastCalc.aporteOtimoReal * 100) / 100;
+        el.aporteSimuladoInput.value = formatInputNumber(state.aporteSimulado);
+        updateUI();
+      });
+
+      el.btnZerarAporte.addEventListener("click", () => {
+        state.aporteSimulado = 0;
+        el.aporteSimuladoInput.value = formatInputNumber(0);
+        updateUI();
+      });
+
+      el.accordionBtn.addEventListener("click", () => {
+        const expanded = el.accordionBtn.getAttribute("aria-expanded") === "true";
+        el.accordionBtn.setAttribute("aria-expanded", String(!expanded));
+        el.accordionBody.classList.toggle("open", !expanded);
+      });
+
+      el.btnReset.addEventListener("click", () => {
+        state = estadoPadrao();
+        syncInputsFromState();
+        updateUI();
+      });
+
+      el.btnPrint.addEventListener("click", () => {
+        window.print();
+      });
+
+      /* ========================================================================
+         INICIALIZAÇÃO
+         ======================================================================== */
+      loadState();
+      syncInputsFromState();
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
