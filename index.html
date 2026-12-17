@@ -10,22 +10,47 @@
   <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
   <script src="registrar-sw.js" defer></script>
+  <!-- Sem defer: aplica o tema antes de a página aparecer -->
+  <script src="tema.js"></script>
   <!-- Tailwind compilado, o mesmo CSS de todas as páginas; para gerar de novo, veja tailwind/tailwind.config.cjs -->
   <link rel="stylesheet" href="css/site.css">
 </head>
-<body class="min-h-screen flex flex-col antialiased bg-slate-50 text-slate-900">
+<body class="min-h-screen flex flex-col antialiased bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
 
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center gap-3 py-4">
-        <div class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-          </svg>
+      <div class="flex items-center justify-between gap-3 py-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">Calculadoras Financeiras</h1>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Salário, Imposto de Renda e investimentos, com as regras de 2026.</p>
+          </div>
         </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Calculadoras Financeiras</h1>
-          <p class="text-xs sm:text-sm text-slate-500">Salário, Imposto de Renda e investimentos, com as regras de 2026.</p>
+        <!-- Seletor de tema (tema.js): claro, escuro ou o do sistema -->
+        <div class="inline-flex items-center p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg print:hidden" role="group" aria-label="Tema">
+          <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="claro" aria-pressed="false" title="Tema claro">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <span class="sr-only">Claro</span>
+          </button>
+          <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="escuro" aria-pressed="false" title="Tema escuro">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+            <span class="sr-only">Escuro</span>
+          </button>
+          <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="sistema" aria-pressed="false" title="Tema do sistema">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span class="sr-only">Sistema</span>
+          </button>
         </div>
       </div>
     </div>
@@ -34,54 +59,54 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
     <ul class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-6">
       <li>
-        <a class="h-full flex flex-col gap-2 p-5 sm:p-6 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-brand-muted hover:shadow-md active:scale-[0.99] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href="calculadora-salario-bruto.html">
+        <a class="h-full flex flex-col gap-2 p-5 sm:p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-brand-muted dark:hover:border-sky-800 hover:shadow-md active:scale-[0.99] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" href="calculadora-salario-bruto.html">
           <span class="flex items-center justify-between gap-3 mb-1">
-            <span class="w-9 h-9 rounded-lg bg-brand-light text-brand flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="w-9 h-9 rounded-lg bg-brand-light dark:bg-sky-400/10 text-brand dark:text-sky-400 flex items-center justify-center shrink-0" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
               </svg>
             </span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light text-brand">Regras 2026</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light dark:bg-sky-400/10 text-brand dark:text-sky-400">Regras 2026</span>
           </span>
-          <h2 class="text-base font-bold text-slate-900">Salário Líquido → Bruto</h2>
-          <p class="flex-1 text-sm text-slate-600">Descobre o salário bruto a partir do líquido depositado, com INSS, IRRF e a redução da Lei 15.270/2025, e monta o consolidado anual com o 13º.</p>
-          <span class="text-sm font-semibold text-brand" aria-hidden="true">Abrir →</span>
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Salário Líquido → Bruto</h2>
+          <p class="flex-1 text-sm text-slate-600 dark:text-slate-400">Descobre o salário bruto a partir do líquido depositado, com INSS, IRRF e a redução da Lei 15.270/2025, e monta o consolidado anual com o 13º.</p>
+          <span class="text-sm font-semibold text-brand dark:text-sky-400" aria-hidden="true">Abrir →</span>
         </a>
       </li>
       <li>
-        <a class="h-full flex flex-col gap-2 p-5 sm:p-6 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-brand-muted hover:shadow-md active:scale-[0.99] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href="calculadora-pgbl-2026.html">
+        <a class="h-full flex flex-col gap-2 p-5 sm:p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-brand-muted dark:hover:border-sky-800 hover:shadow-md active:scale-[0.99] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" href="calculadora-pgbl-2026.html">
           <span class="flex items-center justify-between gap-3 mb-1">
-            <span class="w-9 h-9 rounded-lg bg-brand-light text-brand flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="w-9 h-9 rounded-lg bg-brand-light dark:bg-sky-400/10 text-brand dark:text-sky-400 flex items-center justify-center shrink-0" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z" />
               </svg>
             </span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light text-brand">IRPF 2026 / Declaração 2027</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light dark:bg-sky-400/10 text-brand dark:text-sky-400">IRPF 2026 / Declaração 2027</span>
           </span>
-          <h2 class="text-base font-bold text-slate-900">Dedução Fiscal no PGBL</h2>
-          <p class="flex-1 text-sm text-slate-600">Simula quanto aportar em PGBL para pagar menos Imposto de Renda, comparando a declaração simplificada com a completa.</p>
-          <span class="text-sm font-semibold text-brand" aria-hidden="true">Abrir →</span>
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Dedução Fiscal no PGBL</h2>
+          <p class="flex-1 text-sm text-slate-600 dark:text-slate-400">Simula quanto aportar em PGBL para pagar menos Imposto de Renda, comparando a declaração simplificada com a completa.</p>
+          <span class="text-sm font-semibold text-brand dark:text-sky-400" aria-hidden="true">Abrir →</span>
         </a>
       </li>
       <li>
-        <a class="h-full flex flex-col gap-2 p-5 sm:p-6 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-brand-muted hover:shadow-md active:scale-[0.99] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href="calculadora-investimentos.html">
+        <a class="h-full flex flex-col gap-2 p-5 sm:p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:border-brand-muted dark:hover:border-sky-800 hover:shadow-md active:scale-[0.99] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" href="calculadora-investimentos.html">
           <span class="flex items-center justify-between gap-3 mb-1">
-            <span class="w-9 h-9 rounded-lg bg-brand-light text-brand flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="w-9 h-9 rounded-lg bg-brand-light dark:bg-sky-400/10 text-brand dark:text-sky-400 flex items-center justify-center shrink-0" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
               </svg>
             </span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light text-brand">Regras de dez/2026</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light dark:bg-sky-400/10 text-brand dark:text-sky-400">Regras de dez/2026</span>
           </span>
-          <h2 class="text-base font-bold text-slate-900">Comparador de Investimentos</h2>
-          <p class="flex-1 text-sm text-slate-600">Coloca CDB, LCI/LCA e fundos lado a lado pelo valor líquido de IR, IOF, come-cotas e taxa de administração.</p>
-          <span class="text-sm font-semibold text-brand" aria-hidden="true">Abrir →</span>
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Comparador de Investimentos</h2>
+          <p class="flex-1 text-sm text-slate-600 dark:text-slate-400">Coloca CDB, LCI/LCA e fundos lado a lado pelo valor líquido de IR, IOF, come-cotas e taxa de administração.</p>
+          <span class="text-sm font-semibold text-brand dark:text-sky-400" aria-hidden="true">Abrir →</span>
         </a>
       </li>
     </ul>
 
-    <section class="mt-6 p-5 sm:p-6 bg-white rounded-2xl border border-slate-200 shadow-sm text-sm text-slate-600" aria-labelledby="notas-titulo">
-      <h2 class="text-base font-bold text-slate-900 mb-2" id="notas-titulo">Como usar</h2>
+    <section class="mt-6 p-5 sm:p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-sm text-slate-600 dark:text-slate-400" aria-labelledby="notas-titulo">
+      <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2" id="notas-titulo">Como usar</h2>
       <ul class="list-disc pl-5 space-y-1">
         <li>Os valores que você digita ficam salvos só neste aparelho, neste navegador. Nada é enviado pela internet.</li>
         <li>Depois da primeira visita, as calculadoras abrem também sem internet.</li>

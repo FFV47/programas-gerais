@@ -9,13 +9,15 @@
   <link rel="icon" href="icones/icone.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icones/apple-touch-icon.png" />
   <script src="registrar-sw.js" defer></script>
+  <!-- Sem defer: aplica o tema antes de a página aparecer -->
+  <script src="tema.js"></script>
   <!-- Tailwind compilado, o mesmo CSS de todas as páginas; para gerar de novo, veja tailwind/tailwind.config.cjs -->
   <link rel="stylesheet" href="css/site.css" />
 </head>
-<body class="min-h-screen flex flex-col antialiased bg-slate-50 text-slate-900 print:bg-white">
+<body class="min-h-screen flex flex-col antialiased bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 print:bg-white">
 
   <!-- Cabeçalho Principal -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 print:hidden">
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 print:hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-3">
         <div class="flex items-center gap-3">
@@ -26,31 +28,54 @@
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+              <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
                 Calculadora Salário Líquido → Bruto
               </h1>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light text-brand">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light dark:bg-sky-400/10 text-brand dark:text-sky-400">
                 Regras 2026
               </span>
             </div>
-            <p class="text-xs sm:text-sm text-slate-500">
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               Reconstrua seu salário bruto mensal e o consolidado anual com INSS, IRRF e Redução da Lei nº 15.270/2025
             </p>
           </div>
         </div>
-        <a href="./" class="self-start sm:self-auto shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">← Calculadoras</a>
+        <div class="self-start sm:self-auto shrink-0 flex flex-wrap items-center gap-2">
+          <!-- Seletor de tema (tema.js): claro, escuro ou o do sistema -->
+          <div class="inline-flex items-center p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg print:hidden" role="group" aria-label="Tema">
+            <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="claro" aria-pressed="false" title="Tema claro">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+              <span class="sr-only">Claro</span>
+            </button>
+            <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="escuro" aria-pressed="false" title="Tema escuro">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+              <span class="sr-only">Escuro</span>
+            </button>
+            <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="sistema" aria-pressed="false" title="Tema do sistema">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span class="sr-only">Sistema</span>
+            </button>
+          </div>
+          <a href="./" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition">← Calculadoras</a>
+        </div>
       </div>
 
       <!-- Navegação em Abas -->
       <nav class="flex gap-1 sm:gap-2 overflow-x-auto -mb-px" aria-label="Abas principais">
-        <button id="tab-btn-mensal" onclick="switchTab('mensal')" class="tab-btn whitespace-nowrap px-4 py-3 text-sm font-semibold border-b-2 border-brand text-brand transition-colors">
+        <button id="tab-btn-mensal" onclick="switchTab('mensal')" class="tab-btn whitespace-nowrap px-4 py-3 text-sm font-semibold border-b-2 border-brand dark:border-sky-400 text-brand dark:text-sky-400 transition-colors">
           1. Cálculo Mensal (Líquido → Bruto)
         </button>
-        <button id="tab-btn-anual" onclick="switchTab('anual')" class="tab-btn whitespace-nowrap px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 transition-colors flex items-center gap-2">
+        <button id="tab-btn-anual" onclick="switchTab('anual')" class="tab-btn whitespace-nowrap px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 transition-colors flex items-center gap-2">
           <span>2. Consolidado Anual 2026 (Jan–Dez + 13º)</span>
-          <span id="badge-meses-preenchidos" class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 tabular-nums">0/13</span>
+          <span id="badge-meses-preenchidos" class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-semibold rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 tabular-nums">0/13</span>
         </button>
-        <button id="tab-btn-tabelas" onclick="switchTab('tabelas')" class="tab-btn whitespace-nowrap px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 transition-colors">
+        <button id="tab-btn-tabelas" onclick="switchTab('tabelas')" class="tab-btn whitespace-nowrap px-4 py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 transition-colors">
           3. Tabelas Oficiais 2026 &amp; Memória de Cálculo
         </button>
       </nav>
@@ -67,10 +92,10 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- Coluna Esquerda: Formulário -->
-        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none p-5 sm:p-6">
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none p-5 sm:p-6">
           <div class="flex items-center justify-between mb-5">
-            <h2 class="text-base font-bold text-slate-900">Dados do Depósito Mensal</h2>
-            <button type="button" onclick="resetMensalForm()" class="text-xs font-medium text-slate-500 hover:text-brand transition-colors">
+            <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Dados do Depósito Mensal</h2>
+            <button type="button" onclick="resetMensalForm()" class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-brand dark:hover:text-sky-400 transition-colors">
               Limpar campos
             </button>
           </div>
@@ -78,130 +103,130 @@
           <div class="space-y-5">
             <!-- Salário Líquido -->
             <div>
-              <label for="input-liquido" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              <label for="input-liquido" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Salário Líquido Recebido no Mês (R$)
               </label>
               <div class="relative">
-                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-semibold pointer-events-none">R$</span>
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 dark:text-slate-500 font-semibold pointer-events-none">R$</span>
                 <input
                   type="text"
                   id="input-liquido"
                   inputmode="decimal"
                   value="0,00"
                   placeholder="0,00"
-                  class="w-full pl-11 pr-4 py-3 text-lg font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand focus:bg-white transition tabular-nums print:border-0 print:bg-transparent print:p-0"
+                  class="w-full pl-11 pr-4 py-3 text-lg font-bold text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 focus:bg-white dark:focus:bg-slate-900 transition tabular-nums print:border-0 print:bg-transparent print:p-0"
                 />
               </div>
               <!-- Botões rápidos de exemplo -->
               <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
-                <span class="text-xs text-slate-400 mr-1">Exemplos:</span>
-                <button type="button" onclick="setLiquidoExemplo(4000)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-brand-light hover:text-brand text-slate-600 transition tabular-nums">R$ 4.000</button>
-                <button type="button" onclick="setLiquidoExemplo(5500)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-brand-light hover:text-brand text-slate-600 transition tabular-nums">R$ 5.500</button>
-                <button type="button" onclick="setLiquidoExemplo(8000)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-brand-light hover:text-brand text-slate-600 transition tabular-nums">R$ 8.000</button>
-                <button type="button" onclick="setLiquidoExemplo(12000)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-brand-light hover:text-brand text-slate-600 transition tabular-nums">R$ 12.000</button>
+                <span class="text-xs text-slate-400 dark:text-slate-500 mr-1">Exemplos:</span>
+                <button type="button" onclick="setLiquidoExemplo(4000)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brand-light dark:hover:bg-sky-400/10 hover:text-brand dark:hover:text-sky-400 text-slate-600 dark:text-slate-400 transition tabular-nums">R$ 4.000</button>
+                <button type="button" onclick="setLiquidoExemplo(5500)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brand-light dark:hover:bg-sky-400/10 hover:text-brand dark:hover:text-sky-400 text-slate-600 dark:text-slate-400 transition tabular-nums">R$ 5.500</button>
+                <button type="button" onclick="setLiquidoExemplo(8000)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brand-light dark:hover:bg-sky-400/10 hover:text-brand dark:hover:text-sky-400 text-slate-600 dark:text-slate-400 transition tabular-nums">R$ 8.000</button>
+                <button type="button" onclick="setLiquidoExemplo(12000)" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-brand-light dark:hover:bg-sky-400/10 hover:text-brand dark:hover:text-sky-400 text-slate-600 dark:text-slate-400 transition tabular-nums">R$ 12.000</button>
               </div>
             </div>
 
             <!-- Dependentes -->
             <div>
-              <label for="input-dependentes" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              <label for="input-dependentes" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Número de Dependentes (IRRF)
               </label>
               <div class="flex items-center gap-3">
-                <div class="flex items-center border border-slate-300 rounded-xl overflow-hidden bg-white">
-                  <button type="button" onclick="adjustDependentes(-1)" class="px-3.5 py-2.5 text-slate-600 hover:bg-slate-100 font-bold transition" aria-label="Diminuir dependentes">−</button>
+                <div class="shrink-0 flex items-center border border-slate-300 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900">
+                  <button type="button" onclick="adjustDependentes(-1)" class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold transition" aria-label="Diminuir dependentes">−</button>
                   <input
                     type="number"
                     id="input-dependentes"
                     min="0"
                     max="20"
                     value="0"
-                    class="w-14 text-center py-2.5 font-semibold text-slate-900 focus:outline-none tabular-nums print:border-0 print:bg-transparent print:p-0"
+                    class="w-14 text-center py-2.5 font-semibold text-slate-900 dark:text-slate-100 bg-transparent focus:outline-none tabular-nums print:border-0 print:bg-transparent print:p-0"
                   />
-                  <button type="button" onclick="adjustDependentes(1)" class="px-3.5 py-2.5 text-slate-600 hover:bg-slate-100 font-bold transition" aria-label="Aumentar dependentes">+</button>
+                  <button type="button" onclick="adjustDependentes(1)" class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold transition" aria-label="Aumentar dependentes">+</button>
                 </div>
-                <span class="text-xs text-slate-500">R$ 189,59 de dedução por dependente</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">R$ 189,59 de dedução por dependente</span>
               </div>
             </div>
 
             <!-- Outros Descontos NÃO dedutíveis -->
             <div>
-              <label for="input-outros-descontos" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              <label for="input-outros-descontos" class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                 Outros Descontos em Folha NÃO dedutíveis do IR (R$)
               </label>
               <div class="relative">
-                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 font-medium pointer-events-none">R$</span>
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 dark:text-slate-500 font-medium pointer-events-none">R$</span>
                 <input
                   type="text"
                   id="input-outros-descontos"
                   inputmode="decimal"
                   value="0,00"
                   placeholder="0,00"
-                  class="w-full pl-11 pr-4 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums print:border-0 print:bg-transparent print:p-0"
+                  class="w-full pl-11 pr-4 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums print:border-0 print:bg-transparent print:p-0"
                 />
               </div>
-              <p class="mt-1.5 text-xs text-slate-500">
+              <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
                 Ex: Vale-Transporte, Plano de Saúde, VR/VA, Gympass, empréstimo consignado.
               </p>
             </div>
 
             <!-- Seção Expansível: Opções Avançadas -->
-            <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/60">
+            <div class="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-slate-50/60 dark:bg-slate-800/40">
               <button
                 type="button"
                 id="btn-toggle-avancadas"
                 onclick="toggleAvancadas()"
-                class="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100/70 transition"
+                class="w-full flex items-center justify-between px-4 py-3 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 transition"
                 aria-expanded="false"
               >
                 <span class="flex items-center gap-2">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-brand" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-brand dark:text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
                   </svg>
                   Opções Avançadas
                 </span>
-                <svg id="icon-avancadas" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <svg id="icon-avancadas" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 dark:text-slate-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
 
-              <div id="painel-avancadas" class="hidden px-4 pb-4 pt-2 space-y-4 border-t border-slate-200 bg-white">
+              <div id="painel-avancadas" class="hidden px-4 pb-4 pt-2 space-y-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                 <!-- Pensão / Previdência -->
                 <div>
-                  <label for="input-deducao-extra" class="block text-xs font-semibold text-slate-700 mb-1">
+                  <label for="input-deducao-extra" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Pensão Alimentícia Judicial / Previdência Privada em folha (R$)
                   </label>
                   <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs font-medium pointer-events-none">R$</span>
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 dark:text-slate-500 text-xs font-medium pointer-events-none">R$</span>
                     <input
                       type="text"
                       id="input-deducao-extra"
                       inputmode="decimal"
                       value="0,00"
                       placeholder="0,00"
-                      class="w-full pl-9 pr-3 py-2 text-sm font-semibold text-slate-900 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand tabular-nums print:border-0 print:bg-transparent print:p-0"
+                      class="w-full pl-9 pr-3 py-2 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 tabular-nums print:border-0 print:bg-transparent print:p-0"
                     />
                   </div>
-                  <p class="mt-1 text-[11px] text-slate-500">Valores descontados em folha que deduzem a base de cálculo do IRRF.</p>
+                  <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Valores descontados em folha que deduzem a base de cálculo do IRRF.</p>
                 </div>
 
                 <!-- Verbas Isentas -->
                 <div>
-                  <label for="input-verbas-isentas" class="block text-xs font-semibold text-slate-700 mb-1">
+                  <label for="input-verbas-isentas" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                     Verbas Isentas recebidas juntas no depósito (R$)
                   </label>
                   <div class="relative">
-                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs font-medium pointer-events-none">R$</span>
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 dark:text-slate-500 text-xs font-medium pointer-events-none">R$</span>
                     <input
                       type="text"
                       id="input-verbas-isentas"
                       inputmode="decimal"
                       value="0,00"
                       placeholder="0,00"
-                      class="w-full pl-9 pr-3 py-2 text-sm font-semibold text-slate-900 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand tabular-nums print:border-0 print:bg-transparent print:p-0"
+                      class="w-full pl-9 pr-3 py-2 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 tabular-nums print:border-0 print:bg-transparent print:p-0"
                     />
                   </div>
-                  <p class="mt-1 text-[11px] text-slate-500">Ex: auxílio home office, reembolsos ou ajudas de custo sem incidência de INSS/IR.</p>
+                  <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Ex: auxílio home office, reembolsos ou ajudas de custo sem incidência de INSS/IR.</p>
                 </div>
 
                 <!-- Checkbox Desconto Simplificado -->
@@ -210,9 +235,9 @@
                     type="checkbox"
                     id="input-simplificado"
                     checked
-                    class="mt-0.5 w-4 h-4 rounded border-slate-300 text-brand focus:ring-brand print:border-0 print:bg-transparent print:p-0"
+                    class="mt-0.5 w-4 h-4 rounded border-slate-300 dark:border-slate-700 text-brand dark:text-sky-400 focus:ring-brand dark:focus:ring-sky-500 print:border-0 print:bg-transparent print:p-0"
                   />
-                  <span class="text-xs text-slate-700 leading-relaxed">
+                  <span class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                     <strong>Aplicar Desconto Simplificado (R$ 607,20)</strong> automaticamente quando mais vantajoso que as deduções legais (regra padrão da Receita Federal em 2026).
                   </span>
                 </label>
@@ -272,83 +297,83 @@
           </div>
 
           <!-- Espelho de Contracheque Reconstruído -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/70 dark:bg-slate-800/40">
               <div>
-                <h3 class="text-sm font-bold text-slate-900">Espelho de Contracheque Reconstruído</h3>
-                <p class="text-xs text-slate-500">Prova real dos proventos e descontos oficiais de 2026</p>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">Espelho de Contracheque Reconstruído</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Prova real dos proventos e descontos oficiais de 2026</p>
               </div>
               <!-- Texto e cores atualizados por atualizarCalculoMensal() -->
-              <span id="badge-conferencia" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">Aguardando valor</span>
+              <span id="badge-conferencia" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800">Aguardando valor</span>
             </div>
 
             <div class="overflow-x-auto">
               <table class="w-full text-sm text-left">
-                <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
+                <thead class="text-xs uppercase text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th class="px-5 py-3 font-semibold">Descrição</th>
                     <th class="px-5 py-3 font-semibold text-right">Referência / Detalhe</th>
                     <th class="px-5 py-3 font-semibold text-right">Valor (R$)</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 tabular-nums">
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums">
                   <!-- Salário Bruto -->
-                  <tr class="bg-white">
-                    <td class="px-5 py-3.5 font-semibold text-slate-900">Salário Bruto Estimado (+)</td>
-                    <td class="px-5 py-3.5 text-right text-xs text-slate-500">Rendimento tributável</td>
-                    <td id="tbl-bruto" class="px-5 py-3.5 text-right font-bold text-slate-900">R$ 0,00</td>
+                  <tr class="bg-white dark:bg-slate-900">
+                    <td class="px-5 py-3.5 font-semibold text-slate-900 dark:text-slate-100">Salário Bruto Estimado (+)</td>
+                    <td class="px-5 py-3.5 text-right text-xs text-slate-500 dark:text-slate-400">Rendimento tributável</td>
+                    <td id="tbl-bruto" class="px-5 py-3.5 text-right font-bold text-slate-900 dark:text-slate-100">R$ 0,00</td>
                   </tr>
 
                   <!-- Verbas Isentas (opcional) -->
-                  <tr id="row-verbas-isentas" class="hidden bg-white">
-                    <td class="px-5 py-3 font-medium text-slate-800">Verbas Isentas (+)</td>
-                    <td class="px-5 py-3 text-right text-xs text-slate-500">Sem incidência INSS/IR</td>
-                    <td id="tbl-verbas-isentas" class="px-5 py-3 text-right font-semibold text-emerald-700">R$ 0,00</td>
+                  <tr id="row-verbas-isentas" class="hidden bg-white dark:bg-slate-900">
+                    <td class="px-5 py-3 font-medium text-slate-800 dark:text-slate-200">Verbas Isentas (+)</td>
+                    <td class="px-5 py-3 text-right text-xs text-slate-500 dark:text-slate-400">Sem incidência INSS/IR</td>
+                    <td id="tbl-verbas-isentas" class="px-5 py-3 text-right font-semibold text-emerald-700 dark:text-emerald-400">R$ 0,00</td>
                   </tr>
 
                   <!-- INSS 2026 -->
-                  <tr class="bg-white">
+                  <tr class="bg-white dark:bg-slate-900">
                     <td class="px-5 py-3.5">
-                      <div class="font-medium text-slate-800">INSS 2026 (−)</div>
-                      <div id="tbl-inss-teto-aviso" class="hidden mt-1 inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200">
+                      <div class="font-medium text-slate-800 dark:text-slate-200">INSS 2026 (−)</div>
+                      <div id="tbl-inss-teto-aviso" class="hidden mt-1 inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-900/60">
                         Teto atingido (R$ 988,09)
                       </div>
                     </td>
-                    <td id="tbl-inss-ref" class="px-5 py-3.5 text-right text-xs text-slate-500">Alíquota efetiva: 0,00%</td>
-                    <td id="tbl-inss" class="px-5 py-3.5 text-right font-semibold text-rose-600">− R$ 0,00</td>
+                    <td id="tbl-inss-ref" class="px-5 py-3.5 text-right text-xs text-slate-500 dark:text-slate-400">Alíquota efetiva: 0,00%</td>
+                    <td id="tbl-inss" class="px-5 py-3.5 text-right font-semibold text-rose-600 dark:text-rose-400">− R$ 0,00</td>
                   </tr>
 
                   <!-- IRRF 2026 -->
-                  <tr class="bg-white">
+                  <tr class="bg-white dark:bg-slate-900">
                     <td class="px-5 py-3.5 align-top">
-                      <div class="font-medium text-slate-800">IRRF 2026 (−)</div>
-                      <div id="tbl-irrf-detalhes" class="mt-1.5 space-y-0.5 text-xs text-slate-500">
+                      <div class="font-medium text-slate-800 dark:text-slate-200">IRRF 2026 (−)</div>
+                      <div id="tbl-irrf-detalhes" class="mt-1.5 space-y-0.5 text-xs text-slate-500 dark:text-slate-400">
                         <!-- Preenchido via JS -->
                       </div>
                     </td>
-                    <td id="tbl-irrf-ref" class="px-5 py-3.5 text-right text-xs text-slate-500 align-top">Alíquota efetiva: 0,00%</td>
-                    <td id="tbl-irrf" class="px-5 py-3.5 text-right font-semibold text-rose-600 align-top">− R$ 0,00</td>
+                    <td id="tbl-irrf-ref" class="px-5 py-3.5 text-right text-xs text-slate-500 dark:text-slate-400 align-top">Alíquota efetiva: 0,00%</td>
+                    <td id="tbl-irrf" class="px-5 py-3.5 text-right font-semibold text-rose-600 dark:text-rose-400 align-top">− R$ 0,00</td>
                   </tr>
 
                   <!-- Pensão / Previdência dedutível (opcional) -->
-                  <tr id="row-deducao-extra" class="hidden bg-white">
-                    <td class="px-5 py-3 font-medium text-slate-800">Pensão / Previdência Dedutível (−)</td>
-                    <td id="tbl-deducao-extra-ref" class="px-5 py-3 text-right text-xs text-slate-500">Deduzida da base do IR</td>
-                    <td id="tbl-deducao-extra" class="px-5 py-3 text-right font-semibold text-rose-600">− R$ 0,00</td>
+                  <tr id="row-deducao-extra" class="hidden bg-white dark:bg-slate-900">
+                    <td class="px-5 py-3 font-medium text-slate-800 dark:text-slate-200">Pensão / Previdência Dedutível (−)</td>
+                    <td id="tbl-deducao-extra-ref" class="px-5 py-3 text-right text-xs text-slate-500 dark:text-slate-400">Deduzida da base do IR</td>
+                    <td id="tbl-deducao-extra" class="px-5 py-3 text-right font-semibold text-rose-600 dark:text-rose-400">− R$ 0,00</td>
                   </tr>
 
                   <!-- Outros Descontos (opcional) -->
-                  <tr id="row-outros-descontos" class="hidden bg-white">
-                    <td class="px-5 py-3 font-medium text-slate-800">Outros Descontos em Folha (−)</td>
-                    <td class="px-5 py-3 text-right text-xs text-slate-500">Não dedutíveis do IR</td>
-                    <td id="tbl-outros-descontos" class="px-5 py-3 text-right font-semibold text-rose-600">− R$ 0,00</td>
+                  <tr id="row-outros-descontos" class="hidden bg-white dark:bg-slate-900">
+                    <td class="px-5 py-3 font-medium text-slate-800 dark:text-slate-200">Outros Descontos em Folha (−)</td>
+                    <td class="px-5 py-3 text-right text-xs text-slate-500 dark:text-slate-400">Não dedutíveis do IR</td>
+                    <td id="tbl-outros-descontos" class="px-5 py-3 text-right font-semibold text-rose-600 dark:text-rose-400">− R$ 0,00</td>
                   </tr>
 
                   <!-- Linha Final: Salário Líquido Conferido -->
-                  <tr class="bg-emerald-50/70 border-t-2 border-emerald-200">
-                    <td class="px-5 py-4 font-bold text-emerald-900">Salário Líquido Conferido (=)</td>
-                    <td id="tbl-liquido-ref" class="px-5 py-4 text-right text-xs font-medium text-emerald-700">Informe o salário líquido recebido</td>
-                    <td id="tbl-liquido" class="px-5 py-4 text-right text-base font-extrabold text-emerald-700">R$ 0,00</td>
+                  <tr class="bg-emerald-50/70 dark:bg-emerald-950/30 border-t-2 border-emerald-200 dark:border-emerald-900">
+                    <td class="px-5 py-4 font-bold text-emerald-900 dark:text-emerald-200">Salário Líquido Conferido (=)</td>
+                    <td id="tbl-liquido-ref" class="px-5 py-4 text-right text-xs font-medium text-emerald-700 dark:text-emerald-400">Informe o salário líquido recebido</td>
+                    <td id="tbl-liquido" class="px-5 py-4 text-right text-base font-extrabold text-emerald-700 dark:text-emerald-400">R$ 0,00</td>
                   </tr>
                 </tbody>
               </table>
@@ -356,20 +381,20 @@
           </div>
 
           <!-- Ação: Salvar no Consolidado 2026 -->
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none p-4 sm:p-5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-lg bg-brand-light text-brand flex items-center justify-center shrink-0">
+              <div class="w-9 h-9 rounded-lg bg-brand-light dark:bg-sky-400/10 text-brand dark:text-sky-400 flex items-center justify-center shrink-0">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
               </div>
               <div>
-                <p class="text-sm font-bold text-slate-900">Montar seu Consolidado 2026</p>
-                <p class="text-xs text-slate-500">Salve este resultado diretamente em um mês da tabela anual</p>
+                <p class="text-sm font-bold text-slate-900 dark:text-slate-100">Montar seu Consolidado 2026</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Salve este resultado diretamente em um mês da tabela anual</p>
               </div>
             </div>
             <div class="flex items-center gap-2">
-              <select id="select-mes-salvar" class="px-3 py-2.5 text-sm font-medium text-slate-700 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand">
+              <select id="select-mes-salvar" class="px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500">
                 <option value="0">Janeiro/2026</option>
                 <option value="1">Fevereiro/2026</option>
                 <option value="2">Março/2026</option>
@@ -404,70 +429,70 @@
     <section id="tab-anual" class="tab-panel hidden space-y-6">
 
       <!-- Cabeçalho de Impressão -->
-      <div class="hidden print:block mb-4 border-b border-slate-300 pb-3">
-        <h1 class="text-xl font-bold text-slate-900">Consolidado Anual 2026 — Salário Líquido → Bruto</h1>
-        <p class="text-xs text-slate-600">Estimativa gerada com base nas tabelas oficiais de INSS e IRRF 2026 (Lei nº 15.270/2025)</p>
+      <div class="hidden print:block mb-4 border-b border-slate-300 dark:border-slate-700 pb-3">
+        <h1 class="text-xl font-bold text-slate-900 dark:text-slate-100">Consolidado Anual 2026 — Salário Líquido → Bruto</h1>
+        <p class="text-xs text-slate-600 dark:text-slate-400">Estimativa gerada com base nas tabelas oficiais de INSS e IRRF 2026 (Lei nº 15.270/2025)</p>
       </div>
 
       <!-- Cartões de Resumo Anual -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm print:shadow-none">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Salário Bruto (2026)</p>
-          <p id="anual-total-bruto" class="text-2xl font-extrabold text-brand mt-1.5 tabular-nums">R$ 0,00</p>
-          <p class="text-xs text-slate-400 mt-1">Soma estimada dos rendimentos, com o 13º</p>
-          <p id="anual-jandez-bruto" class="text-xs text-slate-600 mt-1 tabular-nums">Sem o 13º (ajuste anual): R$ 0,00</p>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm print:shadow-none">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Salário Bruto (2026)</p>
+          <p id="anual-total-bruto" class="text-2xl font-extrabold text-brand dark:text-sky-400 mt-1.5 tabular-nums">R$ 0,00</p>
+          <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Soma estimada dos rendimentos, com o 13º</p>
+          <p id="anual-jandez-bruto" class="text-xs text-slate-600 dark:text-slate-400 mt-1 tabular-nums">Sem o 13º (ajuste anual): R$ 0,00</p>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm print:shadow-none">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total INSS Estimado (2026)</p>
-          <p id="anual-total-inss" class="text-2xl font-extrabold text-slate-800 mt-1.5 tabular-nums">R$ 0,00</p>
-          <p class="text-xs text-slate-400 mt-1">Contribuição previdenciária, com o 13º</p>
-          <p id="anual-jandez-inss" class="text-xs text-slate-600 mt-1 tabular-nums">Sem o 13º (ajuste anual): R$ 0,00</p>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm print:shadow-none">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total INSS Estimado (2026)</p>
+          <p id="anual-total-inss" class="text-2xl font-extrabold text-slate-800 dark:text-slate-200 mt-1.5 tabular-nums">R$ 0,00</p>
+          <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Contribuição previdenciária, com o 13º</p>
+          <p id="anual-jandez-inss" class="text-xs text-slate-600 dark:text-slate-400 mt-1 tabular-nums">Sem o 13º (ajuste anual): R$ 0,00</p>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm print:shadow-none">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total IRRF Retido (2026)</p>
-          <p id="anual-total-irrf" class="text-2xl font-extrabold text-amber-600 mt-1.5 tabular-nums">R$ 0,00</p>
-          <p class="text-xs text-slate-400 mt-1">Já com redução Lei nº 15.270/2025, com o 13º</p>
-          <p id="anual-jandez-irrf" class="text-xs text-slate-600 mt-1 tabular-nums">Sem o 13º (ajuste anual): R$ 0,00</p>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm print:shadow-none">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total IRRF Retido (2026)</p>
+          <p id="anual-total-irrf" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1.5 tabular-nums">R$ 0,00</p>
+          <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Já com redução Lei nº 15.270/2025, com o 13º</p>
+          <p id="anual-jandez-irrf" class="text-xs text-slate-600 dark:text-slate-400 mt-1 tabular-nums">Sem o 13º (ajuste anual): R$ 0,00</p>
         </div>
-        <div class="bg-white rounded-2xl border border-emerald-200 bg-emerald-50/30 p-5 shadow-sm print:shadow-none">
-          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Total Líquido Informado (2026)</p>
-          <p id="anual-total-liquido" class="text-2xl font-extrabold text-emerald-700 mt-1.5 tabular-nums">R$ 0,00</p>
-          <p class="text-xs text-emerald-600/80 mt-1">Soma dos depósitos informados</p>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/30 dark:bg-emerald-950/30 p-5 shadow-sm print:shadow-none">
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Total Líquido Informado (2026)</p>
+          <p id="anual-total-liquido" class="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 mt-1.5 tabular-nums">R$ 0,00</p>
+          <p class="text-xs text-emerald-600/80 dark:text-emerald-400/80 mt-1">Soma dos depósitos informados</p>
         </div>
       </div>
 
       <!-- Barra de Configuração Padrão + Ações -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none p-4 sm:p-5 print:hidden">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none p-4 sm:p-5 print:hidden">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div class="flex flex-wrap items-end gap-4">
             <div>
-              <label for="anual-padrao-dep" class="block text-xs font-semibold text-slate-600 mb-1">Dependentes padrão</label>
+              <label for="anual-padrao-dep" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Dependentes padrão</label>
               <input
                 type="number"
                 id="anual-padrao-dep"
                 min="0"
                 max="20"
                 value="0"
-                class="w-24 px-3 py-2 text-sm font-semibold text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand tabular-nums print:border-0 print:bg-transparent print:p-0"
+                class="w-24 px-3 py-2 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 tabular-nums print:border-0 print:bg-transparent print:p-0"
               />
             </div>
             <div>
-              <label for="anual-padrao-outros" class="block text-xs font-semibold text-slate-600 mb-1">Outros descontos fixos/mês (R$)</label>
+              <label for="anual-padrao-outros" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">Outros descontos fixos/mês (R$)</label>
               <div class="relative">
-                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-xs font-medium pointer-events-none">R$</span>
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 dark:text-slate-500 text-xs font-medium pointer-events-none">R$</span>
                 <input
                   type="text"
                   id="anual-padrao-outros"
                   inputmode="decimal"
                   value="0,00"
-                  class="w-36 pl-8 pr-3 py-2 text-sm font-semibold text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand tabular-nums print:border-0 print:bg-transparent print:p-0"
+                  class="w-36 pl-8 pr-3 py-2 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 tabular-nums print:border-0 print:bg-transparent print:p-0"
                 />
               </div>
             </div>
             <button
               type="button"
               onclick="aplicarPadraoTodosMeses()"
-              class="px-4 py-2 text-sm font-semibold text-brand bg-brand-light hover:bg-brand-light-hover rounded-xl transition"
+              class="px-4 py-2 text-sm font-semibold text-brand dark:text-sky-400 bg-brand-light dark:bg-sky-400/10 hover:bg-brand-light-hover dark:hover:bg-sky-400/20 rounded-xl transition"
             >
               Aplicar padrão a todos os meses
             </button>
@@ -487,7 +512,7 @@
             <button
               type="button"
               onclick="window.print()"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition"
             >
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -497,7 +522,7 @@
             <button
               type="button"
               onclick="abrirModalLimpar()"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/40 rounded-xl transition"
             >
               Limpar Tabela
             </button>
@@ -506,10 +531,10 @@
       </div>
 
       <!-- Tabela Editável Jan-Dez + 13º -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none overflow-hidden">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
+            <thead class="text-xs uppercase text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th class="px-2 py-3.5 font-semibold">Competência</th>
                 <th class="px-2 py-3.5 font-semibold">Líquido Recebido (R$)</th>
@@ -523,14 +548,14 @@
                 <th class="px-2 py-3.5 font-semibold text-right">Redução IR 2026</th>
               </tr>
             </thead>
-            <tbody id="tbody-anual" class="divide-y divide-slate-100 tabular-nums">
+            <tbody id="tbody-anual" class="divide-y divide-slate-100 dark:divide-slate-800 tabular-nums">
               <!-- Linhas geradas via JS -->
             </tbody>
-            <tfoot class="bg-slate-50 border-t-2 border-slate-200 font-bold text-slate-900 tabular-nums">
-              <tr class="font-semibold text-slate-700">
+            <tfoot class="bg-slate-50 dark:bg-slate-800/50 border-t-2 border-slate-200 dark:border-slate-800 font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+              <tr class="font-semibold text-slate-700 dark:text-slate-300">
                 <td class="px-2 py-3.5">
                   <div>Subtotal Jan–Dez</div>
-                  <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Ajuste anual (sem o 13º)</span>
+                  <span class="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Ajuste anual (sem o 13º)</span>
                 </td>
                 <td id="tfoot-jandez-liquido" class="px-2 py-3.5">R$ 0,00</td>
                 <td id="tfoot-jandez-outros" class="px-2 py-3.5">R$ 0,00</td>
@@ -544,15 +569,15 @@
               </tr>
               <tr>
                 <td class="px-2 py-3.5">TOTAL 2026 (com 13º)</td>
-                <td id="tfoot-liquido" class="px-2 py-3.5 text-emerald-700">R$ 0,00</td>
-                <td id="tfoot-outros" class="px-2 py-3.5 text-slate-600">R$ 0,00</td>
+                <td id="tfoot-liquido" class="px-2 py-3.5 text-emerald-700 dark:text-emerald-400">R$ 0,00</td>
+                <td id="tfoot-outros" class="px-2 py-3.5 text-slate-600 dark:text-slate-400">R$ 0,00</td>
                 <td class="px-2 py-3.5"></td>
-                <td id="tfoot-deducao" class="px-2 py-3.5 text-slate-600">R$ 0,00</td>
-                <td id="tfoot-verbas" class="px-2 py-3.5 text-slate-600">R$ 0,00</td>
-                <td id="tfoot-bruto" class="px-2 py-3.5 text-right text-brand">R$ 0,00</td>
+                <td id="tfoot-deducao" class="px-2 py-3.5 text-slate-600 dark:text-slate-400">R$ 0,00</td>
+                <td id="tfoot-verbas" class="px-2 py-3.5 text-slate-600 dark:text-slate-400">R$ 0,00</td>
+                <td id="tfoot-bruto" class="px-2 py-3.5 text-right text-brand dark:text-sky-400">R$ 0,00</td>
                 <td id="tfoot-inss" class="px-2 py-3.5 text-right">R$ 0,00</td>
-                <td id="tfoot-irrf" class="px-2 py-3.5 text-right text-amber-700">R$ 0,00</td>
-                <td id="tfoot-reducao" class="px-2 py-3.5 text-right text-emerald-700">R$ 0,00</td>
+                <td id="tfoot-irrf" class="px-2 py-3.5 text-right text-amber-700 dark:text-amber-300">R$ 0,00</td>
+                <td id="tfoot-reducao" class="px-2 py-3.5 text-right text-emerald-700 dark:text-emerald-400">R$ 0,00</td>
               </tr>
             </tfoot>
           </table>
@@ -560,11 +585,11 @@
       </div>
 
       <!-- Nota Explicativa 13º Salário -->
-      <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <div class="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 rounded-2xl p-4 flex items-start gap-3">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        <div class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+        <div class="text-xs sm:text-sm text-amber-900 dark:text-amber-200 leading-relaxed">
           <strong>Nota sobre o 13º Salário 2026:</strong> No 13º salário, o cálculo do INSS e do IRRF (incluindo a redução mensal da Lei nº 15.270/2025) incide de forma <strong>exclusiva na fonte e separada</strong> dos salários mensais. Caso tenha recebido o 13º em duas parcelas, informe a soma líquida total recebida (1ª parcela + 2ª parcela) na linha "13º Salário 2026". Seus dados ficam salvos automaticamente neste navegador.
         </div>
       </div>
@@ -577,95 +602,95 @@
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <!-- Tabela INSS 2026 -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none overflow-hidden">
-          <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70">
-            <h2 class="text-base font-bold text-slate-900">Tabela Progressiva INSS 2026</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Portaria Interministerial MPS/MF nº 13/2026 — Cálculo progressivo por faixa</p>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+            <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Tabela Progressiva INSS 2026</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Portaria Interministerial MPS/MF nº 13/2026 — Cálculo progressivo por faixa</p>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left tabular-nums">
-              <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
+              <thead class="text-xs uppercase text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
                 <tr>
                   <th class="px-5 py-3 font-semibold">Salário de Contribuição (R$)</th>
                   <th class="px-5 py-3 font-semibold text-right">Alíquota</th>
                   <th class="px-5 py-3 font-semibold text-right">Parcela a Deduzir</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                 <tr>
-                  <td class="px-5 py-3 text-slate-800">Até R$ 1.621,00</td>
-                  <td class="px-5 py-3 text-right font-semibold text-brand">7,5%</td>
-                  <td class="px-5 py-3 text-right text-slate-600">R$ 0,00</td>
+                  <td class="px-5 py-3 text-slate-800 dark:text-slate-200">Até R$ 1.621,00</td>
+                  <td class="px-5 py-3 text-right font-semibold text-brand dark:text-sky-400">7,5%</td>
+                  <td class="px-5 py-3 text-right text-slate-600 dark:text-slate-400">R$ 0,00</td>
                 </tr>
                 <tr>
-                  <td class="px-5 py-3 text-slate-800">De R$ 1.621,01 até R$ 2.902,84</td>
-                  <td class="px-5 py-3 text-right font-semibold text-brand">9,0%</td>
-                  <td class="px-5 py-3 text-right text-slate-600">R$ 24,32</td>
+                  <td class="px-5 py-3 text-slate-800 dark:text-slate-200">De R$ 1.621,01 até R$ 2.902,84</td>
+                  <td class="px-5 py-3 text-right font-semibold text-brand dark:text-sky-400">9,0%</td>
+                  <td class="px-5 py-3 text-right text-slate-600 dark:text-slate-400">R$ 24,32</td>
                 </tr>
                 <tr>
-                  <td class="px-5 py-3 text-slate-800">De R$ 2.902,85 até R$ 4.354,27</td>
-                  <td class="px-5 py-3 text-right font-semibold text-brand">12,0%</td>
-                  <td class="px-5 py-3 text-right text-slate-600">R$ 111,40</td>
+                  <td class="px-5 py-3 text-slate-800 dark:text-slate-200">De R$ 2.902,85 até R$ 4.354,27</td>
+                  <td class="px-5 py-3 text-right font-semibold text-brand dark:text-sky-400">12,0%</td>
+                  <td class="px-5 py-3 text-right text-slate-600 dark:text-slate-400">R$ 111,40</td>
                 </tr>
                 <tr>
-                  <td class="px-5 py-3 text-slate-800">De R$ 4.354,28 até R$ 8.475,55</td>
-                  <td class="px-5 py-3 text-right font-semibold text-brand">14,0%</td>
-                  <td class="px-5 py-3 text-right text-slate-600">R$ 198,49</td>
+                  <td class="px-5 py-3 text-slate-800 dark:text-slate-200">De R$ 4.354,28 até R$ 8.475,55</td>
+                  <td class="px-5 py-3 text-right font-semibold text-brand dark:text-sky-400">14,0%</td>
+                  <td class="px-5 py-3 text-right text-slate-600 dark:text-slate-400">R$ 198,49</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 text-xs text-slate-600 flex flex-wrap justify-between gap-2 tabular-nums">
+          <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 flex flex-wrap justify-between gap-2 tabular-nums">
             <span><strong>Teto de contribuição:</strong> R$ 8.475,55</span>
             <span><strong>Desconto máximo:</strong> R$ 988,09</span>
           </div>
         </div>
 
         <!-- Tabela IRRF 2026 -->
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none overflow-hidden">
-          <div class="px-5 py-4 border-b border-slate-200 bg-slate-50/70">
-            <h2 class="text-base font-bold text-slate-900">Tabela Progressiva Mensal IRRF 2026</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Aplicada sobre a base de cálculo (Bruto − maior entre Deduções Legais ou Simplificado)</p>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40">
+            <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Tabela Progressiva Mensal IRRF 2026</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Aplicada sobre a base de cálculo (Bruto − maior entre Deduções Legais ou Simplificado)</p>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left tabular-nums">
-              <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
+              <thead class="text-xs uppercase text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
                 <tr>
                   <th class="px-5 py-3 font-semibold">Base de Cálculo Mensal (R$)</th>
                   <th class="px-5 py-3 font-semibold text-right">Alíquota</th>
                   <th class="px-5 py-3 font-semibold text-right">Parcela a Deduzir</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                 <tr>
-                  <td class="px-5 py-3 text-slate-800">Até R$ 2.428,80</td>
-                  <td class="px-5 py-3 text-right font-semibold text-emerald-600">Isento</td>
-                  <td class="px-5 py-3 text-right text-slate-600">R$ 0,00</td>
+                  <td class="px-5 py-3 text-slate-800 dark:text-slate-200">Até R$ 2.428,80</td>
+                  <td class="px-5 py-3 text-right font-semibold text-emerald-600 dark:text-emerald-400">Isento</td>
+                  <td class="px-5 py-3 text-right text-slate-600 dark:text-slate-400">R$ 0,00</td>
                 </tr>
                 <tr>
-                  <td class="px-5 py-3 text-slate-800">De R$ 2.428,81 até R$ 2.826,65</td>
-                  <td class="px-5 py-3 text-right font-semibold text-brand">7,5%</td>
-                  <td class="px-5 py-3 text-right text-slate-600">R$ 182,16</td>
+                  <td class="px-5 py-3 text-slate-800 dark:text-slate-200">De R$ 2.428,81 até R$ 2.826,65</td>
+                  <td class="px-5 py-3 text-right font-semibold text-brand dark:text-sky-400">7,5%</td>
+                  <td class="px-5 py-3 text-right text-slate-600 dark:text-slate-400">R$ 182,16</td>
                 </tr>
                 <tr>
-                  <td class="px-5 py-3 text-slate-800">De R$ 2.826,66 até R$ 3.751,05</td>
-                  <td class="px-5 py-3 text-right font-semibold text-brand">15,0%</td>
-                  <td class="px-5 py-3 text-right text-slate-600">R$ 394,16</td>
+                  <td class="px-5 py-3 text-slate-800 dark:text-slate-200">De R$ 2.826,66 até R$ 3.751,05</td>
+                  <td class="px-5 py-3 text-right font-semibold text-brand dark:text-sky-400">15,0%</td>
+                  <td class="px-5 py-3 text-right text-slate-600 dark:text-slate-400">R$ 394,16</td>
                 </tr>
                 <tr>
-                  <td class="px-5 py-3 text-slate-800">De R$ 3.751,06 até R$ 4.664,68</td>
-                  <td class="px-5 py-3 text-right font-semibold text-brand">22,5%</td>
-                  <td class="px-5 py-3 text-right text-slate-600">R$ 675,49</td>
+                  <td class="px-5 py-3 text-slate-800 dark:text-slate-200">De R$ 3.751,06 até R$ 4.664,68</td>
+                  <td class="px-5 py-3 text-right font-semibold text-brand dark:text-sky-400">22,5%</td>
+                  <td class="px-5 py-3 text-right text-slate-600 dark:text-slate-400">R$ 675,49</td>
                 </tr>
                 <tr>
-                  <td class="px-5 py-3 text-slate-800">Acima de R$ 4.664,68</td>
-                  <td class="px-5 py-3 text-right font-semibold text-brand">27,5%</td>
-                  <td class="px-5 py-3 text-right text-slate-600">R$ 908,73</td>
+                  <td class="px-5 py-3 text-slate-800 dark:text-slate-200">Acima de R$ 4.664,68</td>
+                  <td class="px-5 py-3 text-right font-semibold text-brand dark:text-sky-400">27,5%</td>
+                  <td class="px-5 py-3 text-right text-slate-600 dark:text-slate-400">R$ 908,73</td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 text-xs text-slate-600 flex flex-wrap justify-between gap-2 tabular-nums">
+          <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 flex flex-wrap justify-between gap-2 tabular-nums">
             <span><strong>Dedução por dependente:</strong> R$ 189,59</span>
             <span><strong>Desconto simplificado mensal:</strong> R$ 607,20</span>
           </div>
@@ -673,31 +698,31 @@
       </div>
 
       <!-- Tabela Redução Mensal IRRF 2026 (Lei 15.270/2025) -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-200 bg-emerald-50/50">
-          <h2 class="text-base font-bold text-slate-900">Tabela de Redução Mensal do IRRF 2026 (Lei nº 15.270/2025)</h2>
-          <p class="text-xs text-slate-600 mt-0.5">Redutor aplicado sobre o imposto apurado na tabela progressiva, conforme o rendimento tributável mensal (salário bruto)</p>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-emerald-50/50 dark:bg-emerald-950/30">
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Tabela de Redução Mensal do IRRF 2026 (Lei nº 15.270/2025)</h2>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Redutor aplicado sobre o imposto apurado na tabela progressiva, conforme o rendimento tributável mensal (salário bruto)</p>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left tabular-nums">
-            <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
+            <thead class="text-xs uppercase text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th class="px-5 py-3 font-semibold">Faixa de Rendimento Tributável Mensal (Bruto)</th>
                 <th class="px-5 py-3 font-semibold">Fórmula / Regra de Redução do Imposto</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
               <tr>
-                <td class="px-5 py-3.5 font-semibold text-emerald-700">Até R$ 5.000,00</td>
-                <td class="px-5 py-3.5 text-slate-700">Redução de até <strong>R$ 312,89</strong>, limitada ao imposto apurado. O IRRF mensal zera quando a fonte pagadora aplica o desconto simplificado de R$ 607,20 (ou deduções legais maiores); com deduções legais menores que isso, pode sobrar imposto.</td>
+                <td class="px-5 py-3.5 font-semibold text-emerald-700 dark:text-emerald-400">Até R$ 5.000,00</td>
+                <td class="px-5 py-3.5 text-slate-700 dark:text-slate-300">Redução de até <strong>R$ 312,89</strong>, limitada ao imposto apurado. O IRRF mensal zera quando a fonte pagadora aplica o desconto simplificado de R$ 607,20 (ou deduções legais maiores); com deduções legais menores que isso, pode sobrar imposto.</td>
               </tr>
               <tr>
-                <td class="px-5 py-3.5 font-semibold text-brand">De R$ 5.000,01 até R$ 7.350,00</td>
-                <td class="px-5 py-3.5 text-slate-700">Redução = <strong>R$ 978,62 − (0,133145 × rendimento tributável mensal)</strong>.</td>
+                <td class="px-5 py-3.5 font-semibold text-brand dark:text-sky-400">De R$ 5.000,01 até R$ 7.350,00</td>
+                <td class="px-5 py-3.5 text-slate-700 dark:text-slate-300">Redução = <strong>R$ 978,62 − (0,133145 × rendimento tributável mensal)</strong>.</td>
               </tr>
               <tr>
-                <td class="px-5 py-3.5 font-semibold text-slate-700">Acima de R$ 7.350,00</td>
-                <td class="px-5 py-3.5 text-slate-700">Sem redução adicional (aplica-se integralmente o imposto da tabela progressiva).</td>
+                <td class="px-5 py-3.5 font-semibold text-slate-700 dark:text-slate-300">Acima de R$ 7.350,00</td>
+                <td class="px-5 py-3.5 text-slate-700 dark:text-slate-300">Sem redução adicional (aplica-se integralmente o imposto da tabela progressiva).</td>
               </tr>
             </tbody>
           </table>
@@ -705,9 +730,9 @@
       </div>
 
       <!-- Memória de Cálculo & Como funciona o cálculo reverso -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none p-5 sm:p-6">
-        <h3 class="text-base font-bold text-slate-900 mb-3">Como funciona o cálculo reverso (Líquido → Bruto)?</h3>
-        <div class="text-sm text-slate-600 space-y-2.5 leading-relaxed">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none p-5 sm:p-6">
+        <h3 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-3">Como funciona o cálculo reverso (Líquido → Bruto)?</h3>
+        <div class="text-sm text-slate-600 dark:text-slate-400 space-y-2.5 leading-relaxed">
           <p>
             Como o INSS, o IRRF e a redução da Lei nº 15.270/2025 mudam de faixa e de regra conforme o salário bruto aumenta (incluindo a escolha automática entre deduções legais e desconto simplificado de R$ 607,20), não existe uma fórmula linear única para inverter o cálculo.
           </p>
@@ -724,8 +749,8 @@
   </main>
 
   <!-- Rodapé -->
-  <footer class="border-t border-slate-200 bg-white mt-auto print:hidden">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-auto print:hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
       <span>Calculadora Salário Líquido → Bruto (2026) • Ferramenta de estimativa contábil</span>
       <span>Base: Portaria MPS/MF nº 13/2026 &amp; Lei nº 15.270/2025</span>
     </div>
@@ -733,7 +758,7 @@
 
   <!-- Toast de Notificação -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none print:hidden">
-    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+    <div class="bg-slate-900 dark:bg-slate-800 dark:ring-1 dark:ring-slate-700 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
       <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 20 20" fill="currentColor">
         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
       </svg>
@@ -742,14 +767,14 @@
   </div>
 
   <!-- Modal de Confirmação para Limpar Tabela (substitui confirm()) -->
-  <div id="modal-limpar" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 print:hidden">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
-      <h3 class="text-base font-bold text-slate-900">Limpar Consolidado Anual 2026?</h3>
-      <p class="text-sm text-slate-600 mt-2">
+  <div id="modal-limpar" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 dark:bg-black/60 backdrop-blur-xs p-4 print:hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 dark:border-slate-800">
+      <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">Limpar Consolidado Anual 2026?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">
         Todos os valores digitados nos 12 meses e no 13º salário serão zerados. Esta ação não pode ser desfeita.
       </p>
       <div class="mt-5 flex justify-end gap-2.5">
-        <button type="button" onclick="fecharModalLimpar()" class="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+        <button type="button" onclick="fecharModalLimpar()" class="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition">
           Cancelar
         </button>
         <button type="button" onclick="confirmarLimparTabela()" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">
@@ -782,10 +807,10 @@
 
     // Selo do espelho de contracheque, conforme o líquido reconstruído bate ou não com o informado
     const SELOS_CONFERENCIA = {
-      ok: { texto: '✓ Conferido', classes: ['bg-emerald-50', 'text-emerald-700', 'border-emerald-200'] },
-      aviso: { texto: '≈ Diferença de centavos', classes: ['bg-amber-50', 'text-amber-700', 'border-amber-200'] },
-      erro: { texto: '✕ Não confere', classes: ['bg-rose-50', 'text-rose-700', 'border-rose-200'] },
-      neutro: { texto: 'Aguardando valor', classes: ['bg-slate-100', 'text-slate-600', 'border-slate-200'] },
+      ok: { texto: '✓ Conferido', classes: ['bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'dark:bg-emerald-950/40', 'dark:text-emerald-400', 'dark:border-emerald-900'] },
+      aviso: { texto: '≈ Diferença de centavos', classes: ['bg-amber-50', 'text-amber-700', 'border-amber-200', 'dark:bg-amber-950/40', 'dark:text-amber-300', 'dark:border-amber-900/60'] },
+      erro: { texto: '✕ Não confere', classes: ['bg-rose-50', 'text-rose-700', 'border-rose-200', 'dark:bg-rose-950/40', 'dark:text-rose-400', 'dark:border-rose-900'] },
+      neutro: { texto: 'Aguardando valor', classes: ['bg-slate-100', 'text-slate-600', 'border-slate-200', 'dark:bg-slate-800', 'dark:text-slate-400', 'dark:border-slate-800'] },
     };
 
     // =========================================================
@@ -1036,13 +1061,13 @@
       document.getElementById('tab-' + tabId).classList.remove('hidden');
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.remove('border-brand', 'text-brand', 'font-semibold');
-        btn.classList.add('border-transparent', 'text-slate-500', 'font-medium');
+        btn.classList.remove('border-brand', 'text-brand', 'dark:border-sky-400', 'dark:text-sky-400', 'font-semibold');
+        btn.classList.add('border-transparent', 'text-slate-500', 'dark:text-slate-400', 'font-medium');
       });
 
       const activeBtn = document.getElementById('tab-btn-' + tabId);
-      activeBtn.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
-      activeBtn.classList.add('border-brand', 'text-brand', 'font-semibold');
+      activeBtn.classList.remove('border-transparent', 'text-slate-500', 'dark:text-slate-400', 'font-medium');
+      activeBtn.classList.add('border-brand', 'text-brand', 'dark:border-sky-400', 'dark:text-sky-400', 'font-semibold');
     }
 
     let toastTimer = null;
@@ -1165,14 +1190,14 @@
         : `Deduções Legais (${formatBRL(res.deducoesLegais)})`;
 
       let detalhesHtml = `
-        <div>• Dedução aplicada: <span class="font-medium text-slate-700">${tipoDeducao}</span></div>
-        <div>• Base de cálculo IR: <span class="font-medium text-slate-700">${formatBRL(res.baseIR)}</span> (faixa ${(res.aliquotaTabela * 100).toFixed(1).replace('.', ',')}%)</div>
-        <div>• Imposto pela tabela: <span class="font-medium text-slate-700">${formatBRL(res.irrfTabela)}</span></div>
+        <div>• Dedução aplicada: <span class="font-medium text-slate-700 dark:text-slate-300">${tipoDeducao}</span></div>
+        <div>• Base de cálculo IR: <span class="font-medium text-slate-700 dark:text-slate-300">${formatBRL(res.baseIR)}</span> (faixa ${(res.aliquotaTabela * 100).toFixed(1).replace('.', ',')}%)</div>
+        <div>• Imposto pela tabela: <span class="font-medium text-slate-700 dark:text-slate-300">${formatBRL(res.irrfTabela)}</span></div>
       `;
       if (res.reducao > 0) {
-        detalhesHtml += `<div class="text-emerald-700 font-medium">• Redução Lei nº 15.270/2025: − ${formatBRL(res.reducao)}</div>`;
+        detalhesHtml += `<div class="text-emerald-700 dark:text-emerald-400 font-medium">• Redução Lei nº 15.270/2025: − ${formatBRL(res.reducao)}</div>`;
       } else if (res.bruto > 0 && res.bruto <= 7350 && res.irrfTabela === 0) {
-        detalhesHtml += `<div class="text-emerald-700">• Isento pela faixa de base de cálculo</div>`;
+        detalhesHtml += `<div class="text-emerald-700 dark:text-emerald-400">• Isento pela faixa de base de cálculo</div>`;
       }
       document.getElementById('tbl-irrf-detalhes').innerHTML = detalhesHtml;
 
@@ -1335,7 +1360,7 @@
     function campoMoedaLinha(idx, campo, valor) {
       return `
         <div class="relative w-28">
-          <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-400 text-xs pointer-events-none print:hidden">R$</span>
+          <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-400 dark:text-slate-500 text-xs pointer-events-none print:hidden">R$</span>
           <input
             type="text"
             inputmode="decimal"
@@ -1343,7 +1368,7 @@
             placeholder="0,00"
             oninput="atualizarLinhaAnual(${idx}, '${campo}', this.value)"
             onblur="this.value = parseMoneyBR(this.value) > 0 ? formatNumberBR(parseMoneyBR(this.value)) : ''"
-            class="w-full pl-8 pr-2.5 py-1.5 text-sm text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand tabular-nums print:border-0 print:bg-transparent print:p-0"
+            class="w-full pl-8 pr-2.5 py-1.5 text-sm text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 tabular-nums print:border-0 print:bg-transparent print:p-0"
           />
         </div>`;
     }
@@ -1393,17 +1418,17 @@
         const res = calcularResultadoLinha(linha);
         const is13 = idx === 12;
         const tr = document.createElement('tr');
-        tr.className = is13 ? 'bg-sky-50/50 font-medium' : 'hover:bg-slate-50/70 transition-colors';
+        tr.className = is13 ? 'bg-sky-50/50 dark:bg-sky-950/30 font-medium' : 'hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors';
 
         tr.innerHTML = `
           <td class="px-2 py-2.5 whitespace-nowrap">
-            <div class="font-semibold text-slate-800">${MESES_2026[idx]}</div>
-            ${is13 ? '<span class="text-[10px] font-semibold uppercase tracking-wide text-brand">Tributação exclusiva</span>' : ''}
-            ${linha.usarSimplificado === false ? '<div class="text-[10px] font-semibold uppercase tracking-wide text-amber-700">Sem desconto simplificado</div>' : ''}
+            <div class="font-semibold text-slate-800 dark:text-slate-200">${MESES_2026[idx]}</div>
+            ${is13 ? '<span class="text-[10px] font-semibold uppercase tracking-wide text-brand dark:text-sky-400">Tributação exclusiva</span>' : ''}
+            ${linha.usarSimplificado === false ? '<div class="text-[10px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">Sem desconto simplificado</div>' : ''}
           </td>
           <td class="px-2 py-2">
             <div class="relative w-32">
-              <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-400 text-xs pointer-events-none print:hidden">R$</span>
+              <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-slate-400 dark:text-slate-500 text-xs pointer-events-none print:hidden">R$</span>
               <input
                 type="text"
                 inputmode="decimal"
@@ -1411,7 +1436,7 @@
                 placeholder="0,00"
                 oninput="atualizarLinhaAnual(${idx}, 'liquido', this.value)"
                 onblur="this.value = parseMoneyBR(this.value) > 0 ? formatNumberBR(parseMoneyBR(this.value)) : ''"
-                class="w-full pl-8 pr-2.5 py-1.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand tabular-nums print:border-0 print:bg-transparent print:p-0"
+                class="w-full pl-8 pr-2.5 py-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 tabular-nums print:border-0 print:bg-transparent print:p-0"
               />
             </div>
           </td>
@@ -1424,15 +1449,15 @@
               value="${linha.dependentes || 0}"
               oninput="atualizarDependentesLinha(${idx}, this.value)"
               aria-label="Dependentes em ${MESES_2026[idx]}"
-              class="w-16 px-2 py-1.5 text-sm text-center text-slate-700 bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand tabular-nums print:border-0 print:bg-transparent print:p-0"
+              class="w-16 px-2 py-1.5 text-sm text-center text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 tabular-nums print:border-0 print:bg-transparent print:p-0"
             />
           </td>
           <td class="px-2 py-2">${campoMoedaLinha(idx, 'deducaoExtra', linha.deducaoExtra)}</td>
           <td class="px-2 py-2">${campoMoedaLinha(idx, 'verbasIsentas', linha.verbasIsentas)}</td>
-          <td id="row-bruto-${idx}" class="px-2 py-2.5 text-right font-bold text-brand whitespace-nowrap">${formatBRL(res.bruto)}</td>
-          <td id="row-inss-${idx}" class="px-2 py-2.5 text-right text-slate-700 whitespace-nowrap">${formatBRL(res.inss)}</td>
-          <td id="row-irrf-${idx}" class="px-2 py-2.5 text-right text-amber-700 font-medium whitespace-nowrap">${formatBRL(res.irrfFinal)}</td>
-          <td id="row-reducao-${idx}" class="px-2 py-2.5 text-right text-emerald-700 whitespace-nowrap">${formatBRL(res.reducao)}</td>
+          <td id="row-bruto-${idx}" class="px-2 py-2.5 text-right font-bold text-brand dark:text-sky-400 whitespace-nowrap">${formatBRL(res.bruto)}</td>
+          <td id="row-inss-${idx}" class="px-2 py-2.5 text-right text-slate-700 dark:text-slate-300 whitespace-nowrap">${formatBRL(res.inss)}</td>
+          <td id="row-irrf-${idx}" class="px-2 py-2.5 text-right text-amber-700 dark:text-amber-300 font-medium whitespace-nowrap">${formatBRL(res.irrfFinal)}</td>
+          <td id="row-reducao-${idx}" class="px-2 py-2.5 text-right text-emerald-700 dark:text-emerald-400 whitespace-nowrap">${formatBRL(res.reducao)}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1477,11 +1502,11 @@
       const badge = document.getElementById('badge-meses-preenchidos');
       badge.textContent = `${preenchidos}/13`;
       if (preenchidos > 0) {
-        badge.classList.remove('bg-slate-100', 'text-slate-600');
-        badge.classList.add('bg-emerald-100', 'text-emerald-700');
+        badge.classList.remove('bg-slate-100', 'text-slate-600', 'dark:bg-slate-800', 'dark:text-slate-400');
+        badge.classList.add('bg-emerald-100', 'text-emerald-700', 'dark:bg-emerald-900/50', 'dark:text-emerald-400');
       } else {
-        badge.classList.add('bg-slate-100', 'text-slate-600');
-        badge.classList.remove('bg-emerald-100', 'text-emerald-700');
+        badge.classList.add('bg-slate-100', 'text-slate-600', 'dark:bg-slate-800', 'dark:text-slate-400');
+        badge.classList.remove('bg-emerald-100', 'text-emerald-700', 'dark:bg-emerald-900/50', 'dark:text-emerald-400');
       }
     }
 

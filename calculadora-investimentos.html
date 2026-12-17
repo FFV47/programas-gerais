@@ -9,13 +9,15 @@
   <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
   <script src="registrar-sw.js" defer></script>
+  <!-- Sem defer: aplica o tema antes de a página aparecer -->
+  <script src="tema.js"></script>
   <!-- Tailwind compilado, o mesmo CSS de todas as páginas; para gerar de novo, veja tailwind/tailwind.config.cjs -->
   <link rel="stylesheet" href="css/site.css">
 </head>
-<body class="min-h-screen flex flex-col antialiased bg-slate-50 text-slate-900 print:bg-white">
+<body class="min-h-screen flex flex-col antialiased bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 print:bg-white">
 
   <!-- CABEÇALHO -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 print:static">
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 print:static">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-3">
         <div class="flex items-center gap-3">
@@ -26,21 +28,42 @@
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Comparador de Investimentos</h1>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light text-brand">Regras de dez/2026</span>
+              <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">Comparador de Investimentos</h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light dark:bg-sky-400/10 text-brand dark:text-sky-400">Regras de dez/2026</span>
             </div>
-            <p class="text-xs sm:text-sm text-slate-500">CDB, fundos de investimento e LCI/LCA lado a lado, pelo valor líquido de IR, IOF, come-cotas e taxa de administração.</p>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">CDB, fundos de investimento e LCI/LCA lado a lado, pelo valor líquido de IR, IOF, come-cotas e taxa de administração.</p>
           </div>
         </div>
-        <div class="self-start sm:self-auto shrink-0 flex flex-wrap gap-2 print:hidden">
-          <a href="./" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">← Calculadoras</a>
-          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" id="btnPrint" title="Imprimir ou salvar como PDF">
+        <div class="self-start sm:self-auto shrink-0 flex flex-wrap items-center gap-2 print:hidden">
+          <!-- Seletor de tema (tema.js): claro, escuro ou o do sistema -->
+          <div class="inline-flex items-center p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg print:hidden" role="group" aria-label="Tema">
+            <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="claro" aria-pressed="false" title="Tema claro">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+              <span class="sr-only">Claro</span>
+            </button>
+            <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="escuro" aria-pressed="false" title="Tema escuro">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+              <span class="sr-only">Escuro</span>
+            </button>
+            <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="sistema" aria-pressed="false" title="Tema do sistema">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span class="sr-only">Sistema</span>
+            </button>
+          </div>
+          <a href="./" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400">← Calculadoras</a>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" id="btnPrint" title="Imprimir ou salvar como PDF">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
             </svg>
             Imprimir
           </button>
-          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" id="btnReset" title="Apagar os valores digitados">Limpar Tudo</button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/40 rounded-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" id="btnReset" title="Apagar os valores digitados">Limpar Tudo</button>
         </div>
       </div>
     </div>
@@ -51,27 +74,27 @@
     <!-- COLUNA ESQUERDA: ENTRADAS -->
     <section class="min-w-0 space-y-6" aria-label="Parâmetros da simulação">
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
-        <h2 class="text-base font-bold text-slate-900 mb-4">1. Aplicação</h2>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">1. Aplicação</h2>
 
         <div class="mb-3.5 min-w-0">
-          <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="valorInicial">Valor aplicado</label>
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="valorInicial">Valor aplicado</label>
           <div class="relative flex items-center">
-            <span class="absolute left-3.5 text-[0.8rem] font-semibold text-slate-400 pointer-events-none whitespace-nowrap">R$</span>
-            <input type="text" inputmode="decimal" class="w-full min-w-0 pl-10 pr-3 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums" id="valorInicial" value="0,00">
+            <span class="absolute left-3.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">R$</span>
+            <input type="text" inputmode="decimal" class="w-full min-w-0 pl-10 pr-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="valorInicial" value="0,00">
           </div>
         </div>
 
         <div class="grid grid-cols-1 min-[421px]:grid-cols-2 gap-x-3">
           <div class="mb-3.5 min-w-0">
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="dataInicio">Data da aplicação</label>
-            <input type="date" class="w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums" id="dataInicio" min="1900-01-01" max="2200-12-31">
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="dataInicio">Data da aplicação</label>
+            <input type="date" class="w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="dataInicio" min="1900-01-01" max="2200-12-31">
           </div>
           <div class="mb-3.5 min-w-0">
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="prazoQuantidade">Prazo</label>
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="prazoQuantidade">Prazo</label>
             <div class="grid grid-cols-2 gap-2">
-              <input type="number" class="w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums" id="prazoQuantidade" min="1" step="1" value="2" aria-label="Quantidade">
-              <select class="w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition cursor-pointer" id="prazoUnidade" aria-label="Unidade do prazo">
+              <input type="number" class="w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="prazoQuantidade" min="1" step="1" value="2" aria-label="Quantidade">
+              <select class="w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition cursor-pointer" id="prazoUnidade" aria-label="Unidade do prazo">
                 <option value="dias">dias</option>
                 <option value="meses">meses</option>
                 <option value="anos" selected>anos</option>
@@ -80,35 +103,35 @@
           </div>
         </div>
 
-        <div class="mb-3.5 px-3.5 py-2.5 text-sm font-semibold text-brand-dark bg-brand-light border border-brand-muted rounded-xl" id="resumoPrazo" aria-live="polite">—</div>
-        <p class="hidden -mt-1 mb-3.5 px-2.5 py-1.5 text-xs leading-snug text-amber-700 bg-amber-50 border border-amber-200 rounded-md" id="avisoDatas" role="note" aria-live="polite"></p>
+        <div class="mb-3.5 px-3.5 py-2.5 text-sm font-semibold text-brand-dark dark:text-sky-200 bg-brand-light dark:bg-sky-400/10 border border-brand-muted dark:border-sky-900 rounded-xl" id="resumoPrazo" aria-live="polite">—</div>
+        <p class="hidden -mt-1 mb-3.5 px-2.5 py-1.5 text-xs leading-snug text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-md" id="avisoDatas" role="note" aria-live="polite"></p>
 
         <div class="grid grid-cols-1 min-[421px]:grid-cols-2 gap-x-3">
           <div class="mb-3.5 min-w-0">
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="cdi">CDI projetado</label>
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="cdi">CDI projetado</label>
             <div class="relative flex items-center">
-              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-[calc(2.7rem+18px)] py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums" id="cdi" value="0">
-              <span class="absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 pointer-events-none whitespace-nowrap">% a.a.</span>
+              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-[calc(2.7rem+18px)] py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="cdi" value="0">
+              <span class="absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">% a.a.</span>
             </div>
           </div>
           <div class="mb-3.5 min-w-0">
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="ipca">IPCA projetado</label>
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="ipca">IPCA projetado</label>
             <div class="relative flex items-center">
-              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-[calc(2.7rem+18px)] py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums" id="ipca" value="0">
-              <span class="absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 pointer-events-none whitespace-nowrap">% a.a.</span>
+              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-[calc(2.7rem+18px)] py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="ipca" value="0">
+              <span class="absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">% a.a.</span>
             </div>
           </div>
         </div>
-        <p class="text-xs text-slate-500 leading-snug">Taxas médias para todo o prazo. Referência em dez/2026: CDI de 13,65% (Selic de 13,75% do Copom menos 0,10 p.p.) e IPCA de 5,32% (mediana do Focus para 2027, em 14/12/2026).</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-snug">Taxas médias para todo o prazo. Referência em dez/2026: CDI de 13,65% (Selic de 13,75% do Copom menos 0,10 p.p.) e IPCA de 5,32% (mediana do Focus para 2027, em 14/12/2026).</p>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
         <div class="flex items-baseline justify-between gap-2 mb-4">
-          <h2 class="text-base font-bold text-slate-900">2. Investimentos</h2>
-          <span class="text-xs font-medium text-slate-500" id="contadorProdutos"></span>
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">2. Investimentos</h2>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400" id="contadorProdutos"></span>
         </div>
         <div class="space-y-3" id="listaProdutos"></div>
-        <button type="button" class="w-full mt-3 p-2.5 text-sm font-semibold text-brand bg-brand-light border border-dashed border-brand rounded-xl transition enabled:hover:bg-brand-light-hover disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand print:hidden" id="btnAdicionar">+ Adicionar investimento</button>
+        <button type="button" class="w-full mt-3 p-2.5 text-sm font-semibold text-brand dark:text-sky-400 bg-brand-light dark:bg-sky-400/10 border border-dashed border-brand dark:border-sky-400 rounded-xl transition enabled:hover:bg-brand-light-hover dark:enabled:hover:bg-sky-400/20 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400 print:hidden" id="btnAdicionar">+ Adicionar investimento</button>
       </div>
     </section>
 
@@ -123,63 +146,63 @@
           <div class="mt-0.5 text-2xl font-extrabold tracking-tight tabular-nums" id="kpiMelhorValor">—</div>
           <div class="mt-1 text-xs text-sky-100/90" id="kpiMelhorSub"></div>
         </div>
-        <div class="min-w-0 bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Vantagem sobre o 2º</div>
+        <div class="min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Vantagem sobre o 2º</div>
           <div class="mt-0.5 text-2xl font-extrabold tracking-tight tabular-nums" id="kpiVantagem">—</div>
-          <div class="mt-1 text-xs text-slate-500" id="kpiVantagemSub"></div>
+          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400" id="kpiVantagemSub"></div>
         </div>
-        <div class="min-w-0 bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rentabilidade líquida do melhor</div>
+        <div class="min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rentabilidade líquida do melhor</div>
           <div class="mt-0.5 text-2xl font-extrabold tracking-tight tabular-nums" id="kpiRentAnual">—</div>
-          <div class="mt-1 text-xs text-slate-500" id="kpiRentSub"></div>
+          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400" id="kpiRentSub"></div>
         </div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
         <div class="flex items-baseline justify-between gap-2 mb-4">
-          <h2 class="text-base font-bold text-slate-900">Comparativo no resgate</h2>
-          <span class="text-xs font-medium text-slate-500">do maior para o menor valor líquido</span>
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Comparativo no resgate</h2>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">do maior para o menor valor líquido</span>
         </div>
         <div class="overflow-x-auto -mx-1">
           <table class="w-full text-sm tabular-nums">
-            <thead class="text-xs uppercase text-slate-500">
+            <thead class="text-xs uppercase text-slate-500 dark:text-slate-400">
               <tr>
-                <th class="px-2 py-3 text-left font-semibold whitespace-nowrap bg-slate-50 border-y border-slate-200">#</th>
-                <th class="px-2 py-3 text-left font-semibold whitespace-nowrap bg-slate-50 border-y border-slate-200">Investimento</th>
-                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 border-y border-slate-200">Valor líquido</th>
-                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 border-y border-slate-200">Rendimento</th>
-                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 border-y border-slate-200">IR + IOF</th>
-                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 border-y border-slate-200">Líquido a.a.</th>
-                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 border-y border-slate-200">Real a.a.</th>
-                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 border-y border-slate-200" title="Percentual do CDI que um CDB precisaria pagar, no mesmo prazo, para chegar ao mesmo valor líquido">CDB equiv.</th>
+                <th class="px-2 py-3 text-left font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">#</th>
+                <th class="px-2 py-3 text-left font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">Investimento</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">Valor líquido</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">Rendimento</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">IR + IOF</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">Líquido a.a.</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">Real a.a.</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800" title="Percentual do CDI que um CDB precisaria pagar, no mesmo prazo, para chegar ao mesmo valor líquido">CDB equiv.</th>
               </tr>
             </thead>
             <tbody id="rankingCorpo"></tbody>
           </table>
         </div>
-        <p class="mt-1.5 text-xs text-slate-500 leading-snug">“Rendimento” e “Líquido a.a.” já descontam IR, IOF e, nos fundos, a taxa de administração. “Real a.a.” desconta também o IPCA projetado. “CDB equiv.” é o % do CDI que um CDB precisaria pagar, no mesmo prazo, para chegar ao mesmo valor líquido.</p>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">“Rendimento” e “Líquido a.a.” já descontam IR, IOF e, nos fundos, a taxa de administração. “Real a.a.” desconta também o IPCA projetado. “CDB equiv.” é o % do CDI que um CDB precisaria pagar, no mesmo prazo, para chegar ao mesmo valor líquido.</p>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
-        <h2 class="text-base font-bold text-slate-900 mb-4">Valor líquido se resgatado em cada data</h2>
-        <div class="relative w-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand/30" id="chartWrapper" tabindex="0" role="group" aria-label="Gráfico do valor líquido de cada investimento ao longo do prazo. Use as setas para percorrer as datas.">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">Valor líquido se resgatado em cada data</h2>
+        <div class="relative w-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand/30 dark:focus-visible:ring-sky-400/30" id="chartWrapper" tabindex="0" role="group" aria-label="Gráfico do valor líquido de cada investimento ao longo do prazo. Use as setas para percorrer as datas.">
           <svg class="block w-full h-auto" id="chartSvg" viewBox="0 0 720 320" role="img" aria-label="Valor líquido de resgate de cada investimento ao longo do prazo"></svg>
-          <div class="hidden absolute z-[5] min-w-[190px] max-w-[280px] px-2.5 py-2 text-xs text-slate-50 bg-slate-900 rounded-lg shadow-md pointer-events-none" id="chartTooltip" aria-hidden="true"></div>
+          <div class="hidden absolute z-[5] min-w-[190px] max-w-[280px] px-2.5 py-2 text-xs text-slate-50 bg-slate-900 dark:bg-slate-800 dark:ring-1 dark:ring-slate-700 rounded-lg shadow-md pointer-events-none" id="chartTooltip" aria-hidden="true"></div>
         </div>
         <p class="sr-only" id="chartAnuncio" aria-live="polite"></p>
-        <div class="flex flex-wrap gap-x-4 gap-y-1.5 mt-2.5 text-[0.8rem] text-slate-600" id="chartLegenda"></div>
-        <p class="mt-1.5 text-xs text-slate-500 leading-snug">Já descontados IR, IOF e, nos fundos, a taxa de administração. Os degraus marcam a troca de faixa do IR (181, 361 e 721 dias) e o fim do IOF (30 dias). A linha tracejada é o valor aplicado.</p>
+        <div class="flex flex-wrap gap-x-4 gap-y-1.5 mt-2.5 text-[0.8rem] text-slate-600 dark:text-slate-400" id="chartLegenda"></div>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">Já descontados IR, IOF e, nos fundos, a taxa de administração. Os degraus marcam a troca de faixa do IR (181, 361 e 721 dias) e o fim do IOF (30 dias). A linha tracejada é o valor aplicado.</p>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
-        <h2 class="text-base font-bold text-slate-900 mb-4">Detalhamento</h2>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">Detalhamento</h2>
         <div class="grid grid-cols-[repeat(auto-fill,minmax(250px,1fr))] gap-3" id="detalhes"></div>
       </div>
 
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
-        <h2 class="text-base font-bold text-slate-900 mb-4">Regras e premissas</h2>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">Regras e premissas</h2>
         <h3 class="text-sm font-bold mb-1.5">Tributação usada</h3>
-        <ul class="list-disc pl-5 space-y-1 text-[0.8rem] text-slate-600">
+        <ul class="list-disc pl-5 space-y-1 text-[0.8rem] text-slate-600 dark:text-slate-400">
           <li><strong>CDB e fundos de renda fixa ou multimercado de longo prazo:</strong> IR sobre o rendimento de 22,5% até 180 dias, 20% de 181 a 360, 17,5% de 361 a 720 e 15% acima de 720 dias corridos.</li>
           <li><strong>Fundos de curto prazo:</strong> 22,5% até 180 dias e 20% depois disso.</li>
           <li><strong>Come-cotas:</strong> no último dia útil de maio e de novembro o fundo recolhe IR sobre o rendimento desde a cobrança anterior, reduzindo o número de cotas: 15% no longo prazo e 20% no curto prazo. No resgate, o fundo cobra a diferença até a alíquota da tabela. Se o come-cotas cair antes de 30 dias da aplicação, o IOF que um resgate pagaria sai da base e volta na cobrança seguinte (IN RFB 1.585/2015, art. 9º, § 3º).</li>
@@ -190,7 +213,7 @@
           <li><strong>FGC:</strong> CDB, LCI e LCA têm garantia de até R$ 250 mil por CPF e por instituição. Fundos de investimento não têm FGC.</li>
         </ul>
         <h3 class="text-sm font-bold mt-3.5 mb-1.5">Premissas da simulação</h3>
-        <ul class="list-disc pl-5 space-y-1 text-[0.8rem] text-slate-600">
+        <ul class="list-disc pl-5 space-y-1 text-[0.8rem] text-slate-600 dark:text-slate-400">
           <li>CDI e IPCA ficam constantes durante todo o prazo.</li>
           <li>Rendimento por dia útil (base 252), com o calendário de feriados nacionais. As faixas de IR e de IOF contam dias corridos.</li>
           <li>% do CDI aplica o percentual sobre a taxa diária do CDI. CDI + taxa e IPCA + taxa compõem as duas taxas.</li>
@@ -812,8 +835,8 @@
        CARTÕES DE INVESTIMENTO
        ======================================================================== */
     // Classes do Tailwind repetidas nos elementos criados pelo script
-    const CLASSE_CAMPO = "w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums";
-    const CLASSE_CAMPO_FIXO = "px-3 py-2.5 text-sm text-slate-600 bg-slate-50 border border-dashed border-slate-300 rounded-xl";
+    const CLASSE_CAMPO = "w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums";
+    const CLASSE_CAMPO_FIXO = "px-3 py-2.5 text-sm text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl";
     const CLASSE_DUAS_COLUNAS = "grid grid-cols-1 min-[421px]:grid-cols-2 gap-x-3";
     // Traço com a cor do investimento no gráfico (a cor vai no atributo style)
     const CLASSE_CHAVE = "shrink-0 inline-block w-4 h-[3px] rounded-sm";
@@ -841,7 +864,7 @@
 
     // Com controle, o rótulo é um <label> ligado a ele; sem controle (texto fixo), um <span>
     function campo(rotulo, controle, idAlvo) {
-      const label = criar(idAlvo ? "label" : "span", { class: "block text-sm font-semibold text-slate-700 mb-1.5", text: rotulo });
+      const label = criar(idAlvo ? "label" : "span", { class: "block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5", text: rotulo });
       if (idAlvo) label.htmlFor = idAlvo;
       return criar("div", { class: "mb-3.5 min-w-0" }, [label, controle]);
     }
@@ -861,7 +884,7 @@
       input.addEventListener("blur", () => {
         input.value = fmtTaxa.format(atual);
       });
-      const sufixoEl = criar("span", { class: "absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 pointer-events-none whitespace-nowrap", text: sufixo });
+      const sufixoEl = criar("span", { class: "absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap", text: sufixo });
       const wrap = criar("div", { class: "relative flex items-center" }, [input, sufixoEl]);
       return { wrap, input };
     }
@@ -884,7 +907,7 @@
       const cor = CORES_SERIES[produto.cor];
       const prefixo = `p${produto.id}`;
       // Grupo com o nome do investimento: os rótulos repetidos ("Tipo", "Taxa") ficam identificáveis
-      const cartao = criar("div", { class: "px-3 pt-3 pb-0.5 bg-slate-50 border border-slate-200 border-l-4 rounded-xl", attrs: { role: "group" } });
+      const cartao = criar("div", { class: "px-3 pt-3 pb-0.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 border-l-4 rounded-xl", attrs: { role: "group" } });
       cartao.style.borderLeftColor = cor;
 
       // Linha do topo: chave de cor (a mesma do gráfico), nome e remover
@@ -896,7 +919,7 @@
         attrs: { "aria-label": "Nome do investimento (opcional)" },
       });
       const remover = criar("button", {
-        class: "shrink-0 w-[34px] h-[34px] text-lg leading-none text-slate-600 bg-white border border-slate-300 rounded-lg enabled:hover:bg-red-50 enabled:hover:text-red-600 enabled:hover:border-red-200 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand print:hidden",
+        class: "shrink-0 w-[34px] h-[34px] text-lg leading-none text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg enabled:hover:bg-red-50 dark:enabled:hover:bg-red-950/40 enabled:hover:text-red-600 dark:enabled:hover:text-red-400 enabled:hover:border-red-200 dark:enabled:hover:border-red-900 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400 print:hidden",
         type: "button", text: "×", title: "Remover investimento", id: `${prefixo}-remover`,
       });
       const rotularCartao = () => {
@@ -977,7 +1000,7 @@
       }
       cartao.append(criar("div", { class: CLASSE_DUAS_COLUNAS }, [campo(rotuloTaxa, taxa.wrap, taxa.input.id), extra]));
 
-      const aviso = criar("p", { class: "hidden -mt-1 mb-3 px-2.5 py-1.5 text-xs leading-snug text-amber-700 bg-amber-50 border border-amber-200 rounded-md", attrs: { role: "note", "aria-live": "polite" } });
+      const aviso = criar("p", { class: "hidden -mt-1 mb-3 px-2.5 py-1.5 text-xs leading-snug text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-md", attrs: { role: "note", "aria-live": "polite" } });
       cartao.append(aviso);
       refsProdutos.set(produto.id, { aviso });
       return cartao;
@@ -1027,17 +1050,17 @@
       el.rankingCorpo.innerHTML = ranking.map(({ produto, r }, i) => {
         const diferenca = r.valorLiquido - melhorLiquido;
         const badge = i === 0 && ranking.length > 1
-          ? ' <span class="px-1.5 py-px text-[0.66rem] font-bold uppercase text-emerald-700 bg-emerald-100 border border-emerald-200 rounded-full">Melhor</span>'
+          ? ' <span class="px-1.5 py-px text-[0.66rem] font-bold uppercase text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-900 rounded-full">Melhor</span>'
           : "";
         // A primeira linha (maior valor líquido) fica verde
-        const td = `px-2 py-3 align-top border-b border-slate-100${i === 0 ? " bg-emerald-50" : ""}`;
+        const td = `px-2 py-3 align-top border-b border-slate-100 dark:border-slate-800${i === 0 ? " bg-emerald-50 dark:bg-emerald-950/40" : ""}`;
         return `<tr>
-          <td class="${td} text-left whitespace-nowrap font-bold text-slate-500">${i + 1}º</td>
+          <td class="${td} text-left whitespace-nowrap font-bold text-slate-500 dark:text-slate-400">${i + 1}º</td>
           <td class="${td} text-left min-w-[150px]">
             <div class="flex items-center gap-2 font-bold"><span class="${CLASSE_CHAVE}" style="background:${CORES_SERIES[produto.cor]}"></span><span>${escaparHTML(nomeExibido(produto))}${badge}</span></div>
-            <div class="pl-6 text-xs font-medium text-slate-500">${escaparHTML(TIPOS[produto.tipo].rotulo)}</div>
+            <div class="pl-6 text-xs font-medium text-slate-500 dark:text-slate-400">${escaparHTML(TIPOS[produto.tipo].rotulo)}</div>
           </td>
-          <td class="${td} text-right whitespace-nowrap"><strong>${formatBRL(r.valorLiquido)}</strong>${i > 0 ? `<div class="text-xs font-medium text-slate-500">${formatBRL(diferenca)}</div>` : ""}</td>
+          <td class="${td} text-right whitespace-nowrap"><strong>${formatBRL(r.valorLiquido)}</strong>${i > 0 ? `<div class="text-xs font-medium text-slate-500 dark:text-slate-400">${formatBRL(diferenca)}</div>` : ""}</td>
           <td class="${td} text-right whitespace-nowrap">${formatBRL(r.rendimentoLiquido)}</td>
           <td class="${td} text-right whitespace-nowrap">${formatBRL(r.irTotal + r.iof)}</td>
           <td class="${td} text-right whitespace-nowrap">${formatPctAnual(r.rentLiquidaAnual)}</td>
@@ -1049,9 +1072,9 @@
 
     // total: a última linha (valor líquido), com traço acima e em negrito
     function linhaDetalhe(rotulo, valor, total = false) {
-      const linha = total ? "flex justify-between gap-2.5 mt-1 pt-1.5 border-t border-slate-300" : "flex justify-between gap-2.5 py-0.5";
-      const dt = total ? "font-extrabold text-slate-900" : "text-slate-600";
-      const dd = total ? "font-extrabold text-slate-900 whitespace-nowrap" : "font-semibold whitespace-nowrap";
+      const linha = total ? "flex justify-between gap-2.5 mt-1 pt-1.5 border-t border-slate-300 dark:border-slate-700" : "flex justify-between gap-2.5 py-0.5";
+      const dt = total ? "font-extrabold text-slate-900 dark:text-slate-100" : "text-slate-600 dark:text-slate-400";
+      const dd = total ? "font-extrabold text-slate-900 dark:text-slate-100 whitespace-nowrap" : "font-semibold whitespace-nowrap";
       return `<div class="${linha}"><dt class="${dt}">${escaparHTML(rotulo)}</dt><dd class="${dd}">${valor}</dd></div>`;
     }
 
@@ -1076,7 +1099,7 @@
           linhas.push(linhaDetalhe(`IR (${fmtTaxa.format(r.aliquotaIR * 100)}%)`, formatDesconto(r.irResgate)));
         }
         linhas.push(linhaDetalhe("Valor líquido", formatBRL(r.valorLiquido), true));
-        return `<div class="p-3 text-sm bg-slate-50 border border-slate-200 rounded-xl">
+        return `<div class="p-3 text-sm bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-xl">
           <div class="flex items-center gap-2 mb-2 font-bold [overflow-wrap:anywhere]"><span class="${CLASSE_CHAVE}" style="background:${CORES_SERIES[produto.cor]}"></span>${escaparHTML(nomeExibido(produto))}</div>
           <dl class="tabular-nums">${linhas.join("")}</dl>
         </div>`;
@@ -1179,7 +1202,7 @@
       const dias = serieBase[serieBase.length - 1].dia;
       if (dias === 0 || !(cenario.valorInicial > 0)) {
         grafico = null;
-        el.chartSvg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="13" fill="#64748b">Informe um valor aplicado e um prazo para ver o gráfico.</text>`;
+        el.chartSvg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="13" fill="#64748b" class="dark:fill-slate-400">Informe um valor aplicado e um prazo para ver o gráfico.</text>`;
         el.chartLegenda.innerHTML = "";
         return;
       }
@@ -1205,22 +1228,22 @@
       const partes = [];
       for (const { valor, rotulo } of linhasY) {
         const y = sy(valor).toFixed(1);
-        partes.push(`<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e7e7e7" stroke-width="1"/>`);
-        partes.push(`<text x="${pad.left - 8}" y="${(sy(valor) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#64748b" style="font-variant-numeric: tabular-nums">${rotulo}</text>`);
+        partes.push(`<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e7e7e7" stroke-width="1" class="dark:stroke-slate-800"/>`);
+        partes.push(`<text x="${pad.left - 8}" y="${(sy(valor) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#64748b" class="tabular-nums dark:fill-slate-400">${rotulo}</text>`);
       }
       const baseY = (pad.top + plotH).toFixed(1);
-      partes.push(`<line x1="${pad.left}" y1="${baseY}" x2="${W - pad.right}" y2="${baseY}" stroke="#c2c2c2" stroke-width="1"/>`);
+      partes.push(`<line x1="${pad.left}" y1="${baseY}" x2="${W - pad.right}" y2="${baseY}" stroke="#c2c2c2" stroke-width="1" class="dark:stroke-slate-600"/>`);
       for (const tick of ticksTempo(cenario.dataInicio, dias, estreito ? 4 : 7)) {
         const x = sx(tick.dia).toFixed(1);
-        partes.push(`<line x1="${x}" y1="${baseY}" x2="${x}" y2="${(pad.top + plotH + 4).toFixed(1)}" stroke="#c2c2c2" stroke-width="1"/>`);
+        partes.push(`<line x1="${x}" y1="${baseY}" x2="${x}" y2="${(pad.top + plotH + 4).toFixed(1)}" stroke="#c2c2c2" stroke-width="1" class="dark:stroke-slate-600"/>`);
         // Rótulo colado na borda direita alinha pelo fim, para não ser cortado
         const ancora = sx(tick.dia) > W - pad.right - 24 ? "end" : "middle";
-        partes.push(`<text x="${x}" y="${(pad.top + plotH + 18).toFixed(1)}" text-anchor="${ancora}" font-size="11" fill="#64748b">${tick.rotulo}</text>`);
+        partes.push(`<text x="${x}" y="${(pad.top + plotH + 18).toFixed(1)}" text-anchor="${ancora}" font-size="11" fill="#64748b" class="dark:fill-slate-400">${tick.rotulo}</text>`);
       }
 
       // Valor aplicado (referência)
       const yAplicado = sy(cenario.valorInicial).toFixed(1);
-      partes.push(`<line x1="${pad.left}" y1="${yAplicado}" x2="${W - pad.right}" y2="${yAplicado}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,4"/>`);
+      partes.push(`<line x1="${pad.left}" y1="${yAplicado}" x2="${W - pad.right}" y2="${yAplicado}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,4" class="dark:stroke-slate-500"/>`);
 
       // Uma linha por investimento, na cor do cartão
       for (const { produto, r } of resultados) {
@@ -1265,7 +1288,7 @@
 
       const pontos = g.resultados.map(({ produto, r }) => ({ produto, valor: r.serie[indice].liquido }));
       document.getElementById("chartPontos").innerHTML = pontos.map(({ produto, valor }) =>
-        `<circle cx="${x.toFixed(1)}" cy="${g.sy(valor).toFixed(1)}" r="4" fill="${CORES_SERIES[produto.cor]}" stroke="#ffffff" stroke-width="2"/>`
+        `<circle cx="${x.toFixed(1)}" cy="${g.sy(valor).toFixed(1)}" r="4" fill="${CORES_SERIES[produto.cor]}" stroke="#ffffff" stroke-width="2" class="dark:stroke-slate-900"/>`
       ).join("");
 
       const dataISO = paraISO(paraDia(g.cenario.dataInicio) + dia);

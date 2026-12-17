@@ -954,6 +954,133 @@ test('Investimentos: abre com valor, CDI, IPCA e taxa zerados e um só investime
 });
 
 /* ==========================================================================
+   Tema claro, escuro ou do sistema (tema.js)
+   ========================================================================== */
+
+// Roda tema.js com um <html>, localStorage e prefers-color-scheme falsos. Os botões do seletor
+// só aparecem no DOMContentLoaded, como no navegador, em que o script roda no <head>.
+function carregarTema({ salvo = null, sistemaEscuro = false } = {}) {
+  const classesHtml = new Set();
+  const armazenamento = new Map(salvo === null ? [] : [['calculadoras_tema', salvo]]);
+  const ouvintesDocumento = {};
+  const ouvintesJanela = {};
+  const ouvintesSistema = [];
+  const sistema = { matches: sistemaEscuro, addEventListener(tipo, fn) { if (tipo === 'change') ouvintesSistema.push(fn); } };
+  const botoes = ['claro', 'escuro', 'sistema'].map(tema => Object.assign(criarElemento(), { dataset: { tema } }));
+  let paginaCarregada = false;
+  const contexto = {
+    document: {
+      documentElement: {
+        classList: {
+          toggle(c, ligar) { if (ligar) classesHtml.add(c); else classesHtml.delete(c); return ligar; },
+          remove(c) { classesHtml.delete(c); },
+        },
+      },
+      querySelectorAll: seletor => (seletor === '[data-tema]' && paginaCarregada ? botoes : []),
+      addEventListener(tipo, fn) { (ouvintesDocumento[tipo] ??= []).push(fn); },
+    },
+    localStorage: {
+      getItem: k => (armazenamento.has(k) ? armazenamento.get(k) : null),
+      setItem: (k, v) => armazenamento.set(k, String(v)),
+    },
+    matchMedia: () => sistema,
+    addEventListener(tipo, fn) { (ouvintesJanela[tipo] ??= []).push(fn); },
+  };
+  contexto.window = contexto;
+  vm.createContext(contexto);
+  vm.runInContext(lerArquivo('tema.js'), contexto);
+  return {
+    escuro: () => classesHtml.has('dark'),
+    salvo: () => armazenamento.get('calculadoras_tema') ?? null,
+    pressionados: () => botoes.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.tema),
+    clicar: tema => botoes.find(b => b.dataset.tema === tema).disparar('click'),
+    carregarPagina() {
+      paginaCarregada = true;
+      (ouvintesDocumento.DOMContentLoaded ?? []).forEach(fn => fn());
+    },
+    mudarSistema(escuro) {
+      sistema.matches = escuro;
+      ouvintesSistema.forEach(fn => fn());
+    },
+    dispararJanela: (tipo, evento = {}) => (ouvintesJanela[tipo] ?? []).forEach(fn => fn(evento)),
+    // Outra aba gravou uma escolha (o navegador então dispara "storage" nesta)
+    gravarEmOutraAba: valor => armazenamento.set('calculadoras_tema', valor),
+  };
+}
+
+test('Tema: sem escolha salva segue o sistema, inclusive quando ele muda com a página aberta', () => {
+  const tema = carregarTema({ sistemaEscuro: true });
+  assert.equal(tema.escuro(), true, 'aplicado antes da página carregar');
+  tema.carregarPagina();
+  assert.deepEqual(tema.pressionados(), ['sistema']);
+  tema.mudarSistema(false);
+  assert.equal(tema.escuro(), false);
+  tema.mudarSistema(true);
+  assert.equal(tema.escuro(), true);
+});
+
+test('Tema: a escolha salva vale mesmo com o sistema no outro tema', () => {
+  const claro = carregarTema({ salvo: 'claro', sistemaEscuro: true });
+  assert.equal(claro.escuro(), false);
+  claro.mudarSistema(false);
+  claro.mudarSistema(true);
+  assert.equal(claro.escuro(), false, 'troca do sistema não muda a escolha "claro"');
+
+  const escuro = carregarTema({ salvo: 'escuro', sistemaEscuro: false });
+  assert.equal(escuro.escuro(), true);
+
+  const invalido = carregarTema({ salvo: 'roxo', sistemaEscuro: true });
+  assert.equal(invalido.escuro(), true, 'valor desconhecido vale como "sistema"');
+});
+
+test('Tema: os botões do seletor trocam o tema, salvam a escolha e marcam o botão escolhido', () => {
+  const tema = carregarTema({ sistemaEscuro: false });
+  tema.carregarPagina();
+  tema.clicar('escuro');
+  assert.equal(tema.escuro(), true);
+  assert.equal(tema.salvo(), 'escuro');
+  assert.deepEqual(tema.pressionados(), ['escuro']);
+  tema.clicar('claro');
+  assert.equal(tema.escuro(), false);
+  assert.deepEqual(tema.pressionados(), ['claro']);
+  tema.clicar('sistema');
+  assert.equal(tema.salvo(), 'sistema');
+  tema.mudarSistema(true);
+  assert.equal(tema.escuro(), true);
+});
+
+test('Tema: a escolha feita em outra aba é aplicada nesta', () => {
+  const tema = carregarTema({ salvo: 'claro', sistemaEscuro: false });
+  tema.carregarPagina();
+  tema.gravarEmOutraAba('escuro');
+  tema.dispararJanela('storage', { key: 'calc_salario_2026_consolidado_v1' });
+  assert.equal(tema.escuro(), false, 'outras chaves não mexem no tema');
+  tema.dispararJanela('storage', { key: 'calculadoras_tema' });
+  assert.equal(tema.escuro(), true);
+  assert.deepEqual(tema.pressionados(), ['escuro']);
+});
+
+test('Tema: a impressão sai no tema claro e depois volta ao tema escolhido', () => {
+  const tema = carregarTema({ salvo: 'escuro' });
+  tema.dispararJanela('beforeprint');
+  assert.equal(tema.escuro(), false);
+  tema.dispararJanela('afterprint');
+  assert.equal(tema.escuro(), true);
+});
+
+test('Tema: toda página carrega tema.js no <head>, antes do CSS, e tem o seletor com as três opções', () => {
+  for (const arquivo of ['index.html', 'calculadora-investimentos.html', 'calculadora-pgbl-2026.html', 'calculadora-salario-bruto.html']) {
+    const html = lerArquivo(arquivo);
+    const cabeca = html.slice(0, html.indexOf('</head>'));
+    const posTema = cabeca.indexOf('<script src="tema.js"></script>');
+    assert.ok(posTema > 0, `${arquivo}: tema.js no <head>, sem defer nem async`);
+    assert.ok(posTema < cabeca.indexOf('href="css/site.css"'), `${arquivo}: tema.js antes do CSS`);
+    const opcoes = [...html.matchAll(/<button\b[^>]*\bdata-tema="([^"]+)"[^>]*\baria-pressed="false"/g)].map(m => m[1]);
+    assert.deepEqual(opcoes, ['claro', 'escuro', 'sistema'], arquivo);
+  }
+});
+
+/* ==========================================================================
    Uso offline (PWA)
    ========================================================================== */
 

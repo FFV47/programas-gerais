@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>À Vista ou a Prazo? — Comparador de pagamento</title>
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+  <script src="registrar-sw.js" defer></script>
+  <!-- Sem defer: aplica o tema antes de a página aparecer -->
+  <script src="tema.js"></script>
+  <!-- Tailwind compilado, o mesmo CSS de todas as páginas; para gerar de novo, veja tailwind/tailwind.config.cjs -->
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 print:bg-white">
+
+  <!-- CABEÇALHO -->
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 print:static">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm print:shadow-none shrink-0" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">À Vista ou a Prazo?</h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light dark:bg-sky-400/10 text-brand dark:text-sky-400">Regras de dez/2026</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Compara o preço à vista com desconto às parcelas, contando quanto o seu dinheiro rende aplicado enquanto você paga.</p>
+          </div>
+        </div>
+        <div class="self-start sm:self-auto shrink-0 flex flex-wrap items-center gap-2 print:hidden">
+          <!-- Seletor de tema (tema.js): claro, escuro ou o do sistema -->
+          <div class="inline-flex items-center p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg print:hidden" role="group" aria-label="Tema">
+            <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="claro" aria-pressed="false" title="Tema claro">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+              <span class="sr-only">Claro</span>
+            </button>
+            <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="escuro" aria-pressed="false" title="Tema escuro">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+              <span class="sr-only">Escuro</span>
+            </button>
+            <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="sistema" aria-pressed="false" title="Tema do sistema">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span class="sr-only">Sistema</span>
+            </button>
+          </div>
+          <a href="./" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400">← Calculadoras</a>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" id="btnPrint" title="Imprimir ou salvar como PDF">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            Imprimir
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/40 rounded-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" id="btnReset" title="Apagar os valores digitados">Limpar Tudo</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 pb-12 grid grid-cols-1 lg:grid-cols-[minmax(340px,440px)_minmax(0,1fr)] gap-6 items-start print:grid-cols-1">
+
+    <!-- COLUNA ESQUERDA: ENTRADAS -->
+    <section class="min-w-0 space-y-6" aria-label="Dados da compra">
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">1. Compra</h2>
+
+        <div class="mb-3.5 min-w-0">
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="precoCheio">Preço cheio (sem desconto)</label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">R$</span>
+            <input type="text" inputmode="decimal" class="w-full min-w-0 pl-10 pr-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="precoCheio" value="0,00">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 min-[421px]:grid-cols-2 gap-x-3">
+          <div class="mb-3.5 min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="descontoPct">Desconto à vista</label>
+            <div class="relative flex items-center">
+              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-8 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="descontoPct" value="0">
+              <span class="absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">%</span>
+            </div>
+          </div>
+          <div class="mb-3.5 min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="precoAVista">Preço à vista</label>
+            <div class="relative flex items-center">
+              <span class="absolute left-3.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">R$</span>
+              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-10 pr-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="precoAVista" value="0,00">
+            </div>
+          </div>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-snug">Preencha o desconto ou o preço à vista: o outro é calculado a partir do preço cheio.</p>
+        <p class="hidden mt-2.5 px-2.5 py-1.5 text-xs leading-snug text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-md" id="avisoCompra" role="note" aria-live="polite"></p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">2. Parcelamento</h2>
+
+        <div class="grid grid-cols-1 min-[421px]:grid-cols-2 gap-x-3">
+          <div class="mb-3.5 min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="parcelas">Número de parcelas</label>
+            <input type="number" class="w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="parcelas" min="1" max="120" step="1" value="12">
+          </div>
+          <div class="mb-3.5 min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="carencia">Primeira parcela</label>
+            <select class="w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition cursor-pointer" id="carencia">
+              <option value="0">no dia da compra</option>
+              <option value="1" selected>1 mês depois</option>
+              <option value="2">2 meses depois</option>
+              <option value="3">3 meses depois</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mb-3.5 min-w-0">
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="entrada">Entrada (paga no dia da compra)</label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">R$</span>
+            <input type="text" inputmode="decimal" class="w-full min-w-0 pl-10 pr-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="entrada" value="0,00">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 min-[421px]:grid-cols-2 gap-x-3">
+          <div class="mb-3.5 min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="juros">Juros da loja</label>
+            <div class="relative flex items-center">
+              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-[calc(2.7rem+18px)] py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="juros" value="0">
+              <span class="absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">% a.m.</span>
+            </div>
+          </div>
+          <div class="mb-3.5 min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="valorParcela">Valor da parcela</label>
+            <div class="relative flex items-center">
+              <span class="absolute left-3.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">R$</span>
+              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-10 pr-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="valorParcela" value="0,00">
+            </div>
+          </div>
+        </div>
+        <p class="mb-3.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">Preencha os juros ou o valor da parcela: o outro sai da tabela Price, sobre o preço cheio menos a entrada. “Sem juros” é 0%.</p>
+
+        <div class="px-3.5 py-2.5 text-sm font-semibold text-brand-dark dark:text-sky-200 bg-brand-light dark:bg-sky-400/10 border border-brand-muted dark:border-sky-900 rounded-xl" id="resumoParcelamento" aria-live="polite">12 × R$ 0,00 · total a prazo de R$ 0,00</div>
+        <p class="hidden mt-2.5 px-2.5 py-1.5 text-xs leading-snug text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-md" id="avisoParcelamento" role="note" aria-live="polite"></p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">3. Onde o dinheiro fica até pagar</h2>
+
+        <div class="mb-3.5 min-w-0">
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="aplicacao">Aplicação</label>
+          <select class="w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition cursor-pointer" id="aplicacao">
+            <option value="cdi_ir" selected>CDB, LC ou Tesouro Selic (% do CDI, com IR)</option>
+            <option value="cdi_isento">LCI ou LCA (% do CDI, isenta de IR)</option>
+            <option value="poupanca">Poupança</option>
+            <option value="liquida">Outra (rendimento líquido ao ano)</option>
+            <option value="nenhuma">Não aplico (dinheiro parado)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 min-[421px]:grid-cols-2 gap-x-3" id="grupoCdi">
+          <div class="mb-3.5 min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="cdi">CDI projetado</label>
+            <div class="relative flex items-center">
+              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-[calc(2.7rem+18px)] py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="cdi" value="0">
+              <span class="absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">% a.a.</span>
+            </div>
+          </div>
+          <div class="mb-3.5 min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="pctCdi">Rentabilidade</label>
+            <div class="relative flex items-center">
+              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-[calc(3.6rem+18px)] py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="pctCdi" value="100">
+              <span class="absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">% do CDI</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hidden grid grid-cols-1 min-[421px]:grid-cols-2 gap-x-3" id="grupoPoupanca">
+          <div class="mb-3.5 min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="selic">Meta da Selic</label>
+            <div class="relative flex items-center">
+              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-[calc(2.7rem+18px)] py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="selic" value="0">
+              <span class="absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">% a.a.</span>
+            </div>
+          </div>
+          <div class="mb-3.5 min-w-0">
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="tr">TR</label>
+            <div class="relative flex items-center">
+              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-[calc(2.7rem+18px)] py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="tr" value="0">
+              <span class="absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">% a.m.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hidden mb-3.5 min-w-0" id="grupoLiquida">
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="taxaLiquida">Rendimento líquido (já sem IR)</label>
+          <div class="relative flex items-center">
+            <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-[calc(2.7rem+18px)] py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="taxaLiquida" value="0">
+            <span class="absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">% a.a.</span>
+          </div>
+        </div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-snug" id="notaAplicacao">Rende o percentual do CDI a cada dia útil. Cada parcela sai da aplicação no vencimento e paga IR só sobre o rendimento resgatado, pela tabela regressiva.</p>
+      </div>
+    </section>
+
+    <!-- COLUNA DIREITA: RESULTADOS -->
+    <section class="min-w-0 space-y-6" aria-label="Resultados">
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Destaque: o mesmo cartão azul em degradê das outras calculadoras -->
+        <div class="min-w-0 bg-gradient-to-br from-brand to-brand-dark rounded-2xl text-white shadow-md print:shadow-none print:break-inside-avoid p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-sky-200">Melhor opção</div>
+          <div class="mt-1 text-sm font-bold [overflow-wrap:anywhere]" id="kpiMelhorNome">—</div>
+          <div class="mt-0.5 text-2xl font-extrabold tracking-tight tabular-nums" id="kpiMelhorValor">—</div>
+          <div class="mt-1 text-xs text-sky-100/90" id="kpiMelhorSub">Informe o preço da compra para comparar</div>
+        </div>
+        <div class="min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Juros embutidos no parcelamento</div>
+          <div class="mt-0.5 text-2xl font-extrabold tracking-tight tabular-nums" id="kpiJuros">—</div>
+          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400" id="kpiJurosSub"></div>
+        </div>
+        <div class="min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Rendimento da aplicação</div>
+          <div class="mt-0.5 text-2xl font-extrabold tracking-tight tabular-nums" id="kpiRendimento">—</div>
+          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400" id="kpiRendimentoSub"></div>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">Comparativo</h2>
+        <p class="mb-4 text-sm text-slate-600 dark:text-slate-400" id="conclusao" aria-live="polite">Preencha o preço, o desconto à vista e as condições do parcelamento.</p>
+        <div class="overflow-x-auto -mx-1">
+          <table class="w-full text-sm tabular-nums">
+            <thead class="text-xs uppercase text-slate-500 dark:text-slate-400">
+              <tr>
+                <th class="px-2 py-3 text-left font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800"></th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800" id="thAVista">À vista</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800" id="thAPrazo">A prazo</th>
+              </tr>
+            </thead>
+            <tbody id="comparativoCorpo"></tbody>
+          </table>
+        </div>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">“Custo em valor de hoje” soma o que é pago na compra ao que você precisaria aplicar hoje para pagar cada parcela no vencimento, já descontado o IR do resgate. A opção mais barata é a de menor custo em valor de hoje.</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">Dinheiro aplicado mês a mês</h2>
+        <div class="relative w-full rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand/30 dark:focus-visible:ring-sky-400/30" id="chartWrapper" tabindex="0" role="group" aria-label="Gráfico do saldo aplicado em cada opção, mês a mês. Use as setas para percorrer os meses.">
+          <svg class="block w-full h-auto" id="chartSvg" viewBox="0 0 720 320" role="img" aria-label="Saldo aplicado pagando à vista e parcelando, mês a mês"></svg>
+          <div class="hidden absolute z-[5] min-w-[190px] max-w-[280px] px-2.5 py-2 text-xs text-slate-50 bg-slate-900 dark:bg-slate-800 dark:ring-1 dark:ring-slate-700 rounded-lg shadow-md pointer-events-none" id="chartTooltip" aria-hidden="true"></div>
+        </div>
+        <p class="sr-only" id="chartAnuncio" aria-live="polite"></p>
+        <div class="flex flex-wrap gap-x-4 gap-y-1.5 mt-2.5 text-[0.8rem] text-slate-600 dark:text-slate-400" id="chartLegenda"></div>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-snug" id="notaGrafico">As duas opções partem do mesmo dinheiro aplicado no dia da compra. Saldo bruto, antes do IR do resgate final.</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2">Extrato mês a mês</h2>
+        <p class="mb-4 text-xs text-slate-500 dark:text-slate-400 leading-snug">Para conferir numa planilha: saldo do mês = saldo anterior + rendimento − pagamento − IR. O rendimento é o saldo anterior × a taxa do mês, e o IR é a parte do resgate que paga imposto. “Valor de hoje” é o pagamento + IR dividido pelo fator acumulado da aplicação até aquele mês.</p>
+        <div class="overflow-x-auto -mx-1">
+          <table class="w-full text-sm tabular-nums">
+            <thead class="text-xs uppercase text-slate-500 dark:text-slate-400">
+              <tr>
+                <th class="px-2 py-3 text-left font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">Mês</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">Rendimento</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">Pagamento</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">IR</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">Saldo a prazo</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">Saldo à vista</th>
+                <th class="px-2 py-3 text-right font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">Valor de hoje</th>
+              </tr>
+            </thead>
+            <tbody id="extratoCorpo"></tbody>
+            <tfoot id="extratoRodape"></tfoot>
+          </table>
+        </div>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">“Rendimento”, “IR” e “Pagamento” são da opção a prazo. “Saldo à vista” é o que sobra aplicado depois de pagar à vista no dia da compra.</p>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">Como o cálculo funciona</h2>
+        <h3 class="text-sm font-bold mb-1.5">Comparação</h3>
+        <ul class="list-disc pl-5 space-y-1 text-[0.8rem] text-slate-600 dark:text-slate-400">
+          <li><strong>Valor de hoje de um pagamento</strong> é quanto você precisa aplicar no dia da compra para ter esse pagamento no vencimento, já pagando o IR do resgate: VP = P ÷ [1 + (F − 1) × (1 − a)], em que F = (1 + i)<sup>m</sup> é o fator da aplicação até o mês m, i a taxa bruta do mês e a a alíquota de IR do resgate.</li>
+          <li><strong>Custo a prazo em valor de hoje</strong> é a entrada mais o valor de hoje de cada parcela. Se ele for menor que o preço à vista, parcelar sai mais barato; a diferença é a economia em valor de hoje.</li>
+          <li><strong>Mesmo dinheiro nas duas opções:</strong> no extrato e no gráfico, as duas começam com o maior entre o preço à vista e o custo a prazo em valor de hoje. Assim nenhuma fica sem dinheiro, a pior termina com saldo zero e a melhor termina com a economia aplicada.</li>
+          <li><strong>Juros embutidos</strong> são a taxa r ao mês que faz a soma das parcelas, cada uma dividida por (1 + r)<sup>m</sup>, igualar o preço à vista menos o que é pago na compra. É o custo de parcelar em vez de aproveitar o desconto.</li>
+          <li><strong>Rendimento da aplicação</strong> é a taxa ao mês, já sem IR, que dá às parcelas o mesmo valor de hoje que a aplicação dá. Parcelar compensa quando ele é maior que os juros embutidos.</li>
+          <li><strong>Parcela pela tabela Price:</strong> PMT = V × i × (1 + i)<sup>c − 1</sup> ÷ [1 − (1 + i)<sup>−n</sup>], em que V é o preço cheio menos a entrada, i os juros da loja ao mês, n o número de parcelas e c o mês da primeira (0 no dia da compra). Sem juros, PMT = V ÷ n. Ao informar a parcela, os juros saem da mesma fórmula.</li>
+        </ul>
+        <h3 class="text-sm font-bold mt-3.5 mb-1.5">Aplicações</h3>
+        <ul class="list-disc pl-5 space-y-1 text-[0.8rem] text-slate-600 dark:text-slate-400">
+          <li><strong>% do CDI:</strong> a cada dia útil, rende o percentual sobre a taxa diária do CDI, (1 + CDI)<sup>1/252</sup> − 1. O mês tem 21 dias úteis (252 por ano).</li>
+          <li><strong>IR da tabela regressiva</strong> (CDB, LC, Tesouro Selic): 22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% acima. Em meses inteiros: 22,5% de 1 a 5 meses, 20% de 6 a 11, 17,5% de 12 a 23 e 15% a partir de 24, seja qual for a data da compra. Cada resgate paga IR só sobre a parte que é rendimento, (F − 1) ÷ F do valor resgatado, como num CDB de uma única aplicação.</li>
+          <li><strong>IOF:</strong> só incide em resgates com menos de 30 dias. Aqui cada parcela é resgatada um mês ou mais depois da compra; se a primeira vencer antes de 30 dias, o IOF fica de fora.</li>
+          <li><strong>LCI e LCA:</strong> % do CDI, isentas de IR.</li>
+          <li><strong>Poupança:</strong> com a meta da Selic acima de 8,5% a.a., rende 0,5% ao mês + TR; com 8,5% ou menos, 70% da Selic ao ano, convertida ao mês, + TR (Lei 12.703/2012). Isenta de IR. O rendimento cai no aniversário mensal, que aqui coincide com o vencimento das parcelas.</li>
+          <li><strong>Outra:</strong> o rendimento líquido ao ano vira taxa mensal por (1 + taxa)<sup>1/12</sup> − 1, sem IR.</li>
+        </ul>
+        <h3 class="text-sm font-bold mt-3.5 mb-1.5">Premissas</h3>
+        <ul class="list-disc pl-5 space-y-1 text-[0.8rem] text-slate-600 dark:text-slate-400">
+          <li>Taxas constantes durante todo o parcelamento.</li>
+          <li>Parcelas mensais e iguais, pagas em dia; o dinheiro de cada uma sai da aplicação no vencimento.</li>
+          <li>Não entram taxa de custódia (Tesouro Direto), cashback, pontos do cartão, multa ou atraso.</li>
+          <li>Sem arredondamento ao centavo nos cálculos: o resultado pode diferir alguns centavos do extrato do banco.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ========================================================================
+       CONSTANTES E REGRAS
+       ======================================================================== */
+    const STORAGE_KEY = "calc_avista_prazo_v1";
+    const MAX_PARCELAS = 120;
+    const CARENCIAS = [0, 1, 2, 3];
+    const APLICACOES = ["cdi_ir", "cdi_isento", "poupanca", "liquida", "nenhuma"];
+    const DIAS_UTEIS_NO_MES = 21;
+    // Diferença em reais abaixo da qual as duas opções empatam (meio centavo)
+    const TOLERANCIA_EMPATE = 0.005;
+
+    // Cores das duas linhas do gráfico (as duas primeiras da paleta do comparador de investimentos)
+    const COR_PRAZO = "#257de0";
+    const COR_VISTA = "#f47230";
+
+    const NOTAS_APLICACAO = {
+      cdi_ir: "Rende o percentual do CDI a cada dia útil. Cada parcela sai da aplicação no vencimento e paga IR só sobre o rendimento resgatado, pela tabela regressiva.",
+      cdi_isento: "Rende o percentual do CDI a cada dia útil, sem IR.",
+      poupanca: "Acima de 8,5% de Selic, rende 0,5% ao mês + TR; senão, 70% da Selic + TR. Sem IR.",
+      liquida: "Use o rendimento que sobra depois do IR e das taxas, ao ano.",
+      nenhuma: "O dinheiro fica parado até cada vencimento: só conta o total pago.",
+    };
+
+    /* ========================================================================
+       MOTOR DE CÁLCULO
+       ======================================================================== */
+
+    // Taxa bruta da aplicação em um mês (fração: 0,01 = 1%)
+    function rendimentoMensal(entrada) {
+      switch (entrada.aplicacao) {
+        case "cdi_ir":
+        case "cdi_isento": {
+          const diariaCdi = Math.pow(1 + entrada.cdi / 100, 1 / 252) - 1;
+          return Math.pow(1 + diariaCdi * entrada.pctCdi / 100, DIAS_UTEIS_NO_MES) - 1;
+        }
+        case "poupanca": {
+          // Lei 12.703/2012: 0,5% ao mês com a Selic acima de 8,5% a.a.; senão, 70% da Selic mensalizada
+          const adicional = entrada.selic > 8.5 ? 0.005 : Math.pow(1 + 0.7 * entrada.selic / 100, 1 / 12) - 1;
+          return (1 + adicional) * (1 + entrada.tr / 100) - 1;
+        }
+        case "liquida":
+          return Math.pow(1 + entrada.taxaLiquida / 100, 1 / 12) - 1;
+        default:
+          return 0;
+      }
+    }
+
+    // IR regressivo pelos meses desde a aplicação. A tabela conta dias corridos (22,5% até 180,
+    // 20% até 360, 17,5% até 720, 15% acima), mas em meses inteiros a faixa não depende da data:
+    // 5 meses têm no máximo 153 dias e 6 meses, ao menos 181; 11 meses, no máximo 337 e 12, ao
+    // menos 365; 23 meses, no máximo 703 e 24, ao menos 730.
+    function aliquotaIR(meses) {
+      if (meses <= 5) return 0.225;
+      if (meses <= 11) return 0.20;
+      if (meses <= 23) return 0.175;
+      return 0.15;
+    }
+
+    // Parcela da tabela Price: n parcelas iguais, a primeira no mês "carencia" (0 = no dia da compra)
+    function calcularParcela(financiado, juros, parcelas, carencia) {
+      if (!(financiado > 0) || parcelas < 1) return 0;
+      if (Math.abs(juros) < 1e-12) return financiado / parcelas;
+      return financiado * juros * Math.pow(1 + juros, carencia - 1) / (1 - Math.pow(1 + juros, -parcelas));
+    }
+
+    /**
+     * Taxa r ao mês que faz os pagamentos futuros, cada um dividido por (1 + r)^mês, somarem
+     * "valorHoje" menos o que se paga no mês 0. pagamentos[m] é o total pago no mês m.
+     * Devolve null quando não há pagamento futuro, quando o mês 0 já cobre "valorHoje" ou quando
+     * a taxa ficaria fora de −90% a 1.000% ao mês. Busca por bisseção: a soma cai quando r sobe.
+     */
+    function taxaQueIguala(valorHoje, pagamentos) {
+      const restante = valorHoje - (pagamentos[0] || 0);
+      const futuros = pagamentos.map((valor, mes) => ({ valor, mes })).filter(p => p.mes > 0 && p.valor > 0);
+      if (!(restante > 0) || futuros.length === 0) return null;
+      const somaDescontada = r => futuros.reduce((soma, p) => soma + p.valor / Math.pow(1 + r, p.mes), 0);
+      let baixo = -0.9;
+      let alto = 10;
+      if (somaDescontada(baixo) < restante || somaDescontada(alto) > restante) return null;
+      for (let i = 0; i < 200; i++) {
+        const meio = (baixo + alto) / 2;
+        if (somaDescontada(meio) > restante) baixo = meio; else alto = meio;
+      }
+      return (baixo + alto) / 2;
+    }
+
+    // Juros da loja que levam a esta parcela, pela tabela Price
+    function jurosDaParcela(financiado, parcela, parcelas, carencia) {
+      if (!(financiado > 0) || !(parcela > 0)) return null;
+      const pagamentos = new Array(carencia + parcelas).fill(0);
+      for (let k = 0; k < parcelas; k++) pagamentos[carencia + k] = parcela;
+      return taxaQueIguala(financiado, pagamentos);
+    }
+
+    // Preço à vista e desconto (%), a partir do campo que a pessoa preencheu por último
+    function precoEDesconto(entrada) {
+      if (entrada.modoDesconto === "preco") {
+        const desconto = entrada.precoCheio > 0 ? (1 - entrada.precoAVista / entrada.precoCheio) * 100 : 0;
+        return { precoAVista: entrada.precoAVista, desconto };
+      }
+      const desconto = Math.min(100, entrada.descontoPct);
+      return { precoAVista: entrada.precoCheio * (1 - desconto / 100), desconto };
+    }
+
+    // Valor da parcela e juros da loja (fração ao mês; null se não houver taxa que leve à parcela)
+    function parcelaEJuros(entrada) {
+      const financiado = Math.max(0, entrada.precoCheio - entrada.entrada);
+      if (entrada.modoParcela === "parcela") {
+        return {
+          financiado,
+          parcela: entrada.valorParcela,
+          juros: jurosDaParcela(financiado, entrada.valorParcela, entrada.parcelas, entrada.carencia),
+        };
+      }
+      const juros = entrada.juros / 100;
+      return { financiado, parcela: calcularParcela(financiado, juros, entrada.parcelas, entrada.carencia), juros };
+    }
+
+    /**
+     * Compara pagar à vista com parcelar.
+     *
+     * Cada pagamento a prazo do mês m sai da aplicação: para pagar P é preciso resgatar
+     * P ÷ [1 − a × (1 − 1/F)], em que F = (1 + i)^m e a é a alíquota de IR; dividido por F, o resgate
+     * dá o valor de hoje do pagamento. A soma dos valores de hoje é o custo a prazo, comparado ao
+     * preço à vista. O extrato aplica no dia da compra o maior dos dois custos, para nenhuma das
+     * opções ficar sem dinheiro.
+     */
+    function compararOpcoes(entrada) {
+      const { precoAVista, desconto } = precoEDesconto(entrada);
+      const { financiado, parcela, juros } = parcelaEJuros(entrada);
+      const parcelas = entrada.parcelas;
+      const carencia = entrada.carencia;
+      const mesFinal = carencia + parcelas - 1;
+
+      const pagamentos = new Array(mesFinal + 1).fill(0);
+      pagamentos[0] += entrada.entrada;
+      for (let k = 0; k < parcelas; k++) pagamentos[carencia + k] += parcela;
+      const totalPrazo = entrada.entrada + parcelas * parcela;
+
+      const taxaMes = rendimentoMensal(entrada);
+      const cobraIR = entrada.aplicacao === "cdi_ir";
+      const fator = m => Math.pow(1 + taxaMes, m);
+      const aliquota = m => (cobraIR && m > 0 ? aliquotaIR(m) : 0);
+
+      const meses = pagamentos.map((pagamento, mes) => {
+        const F = fator(mes);
+        const a = aliquota(mes);
+        const resgate = pagamento / (1 - a * (1 - 1 / F));
+        return { mes, pagamento, fator: F, aliquota: a, resgate, ir: resgate - pagamento, valorHoje: resgate / F };
+      });
+
+      let custoPrazoHoje = 0;
+      for (const linha of meses) {
+        custoPrazoHoje += linha.valorHoje;
+        linha.valorHojeAcumulado = custoPrazoHoje;
+      }
+      const vantagemPrazo = precoAVista - custoPrazoHoje;
+      const dinheiroInicial = Math.max(precoAVista, custoPrazoHoje);
+
+      // Saldo = (dinheiro inicial − valor de hoje já gasto) × fator. É o mesmo que saldo anterior
+      // + rendimento − resgate, mas sem acumular erro de arredondamento: o saldo que deve terminar
+      // em zero termina em zero.
+      let saldoAnterior = 0;
+      for (const linha of meses) {
+        linha.rendimento = saldoAnterior * (linha.mes === 0 ? 0 : taxaMes);
+        linha.saldoPrazo = (dinheiroInicial - linha.valorHojeAcumulado) * linha.fator;
+        linha.saldoVista = (dinheiroInicial - precoAVista) * linha.fator;
+        saldoAnterior = linha.saldoPrazo;
+      }
+
+      // Resgate de tudo no último mês: IR sobre a parte do saldo que é rendimento
+      const ultima = meses[mesFinal];
+      const resgateFinal = saldo => {
+        const ir = ultima.aliquota * saldo * (1 - 1 / ultima.fator);
+        return { bruto: saldo, ir, liquido: saldo - ir };
+      };
+      const finalPrazo = resgateFinal(ultima.saldoPrazo);
+      const finalVista = resgateFinal(ultima.saldoVista);
+
+      let vencedor = "empate";
+      if (vantagemPrazo > TOLERANCIA_EMPATE) vencedor = "prazo";
+      else if (vantagemPrazo < -TOLERANCIA_EMPATE) vencedor = "vista";
+
+      return {
+        vazio: !(precoAVista > 0) && !(totalPrazo > 0),
+        precoAVista,
+        desconto,
+        financiado,
+        parcela,
+        juros,
+        parcelas,
+        carencia,
+        mesFinal,
+        pagamentos,
+        totalPrazo,
+        taxaMes,
+        meses,
+        custoPrazoHoje,
+        vantagemPrazo,
+        vencedor,
+        dinheiroInicial,
+        finalPrazo,
+        finalVista,
+        // Diferença entre as duas opções no último mês, já sem IR: a economia, se ficasse aplicada
+        vantagemNoFim: Math.abs(finalPrazo.liquido - finalVista.liquido),
+        jurosEmbutidos: taxaQueIguala(precoAVista, pagamentos),
+        rendimentoLiquido: taxaQueIguala(custoPrazoHoje, pagamentos),
+      };
+    }
+
+    // Avisos sobre combinações que a simulação aceita, mas que provavelmente são engano
+    function avisosDaCompra(entrada, r) {
+      const avisos = [];
+      if (r.desconto < 0) avisos.push("O preço à vista está maior que o preço cheio.");
+      if (entrada.modoDesconto === "preco" && !(entrada.precoCheio > 0) && entrada.precoAVista > 0) {
+        avisos.push("Informe também o preço cheio: as parcelas partem dele.");
+      }
+      return avisos;
+    }
+
+    function avisosDoParcelamento(entrada, r) {
+      const avisos = [];
+      if (entrada.entrada > entrada.precoCheio && entrada.precoCheio > 0) {
+        avisos.push("A entrada passa do preço cheio.");
+      }
+      if (entrada.modoParcela === "parcela" && r.financiado > 0 && r.parcela > 0) {
+        if (r.juros === null) avisos.push("Não há taxa de juros que leve a essa parcela.");
+        else if (r.juros < -1e-9) avisos.push("As parcelas somam menos que o preço cheio menos a entrada: os juros ficam negativos.");
+      }
+      return avisos;
+    }
+
+    /* ========================================================================
+       FORMATAÇÃO E ENTRADA DE NÚMEROS
+       ======================================================================== */
+    const fmtBRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+    const fmtNum2 = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    // Até 4 casas: ao sair do campo, uma taxa como 0,375% aparece inteira, como o cálculo a usa
+    const fmtTaxa = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 0, maximumFractionDigits: 4 });
+
+    // Arredonda ao centavo antes de formatar: −0,001 vira "R$ 0,00", não "-R$ 0,00"
+    function formatBRL(valor) {
+      const centavos = isFinite(valor) ? Math.round(valor * 100) / 100 : 0;
+      return fmtBRL.format(centavos === 0 ? 0 : centavos);
+    }
+
+    // Valor descontado, com sinal de menos; zero aparece como "R$ 0,00", não "-R$ 0,00"
+    function formatDesconto(valor) {
+      return valor > 0 ? formatBRL(-valor) : formatBRL(0);
+    }
+
+    // Arredonda antes de formatar: −0,0001% vira "0,00%", não "-0,00%"
+    function formatPct(fracao) {
+      const centesimos = isFinite(fracao) ? Math.round(fracao * 10000) / 100 : 0;
+      return fmtNum2.format(centesimos === 0 ? 0 : centesimos) + "%";
+    }
+
+    function anual(taxaMensal) {
+      return Math.pow(1 + taxaMensal, 12) - 1;
+    }
+
+    function escaparHTML(texto) {
+      return String(texto).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]);
+    }
+
+    /**
+     * Lê números em pt-BR ou en-US: "10.000,50" -> 10000.5 | "13,65" -> 13.65 | "1,234.56" -> 1234.56.
+     * Separador repetido é de milhar: "1.000.000" e "1,000,000" -> 1000000.
+     * Um único ponto seguido de 3 dígitos só é milhar em reais e com parte inteira de 1 a 3 dígitos
+     * sem zero à esquerda ("1.500" -> 1500, "0.500" -> 0.5); em taxas ele é sempre decimal.
+     * Nenhum campo aceita valor negativo: "-5000" vale zero.
+     */
+    function lerNumero(texto, pontoPodeSerMilhar) {
+      if (typeof texto === "number") return isFinite(texto) ? Math.max(0, texto) : 0;
+      if (!texto) return 0;
+      if (/[-−]/.test(String(texto))) return 0;
+      let limpo = String(texto).replace(/[^\d.,]/g, "");
+      if (!limpo) return 0;
+      const temVirgula = limpo.includes(",");
+      const temPonto = limpo.includes(".");
+      if (temVirgula && temPonto) {
+        limpo = limpo.lastIndexOf(",") > limpo.lastIndexOf(".")
+          ? limpo.replace(/\./g, "").replace(",", ".")
+          : limpo.replace(/,/g, "");
+      } else if (temVirgula) {
+        limpo = limpo.split(",").length > 2 ? limpo.replace(/,/g, "") : limpo.replace(",", ".");
+      } else if (temPonto) {
+        const partes = limpo.split(".");
+        const milhar = partes.length > 2
+          || (pontoPodeSerMilhar && partes[1].length === 3 && /^[1-9]\d{0,2}$/.test(partes[0]));
+        if (milhar) limpo = limpo.replace(/\./g, "");
+      }
+      const n = parseFloat(limpo);
+      return isFinite(n) ? Math.max(0, n) : 0;
+    }
+
+    function parseBRL(texto) {
+      return lerNumero(texto, true);
+    }
+
+    function parseTaxa(texto) {
+      return lerNumero(texto, false);
+    }
+
+    // "no dia da compra", "1 mês depois da compra"...
+    function textoPrimeiraParcela(carencia) {
+      if (carencia === 0) return "1ª no dia da compra";
+      return `1ª ${carencia === 1 ? "1 mês" : `${carencia} meses`} depois da compra`;
+    }
+
+    function textoMes(mes) {
+      return mes === 0 ? "Compra" : `Mês ${mes}`;
+    }
+
+    /* ========================================================================
+       ESTADO E PERSISTÊNCIA
+       ======================================================================== */
+    function estadoPadrao() {
+      return {
+        precoCheio: 0,
+        modoDesconto: "pct",   // "pct": vale o desconto digitado; "preco": vale o preço à vista digitado
+        descontoPct: 0,
+        precoAVista: 0,
+        parcelas: 12,
+        carencia: 1,
+        entrada: 0,
+        modoParcela: "juros",  // "juros": vale a taxa digitada; "parcela": vale o valor da parcela digitado
+        juros: 0,
+        valorParcela: 0,
+        aplicacao: "cdi_ir",
+        cdi: 0,
+        pctCdi: 100,
+        selic: 0,
+        tr: 0,
+        taxaLiquida: 0,
+      };
+    }
+
+    let estado = estadoPadrao();
+
+    const CAMPOS_NUMERICOS = ["precoCheio", "descontoPct", "precoAVista", "entrada", "juros", "valorParcela", "cdi", "pctCdi", "selic", "tr", "taxaLiquida"];
+
+    // Só números de verdade: o isFinite global aceitaria null, "" e "7"
+    function numeroNaoNegativo(v) {
+      return typeof v === "number" && Number.isFinite(v) && v >= 0;
+    }
+
+    function limitarParcelas(n) {
+      return Math.max(1, Math.min(MAX_PARCELAS, n));
+    }
+
+    // Aceita só valores salvos válidos; cada campo inválido volta ao padrão
+    function carregarEstado() {
+      try {
+        const salvo = localStorage.getItem(STORAGE_KEY);
+        if (!salvo) return;
+        const dados = JSON.parse(salvo);
+        const base = estadoPadrao();
+        const novo = { ...base };
+        for (const campo of CAMPOS_NUMERICOS) {
+          if (numeroNaoNegativo(dados[campo])) novo[campo] = dados[campo];
+        }
+        if (dados.modoDesconto === "pct" || dados.modoDesconto === "preco") novo.modoDesconto = dados.modoDesconto;
+        if (dados.modoParcela === "juros" || dados.modoParcela === "parcela") novo.modoParcela = dados.modoParcela;
+        if (Number.isInteger(dados.parcelas) && dados.parcelas === limitarParcelas(dados.parcelas)) novo.parcelas = dados.parcelas;
+        if (CARENCIAS.includes(dados.carencia)) novo.carencia = dados.carencia;
+        if (APLICACOES.includes(dados.aplicacao)) novo.aplicacao = dados.aplicacao;
+        estado = novo;
+      } catch (e) {
+        estado = estadoPadrao();
+      }
+    }
+
+    function salvarEstado() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+      } catch (e) {
+        // Armazenamento bloqueado: a página funciona sem salvar
+      }
+    }
+
+    /* ========================================================================
+       ELEMENTOS DA PÁGINA
+       ======================================================================== */
+    const el = {
+      precoCheio: document.getElementById("precoCheio"),
+      descontoPct: document.getElementById("descontoPct"),
+      precoAVista: document.getElementById("precoAVista"),
+      avisoCompra: document.getElementById("avisoCompra"),
+      parcelas: document.getElementById("parcelas"),
+      carencia: document.getElementById("carencia"),
+      entrada: document.getElementById("entrada"),
+      juros: document.getElementById("juros"),
+      valorParcela: document.getElementById("valorParcela"),
+      resumoParcelamento: document.getElementById("resumoParcelamento"),
+      avisoParcelamento: document.getElementById("avisoParcelamento"),
+      aplicacao: document.getElementById("aplicacao"),
+      grupoCdi: document.getElementById("grupoCdi"),
+      grupoPoupanca: document.getElementById("grupoPoupanca"),
+      grupoLiquida: document.getElementById("grupoLiquida"),
+      cdi: document.getElementById("cdi"),
+      pctCdi: document.getElementById("pctCdi"),
+      selic: document.getElementById("selic"),
+      tr: document.getElementById("tr"),
+      taxaLiquida: document.getElementById("taxaLiquida"),
+      notaAplicacao: document.getElementById("notaAplicacao"),
+      kpiMelhorNome: document.getElementById("kpiMelhorNome"),
+      kpiMelhorValor: document.getElementById("kpiMelhorValor"),
+      kpiMelhorSub: document.getElementById("kpiMelhorSub"),
+      kpiJuros: document.getElementById("kpiJuros"),
+      kpiJurosSub: document.getElementById("kpiJurosSub"),
+      kpiRendimento: document.getElementById("kpiRendimento"),
+      kpiRendimentoSub: document.getElementById("kpiRendimentoSub"),
+      conclusao: document.getElementById("conclusao"),
+      thAVista: document.getElementById("thAVista"),
+      thAPrazo: document.getElementById("thAPrazo"),
+      comparativoCorpo: document.getElementById("comparativoCorpo"),
+      chartWrapper: document.getElementById("chartWrapper"),
+      chartSvg: document.getElementById("chartSvg"),
+      chartTooltip: document.getElementById("chartTooltip"),
+      chartLegenda: document.getElementById("chartLegenda"),
+      chartAnuncio: document.getElementById("chartAnuncio"),
+      extratoCorpo: document.getElementById("extratoCorpo"),
+      extratoRodape: document.getElementById("extratoRodape"),
+      btnReset: document.getElementById("btnReset"),
+      btnPrint: document.getElementById("btnPrint"),
+    };
+
+    // Traço com a cor da linha no gráfico (a cor vai no atributo style)
+    const CLASSE_CHAVE = "shrink-0 inline-block w-4 h-[3px] rounded-sm";
+    const SELO_MELHOR = ' <span class="px-1.5 py-px text-[0.66rem] font-bold uppercase text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-900 rounded-full">Melhor</span>';
+
+    /* ========================================================================
+       RESULTADOS
+       ======================================================================== */
+    function renderizarKPIs(r) {
+      if (r.vazio) {
+        el.kpiMelhorNome.textContent = "—";
+        el.kpiMelhorValor.textContent = "—";
+        el.kpiMelhorSub.textContent = "Informe o preço da compra para comparar";
+        el.kpiJuros.textContent = "—";
+        el.kpiJurosSub.textContent = "";
+        el.kpiRendimento.textContent = "—";
+        el.kpiRendimentoSub.textContent = "";
+        return;
+      }
+
+      if (r.vencedor === "empate") {
+        el.kpiMelhorNome.textContent = "Tanto faz";
+        el.kpiMelhorValor.textContent = formatBRL(0);
+        el.kpiMelhorSub.textContent = "As duas opções custam o mesmo em valor de hoje";
+      } else {
+        el.kpiMelhorNome.textContent = r.vencedor === "prazo" ? "Parcelar" : "Pagar à vista";
+        el.kpiMelhorValor.textContent = formatBRL(Math.abs(r.vantagemPrazo));
+        el.kpiMelhorSub.textContent = r.mesFinal > 0
+          ? `de economia em valor de hoje; ${formatBRL(r.vantagemNoFim)} aplicados até o mês ${r.mesFinal}`
+          : "de economia";
+      }
+
+      if (r.jurosEmbutidos === null) {
+        el.kpiJuros.textContent = "—";
+        if (!r.pagamentos.slice(1).some(v => v > 0)) el.kpiJurosSub.textContent = "Nada fica para pagar depois da compra";
+        else if (r.pagamentos[0] >= r.precoAVista) el.kpiJurosSub.textContent = "O que é pago na compra já cobre o preço à vista";
+        else el.kpiJurosSub.textContent = "Fora da faixa de −90% a 1.000% ao mês";
+      } else {
+        el.kpiJuros.textContent = `${formatPct(r.jurosEmbutidos)} a.m.`;
+        el.kpiJurosSub.textContent = `${formatPct(anual(r.jurosEmbutidos))} a.a. sobre o preço à vista`;
+      }
+
+      if (r.rendimentoLiquido === null) {
+        el.kpiRendimento.textContent = "—";
+        el.kpiRendimentoSub.textContent = "Nada fica aplicado até as parcelas";
+      } else {
+        el.kpiRendimento.textContent = `${formatPct(r.rendimentoLiquido)} a.m.`;
+        el.kpiRendimentoSub.textContent = `${formatPct(anual(r.rendimentoLiquido))} a.a., já sem IR, no prazo das parcelas`;
+      }
+    }
+
+    function textoConclusao(r) {
+      if (r.vazio) return "Preencha o preço, o desconto à vista e as condições do parcelamento.";
+      const frases = [];
+      if (r.jurosEmbutidos !== null && r.rendimentoLiquido !== null) {
+        const juros = `${formatPct(r.jurosEmbutidos)} a.m.`;
+        const rende = `${formatPct(r.rendimentoLiquido)} a.m.`;
+        if (r.vencedor === "prazo") {
+          frases.push(`Parcelar equivale a pagar juros de ${juros} sobre o preço à vista, e a aplicação rende ${rende}, já sem IR: compensa deixar o dinheiro aplicado e pagar as parcelas.`);
+        } else if (r.vencedor === "vista") {
+          frases.push(`Parcelar equivale a pagar juros de ${juros} sobre o preço à vista, e a aplicação rende só ${rende}, já sem IR: pagar à vista sai mais barato.`);
+        } else {
+          frases.push(`Os juros embutidos no parcelamento (${juros}) e o rendimento da aplicação (${rende}) se igualam.`);
+        }
+      }
+      frases.push(`Em valor de hoje, parcelar custa ${formatBRL(r.custoPrazoHoje)} e pagar à vista, ${formatBRL(r.precoAVista)}.`);
+      return frases.join(" ");
+    }
+
+    function renderizarComparativo(r) {
+      el.conclusao.textContent = textoConclusao(r);
+      el.thAVista.innerHTML = `À vista${r.vencedor === "vista" && !r.vazio ? SELO_MELHOR : ""}`;
+      el.thAPrazo.innerHTML = `A prazo${r.vencedor === "prazo" && !r.vazio ? SELO_MELHOR : ""}`;
+
+      const td = "px-2 py-3 border-b border-slate-100 dark:border-slate-800";
+      const destaque = lado => (r.vencedor === lado && !r.vazio ? " bg-emerald-50 dark:bg-emerald-950/40 font-bold" : "");
+      const linha = (rotulo, vista, prazo) => `<tr>
+          <td class="${td} text-left text-slate-600 dark:text-slate-400">${rotulo}</td>
+          <td class="${td} text-right whitespace-nowrap${destaque("vista")}">${vista}</td>
+          <td class="${td} text-right whitespace-nowrap${destaque("prazo")}">${prazo}</td>
+        </tr>`;
+      const descontoTexto = r.desconto > 0 ? ` <span class="block text-xs font-medium text-slate-500 dark:text-slate-400">${fmtTaxa.format(r.desconto)}% de desconto</span>` : "";
+      const parcelasTexto = `${r.parcelas} × ${formatBRL(r.parcela)}<span class="block text-xs font-medium text-slate-500 dark:text-slate-400">${textoPrimeiraParcela(r.carencia)}</span>`;
+      const fimTexto = r.mesFinal > 0 ? `Sobra aplicada no fim (mês ${r.mesFinal}, sem IR)` : "Sobra aplicada no fim";
+      el.comparativoCorpo.innerHTML = [
+        linha("Pago no dia da compra", formatBRL(r.precoAVista) + descontoTexto, formatBRL(r.pagamentos[0])),
+        linha("Parcelas", "—", parcelasTexto),
+        linha("Total pago", formatBRL(r.precoAVista), formatBRL(r.totalPrazo)),
+        linha("Custo em valor de hoje", formatBRL(r.precoAVista), formatBRL(r.custoPrazoHoje)),
+        linha(fimTexto, formatBRL(r.finalVista.liquido), formatBRL(r.finalPrazo.liquido)),
+      ].join("");
+    }
+
+    function renderizarExtrato(r) {
+      if (r.vazio) {
+        el.extratoCorpo.innerHTML = '<tr><td class="px-2 py-3 text-center text-slate-500 dark:text-slate-400" colspan="7">Informe o preço da compra para ver o extrato.</td></tr>';
+        el.extratoRodape.innerHTML = "";
+        return;
+      }
+      const borda = "px-2 py-2 whitespace-nowrap border-b border-slate-100 dark:border-slate-800";
+      const td = `${borda} text-right`;
+      el.extratoCorpo.innerHTML = r.meses.map(l => `<tr>
+          <td class="${borda} text-left font-semibold text-slate-500 dark:text-slate-400">${textoMes(l.mes)}</td>
+          <td class="${td}">${formatBRL(l.rendimento)}</td>
+          <td class="${td}">${l.pagamento > 0 ? formatDesconto(l.pagamento) : "—"}</td>
+          <td class="${td}">${l.ir > 0 ? formatDesconto(l.ir) : "—"}</td>
+          <td class="${td} font-semibold">${formatBRL(l.saldoPrazo)}</td>
+          <td class="${td}">${formatBRL(l.saldoVista)}</td>
+          <td class="${td}">${l.pagamento > 0 ? formatBRL(l.valorHoje) : "—"}</td>
+        </tr>`).join("");
+
+      const soma = campo => r.meses.reduce((s, l) => s + l[campo], 0);
+      const tfRotulo = "px-2 py-2 text-left";
+      const tf = "px-2 py-2 text-right whitespace-nowrap";
+      const aliquota = r.finalPrazo.ir > 0 || r.finalVista.ir > 0 ? ` (IR de ${fmtTaxa.format(r.meses[r.mesFinal].aliquota * 100)}%)` : "";
+      el.extratoRodape.innerHTML = `<tr class="font-bold">
+          <td class="${tfRotulo}">Total</td>
+          <td class="${tf}">${formatBRL(soma("rendimento"))}</td>
+          <td class="${tf}">${formatDesconto(r.totalPrazo)}</td>
+          <td class="${tf}">${formatDesconto(soma("ir"))}</td>
+          <td class="${tf}"></td>
+          <td class="${tf}"></td>
+          <td class="${tf}">${formatBRL(r.custoPrazoHoje)}</td>
+        </tr>
+        <tr>
+          <td class="${tfRotulo} text-slate-600 dark:text-slate-400" colspan="4">Resgate do saldo no fim${aliquota}</td>
+          <td class="${tf}">${formatDesconto(r.finalPrazo.ir)}</td>
+          <td class="${tf}">${formatDesconto(r.finalVista.ir)}</td>
+          <td class="${tf}"></td>
+        </tr>
+        <tr class="font-bold">
+          <td class="${tfRotulo}" colspan="4">Sobra líquida no fim</td>
+          <td class="${tf}">${formatBRL(r.finalPrazo.liquido)}</td>
+          <td class="${tf}">${formatBRL(r.finalVista.liquido)}</td>
+          <td class="${tf}"></td>
+        </tr>`;
+    }
+
+    // Só reescreve o texto quando ele muda, para o leitor de tela não repetir o aviso a cada tecla
+    function mostrarAviso(elemento, avisos) {
+      const texto = avisos.join(" ");
+      if (elemento.textContent !== texto) elemento.textContent = texto;
+      elemento.classList.toggle("hidden", avisos.length === 0);
+    }
+
+    /* ========================================================================
+       GRÁFICO (SVG): SALDO APLICADO EM CADA OPÇÃO, MÊS A MÊS
+       ======================================================================== */
+    let grafico = null;
+
+    function escalaBonita(minimo, maximo, alvo) {
+      if (maximo - minimo < 1e-9) maximo = minimo + 1;
+      const bruto = (maximo - minimo) / alvo;
+      const magnitude = Math.pow(10, Math.floor(Math.log10(bruto)));
+      // Passo mínimo de 1 centavo: abaixo disso os rótulos em reais se repetiriam
+      const passo = Math.max(0.01, [1, 2, 2.5, 5, 10].map(m => m * magnitude).find(s => s >= bruto));
+      return { min: Math.floor(minimo / passo) * passo, max: Math.ceil(maximo / passo) * passo, passo };
+    }
+
+    // Casas decimais de um número como 0,025 (3) ou 2.000 (0)
+    function casasDecimais(x) {
+      for (let c = 0; c < 8; c++) {
+        const escalado = x * Math.pow(10, c);
+        if (Math.abs(escalado - Math.round(escalado)) < 1e-6) return c;
+      }
+      return 8;
+    }
+
+    // Abrevia em "mi" ou "mil" só quando até duas casas distinguem um passo do seguinte;
+    // senão escreve o valor inteiro em reais (com centavos se o passo tiver fração)
+    function formatarEixoY(valor, passo) {
+      for (const [divisor, unidade] of [[1e6, "mi"], [1e3, "mil"]]) {
+        const casas = casasDecimais(passo / divisor);
+        if (Math.abs(valor) >= divisor && casas <= 2) {
+          const f = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: casas });
+          return `R$ ${f.format(valor / divisor)} ${unidade}`;
+        }
+      }
+      const casas = casasDecimais(passo) > 0 ? 2 : 0;
+      const f = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+      return `R$ ${f.format(valor)}`;
+    }
+
+    // Linhas de grade do eixo Y; cada valor sai de min + i × passo, sem acumular erro de soma
+    function rotulosEixoY(escala) {
+      const quantidade = Math.round((escala.max - escala.min) / escala.passo) + 1;
+      return Array.from({ length: quantidade }, (_, i) => {
+        const valor = escala.min + i * escala.passo;
+        return { valor, rotulo: formatarEixoY(valor, escala.passo) };
+      });
+    }
+
+    function ticksMeses(mesFinal, maxTicks) {
+      const passo = [1, 2, 3, 6, 12, 24].find(s => mesFinal / s <= maxTicks) || 24;
+      const ticks = [];
+      for (let m = 0; m <= mesFinal; m += passo) ticks.push({ mes: m, rotulo: m === 0 ? "compra" : `mês ${m}` });
+      return ticks;
+    }
+
+    function renderizarGrafico(r) {
+      const largura = Math.round(el.chartWrapper.getBoundingClientRect().width) || 720;
+      const W = Math.max(300, largura);
+      const estreito = W < 520;
+      const H = estreito ? 260 : 320;
+      el.chartSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      esconderTooltip();
+
+      if (r.vazio || r.mesFinal === 0) {
+        grafico = null;
+        const mensagem = r.vazio ? "Informe o preço da compra para ver o gráfico." : "Tudo é pago no dia da compra: nada fica aplicado.";
+        el.chartSvg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" font-size="13" fill="#64748b" class="dark:fill-slate-400">${mensagem}</text>`;
+        el.chartLegenda.innerHTML = "";
+        return;
+      }
+
+      let maximo = 0;
+      for (const l of r.meses) maximo = Math.max(maximo, l.saldoPrazo, l.saldoVista);
+      const escala = escalaBonita(0, maximo, estreito ? 4 : 5);
+      const linhasY = rotulosEixoY(escala);
+      // Margem esquerda do tamanho do maior rótulo (≈ 6,3 px por caractere em fonte de 11 px)
+      const maiorRotulo = Math.max(...linhasY.map(l => l.rotulo.length));
+      const pad = { top: 14, right: 14, bottom: 32, left: Math.max(estreito ? 62 : 74, Math.ceil(maiorRotulo * 6.3) + 12) };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const sx = m => pad.left + (m / r.mesFinal) * plotW;
+      const sy = v => pad.top + plotH - ((v - escala.min) / (escala.max - escala.min)) * plotH;
+
+      const partes = [];
+      for (const { valor, rotulo } of linhasY) {
+        const y = sy(valor).toFixed(1);
+        partes.push(`<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#e7e7e7" stroke-width="1" class="dark:stroke-slate-800"/>`);
+        partes.push(`<text x="${pad.left - 8}" y="${(sy(valor) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#64748b" class="tabular-nums dark:fill-slate-400">${rotulo}</text>`);
+      }
+      const baseY = (pad.top + plotH).toFixed(1);
+      partes.push(`<line x1="${pad.left}" y1="${baseY}" x2="${W - pad.right}" y2="${baseY}" stroke="#c2c2c2" stroke-width="1" class="dark:stroke-slate-600"/>`);
+      for (const tick of ticksMeses(r.mesFinal, estreito ? 4 : 7)) {
+        const x = sx(tick.mes).toFixed(1);
+        partes.push(`<line x1="${x}" y1="${baseY}" x2="${x}" y2="${(pad.top + plotH + 4).toFixed(1)}" stroke="#c2c2c2" stroke-width="1" class="dark:stroke-slate-600"/>`);
+        // Rótulos nas bordas alinham para dentro, para não serem cortados
+        let ancora = "middle";
+        if (sx(tick.mes) > W - pad.right - 24) ancora = "end";
+        else if (tick.mes === 0) ancora = "start";
+        partes.push(`<text x="${x}" y="${(pad.top + plotH + 18).toFixed(1)}" text-anchor="${ancora}" font-size="11" fill="#64748b" class="dark:fill-slate-400">${tick.rotulo}</text>`);
+      }
+
+      const series = [
+        { campo: "saldoVista", cor: COR_VISTA, nome: "Pagando à vista" },
+        { campo: "saldoPrazo", cor: COR_PRAZO, nome: "Parcelando" },
+      ];
+      for (const serie of series) {
+        const d = r.meses.map((l, i) => `${i === 0 ? "M" : "L"}${sx(l.mes).toFixed(1)} ${sy(l[serie.campo]).toFixed(1)}`).join(" ");
+        partes.push(`<path d="${d}" fill="none" stroke="${serie.cor}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`);
+      }
+
+      partes.push(`<line id="chartCross" x1="0" y1="${pad.top}" x2="0" y2="${baseY}" stroke="#64748b" stroke-width="1" visibility="hidden"/>`);
+      partes.push(`<g id="chartPontos"></g>`);
+      partes.push(`<rect id="chartHit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" class="cursor-crosshair"/>`);
+      el.chartSvg.innerHTML = partes.join("");
+
+      el.chartLegenda.innerHTML = series.map(s =>
+        `<span class="inline-flex items-center gap-1.5"><span class="${CLASSE_CHAVE}" style="background:${s.cor}"></span>${s.nome}</span>`
+      ).join("");
+
+      grafico = { W, pad, plotW, sx, sy, r, series, indice: -1 };
+      ligarInteracaoGrafico();
+    }
+
+    function mostrarPonto(indice) {
+      if (!grafico) return "";
+      const g = grafico;
+      g.indice = indice;
+      const linha = g.r.meses[indice];
+      const x = g.sx(linha.mes);
+      const cruz = document.getElementById("chartCross");
+      cruz.setAttribute("x1", x);
+      cruz.setAttribute("x2", x);
+      cruz.setAttribute("visibility", "visible");
+
+      document.getElementById("chartPontos").innerHTML = g.series.map(s =>
+        `<circle cx="${x.toFixed(1)}" cy="${g.sy(linha[s.campo]).toFixed(1)}" r="4" fill="${s.cor}" stroke="#ffffff" stroke-width="2" class="dark:stroke-slate-900"/>`
+      ).join("");
+
+      const titulo = linha.mes === 0 ? "Dia da compra" : `Mês ${linha.mes}`;
+      const pagamento = linha.pagamento > 0 ? `Pagamento a prazo: ${formatBRL(linha.pagamento)}` : "Sem pagamento a prazo";
+      const linhas = g.series.map(s =>
+        `<div class="grid grid-cols-[14px_auto_minmax(0,1fr)] items-center gap-1.5 leading-relaxed"><span class="${CLASSE_CHAVE}" style="background:${s.cor}"></span><strong class="tabular-nums">${formatBRL(linha[s.campo])}</strong><span class="text-slate-300 truncate">${s.nome}</span></div>`
+      ).join("");
+      el.chartTooltip.innerHTML = `<div class="mb-1 text-slate-300">${titulo} · ${pagamento}</div>${linhas}`;
+      el.chartTooltip.classList.remove("hidden");
+
+      // Posiciona o tooltip dentro do gráfico, do lado com mais espaço
+      const larguraWrap = el.chartWrapper.getBoundingClientRect().width || g.W;
+      const larguraTip = el.chartTooltip.offsetWidth || 220;
+      const xPx = (x / g.W) * larguraWrap;
+      let esquerda = xPx + 14;
+      if (esquerda + larguraTip > larguraWrap - 4) esquerda = xPx - larguraTip - 14;
+      el.chartTooltip.style.left = Math.max(4, esquerda) + "px";
+      el.chartTooltip.style.top = "8px";
+
+      // Texto do ponto para leitor de tela (o tooltip é só visual)
+      return `${titulo}: ${g.series.map(s => `${s.nome}, ${formatBRL(linha[s.campo])}`).join("; ")}`;
+    }
+
+    function esconderTooltip() {
+      const cruz = document.getElementById("chartCross");
+      if (cruz) cruz.setAttribute("visibility", "hidden");
+      const pontos = document.getElementById("chartPontos");
+      if (pontos) pontos.innerHTML = "";
+      el.chartTooltip.classList.add("hidden");
+    }
+
+    function ligarInteracaoGrafico() {
+      const hit = document.getElementById("chartHit");
+      if (!hit || !grafico) return;
+      const mover = clientX => {
+        if (!grafico) return;
+        const rect = el.chartSvg.getBoundingClientRect();
+        const xSvg = ((clientX - rect.left) / rect.width) * grafico.W;
+        const mes = Math.round(((xSvg - grafico.pad.left) / grafico.plotW) * grafico.r.mesFinal);
+        mostrarPonto(Math.max(0, Math.min(grafico.r.mesFinal, mes)));
+      };
+      hit.addEventListener("mousemove", e => mover(e.clientX));
+      hit.addEventListener("mouseleave", esconderTooltip);
+      hit.addEventListener("touchstart", e => {
+        if (e.touches && e.touches[0]) mover(e.touches[0].clientX);
+      }, { passive: true });
+      hit.addEventListener("touchmove", e => {
+        if (e.touches && e.touches[0]) mover(e.touches[0].clientX);
+      }, { passive: true });
+    }
+
+    // No celular, o tooltip continua visível ao soltar o dedo e some ao tocar fora do gráfico
+    window.addEventListener("touchstart", e => {
+      if (!el.chartWrapper.contains(e.target)) esconderTooltip();
+    }, { passive: true });
+
+    // Teclado: as setas percorrem os meses do gráfico, e o leitor de tela lê o ponto escolhido
+    el.chartWrapper.addEventListener("keydown", e => {
+      if (!grafico || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+      e.preventDefault();
+      const ultimo = grafico.r.mesFinal;
+      const atual = grafico.indice < 0 ? ultimo : grafico.indice;
+      el.chartAnuncio.textContent = mostrarPonto(Math.max(0, Math.min(ultimo, atual + (e.key === "ArrowRight" ? 1 : -1))));
+    });
+    el.chartWrapper.addEventListener("blur", esconderTooltip);
+
+    /* ========================================================================
+       ATUALIZAÇÃO GERAL
+       ======================================================================== */
+    // Último cálculo, para redesenhar só o gráfico quando a janela muda de tamanho
+    let ultimoResultado = null;
+
+    // Atualiza o campo calculado de cada par (desconto/preço à vista e juros/parcela); o campo que a
+    // pessoa preencheu fica como ela digitou
+    function atualizarCamposCalculados(r) {
+      if (estado.modoDesconto === "pct") el.precoAVista.value = fmtNum2.format(r.precoAVista);
+      else el.descontoPct.value = fmtTaxa.format(r.desconto);
+      if (estado.modoParcela === "juros") el.valorParcela.value = fmtNum2.format(r.parcela);
+      else el.juros.value = r.juros === null ? "—" : fmtTaxa.format(r.juros * 100);
+    }
+
+    function mostrarCamposDaAplicacao() {
+      const tipo = estado.aplicacao;
+      el.grupoCdi.classList.toggle("hidden", tipo !== "cdi_ir" && tipo !== "cdi_isento");
+      el.grupoPoupanca.classList.toggle("hidden", tipo !== "poupanca");
+      el.grupoLiquida.classList.toggle("hidden", tipo !== "liquida");
+      el.notaAplicacao.textContent = NOTAS_APLICACAO[tipo];
+    }
+
+    function atualizar() {
+      const r = compararOpcoes(estado);
+      ultimoResultado = r;
+
+      atualizarCamposCalculados(r);
+      el.resumoParcelamento.textContent = `${r.parcelas} × ${formatBRL(r.parcela)} · total a prazo de ${formatBRL(r.totalPrazo)}`;
+      mostrarAviso(el.avisoCompra, avisosDaCompra(estado, r));
+      mostrarAviso(el.avisoParcelamento, avisosDoParcelamento(estado, r));
+
+      renderizarKPIs(r);
+      renderizarComparativo(r);
+      renderizarGrafico(r);
+      renderizarExtrato(r);
+      salvarEstado();
+    }
+
+    /* ========================================================================
+       CAMPOS E BOTÕES
+       ======================================================================== */
+    function sincronizarCampos() {
+      el.precoCheio.value = fmtNum2.format(estado.precoCheio);
+      el.descontoPct.value = fmtTaxa.format(estado.descontoPct);
+      el.precoAVista.value = fmtNum2.format(estado.precoAVista);
+      el.parcelas.value = String(estado.parcelas);
+      el.carencia.value = String(estado.carencia);
+      el.entrada.value = fmtNum2.format(estado.entrada);
+      el.juros.value = fmtTaxa.format(estado.juros);
+      el.valorParcela.value = fmtNum2.format(estado.valorParcela);
+      el.aplicacao.value = estado.aplicacao;
+      el.cdi.value = fmtTaxa.format(estado.cdi);
+      el.pctCdi.value = fmtTaxa.format(estado.pctCdi);
+      el.selic.value = fmtTaxa.format(estado.selic);
+      el.tr.value = fmtTaxa.format(estado.tr);
+      el.taxaLiquida.value = fmtTaxa.format(estado.taxaLiquida);
+      mostrarCamposDaAplicacao();
+    }
+
+    // Ao digitar: guarda o número e recalcula. Ao sair: mostra o número que o cálculo usou.
+    // "modo" marca qual campo de um par (desconto/preço à vista, juros/parcela) passa a valer.
+    function ligarCampoNumerico(input, chave, ler, formatador, modo) {
+      input.addEventListener("input", () => {
+        estado[chave] = ler(input.value);
+        if (modo) estado[modo.chave] = modo.valor;
+        atualizar();
+      });
+      input.addEventListener("blur", () => {
+        // Campo calculado (o outro do par) já mostra o valor usado
+        if (modo && estado[modo.chave] !== modo.valor) return;
+        input.value = formatador.format(estado[chave]);
+      });
+    }
+
+    ligarCampoNumerico(el.precoCheio, "precoCheio", parseBRL, fmtNum2);
+    // Desconto acima de 100% vale 100%; ao sair do campo, aparece o desconto usado
+    ligarCampoNumerico(el.descontoPct, "descontoPct", texto => Math.min(100, parseTaxa(texto)), fmtTaxa, { chave: "modoDesconto", valor: "pct" });
+    ligarCampoNumerico(el.precoAVista, "precoAVista", parseBRL, fmtNum2, { chave: "modoDesconto", valor: "preco" });
+    ligarCampoNumerico(el.entrada, "entrada", parseBRL, fmtNum2);
+    ligarCampoNumerico(el.juros, "juros", parseTaxa, fmtTaxa, { chave: "modoParcela", valor: "juros" });
+    ligarCampoNumerico(el.valorParcela, "valorParcela", parseBRL, fmtNum2, { chave: "modoParcela", valor: "parcela" });
+    ligarCampoNumerico(el.cdi, "cdi", parseTaxa, fmtTaxa);
+    ligarCampoNumerico(el.pctCdi, "pctCdi", parseTaxa, fmtTaxa);
+    ligarCampoNumerico(el.selic, "selic", parseTaxa, fmtTaxa);
+    ligarCampoNumerico(el.tr, "tr", parseTaxa, fmtTaxa);
+    ligarCampoNumerico(el.taxaLiquida, "taxaLiquida", parseTaxa, fmtTaxa);
+
+    el.parcelas.addEventListener("input", () => {
+      const n = parseInt(el.parcelas.value, 10);
+      if (isNaN(n)) return;
+      estado.parcelas = limitarParcelas(n);
+      atualizar();
+    });
+    // Mostra no campo o número de parcelas que o cálculo usou (ex.: 0 vira 1; 200 vira 120)
+    el.parcelas.addEventListener("blur", () => {
+      el.parcelas.value = String(estado.parcelas);
+    });
+
+    el.carencia.addEventListener("change", () => {
+      const carencia = Number(el.carencia.value);
+      if (!CARENCIAS.includes(carencia)) return;
+      estado.carencia = carencia;
+      atualizar();
+    });
+
+    el.aplicacao.addEventListener("change", () => {
+      if (!APLICACOES.includes(el.aplicacao.value)) return;
+      estado.aplicacao = el.aplicacao.value;
+      mostrarCamposDaAplicacao();
+      atualizar();
+    });
+
+    el.btnReset.addEventListener("click", () => {
+      estado = estadoPadrao();
+      sincronizarCampos();
+      atualizar();
+    });
+
+    el.btnPrint.addEventListener("click", () => window.print());
+
+    let esperaRedimensionar = 0;
+    window.addEventListener("resize", () => {
+      clearTimeout(esperaRedimensionar);
+      esperaRedimensionar = setTimeout(() => {
+        if (ultimoResultado) renderizarGrafico(ultimoResultado);
+      }, 150);
+    });
+
+    /* ========================================================================
+       INICIALIZAÇÃO
+       ======================================================================== */
+    carregarEstado();
+    sincronizarCampos();
+    atualizar();
+  </script>
+</body>
+</html>

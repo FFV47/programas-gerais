@@ -7,6 +7,8 @@
 module.exports = {
   // Caminho relativo a este arquivo, não à pasta de onde o comando roda
   content: { relative: true, files: ['../*.html'] },
+  // Tema escuro pela classe "dark" no <html>, que tema.js põe ou tira conforme a escolha do seletor
+  darkMode: 'selector',
   theme: {
     extend: {
       fontFamily: {

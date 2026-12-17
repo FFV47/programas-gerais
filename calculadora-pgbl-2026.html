@@ -9,13 +9,15 @@
   <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
   <script src="registrar-sw.js" defer></script>
+  <!-- Sem defer: aplica o tema antes de a página aparecer -->
+  <script src="tema.js"></script>
   <!-- Tailwind compilado, o mesmo CSS de todas as páginas; para gerar de novo, veja tailwind/tailwind.config.cjs -->
   <link rel="stylesheet" href="css/site.css">
 </head>
-<body class="min-h-screen flex flex-col antialiased bg-slate-50 text-slate-900 print:bg-white">
+<body class="min-h-screen flex flex-col antialiased bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 print:bg-white">
 
   <!-- CABEÇALHO -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 print:static">
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 print:static">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-3">
         <div class="flex items-center gap-3">
@@ -26,21 +28,42 @@
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Calculadora de Dedução Fiscal — PGBL</h1>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light text-brand">IRPF 2026 / Declaração 2027</span>
+              <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">Calculadora de Dedução Fiscal — PGBL</h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light dark:bg-sky-400/10 text-brand dark:text-sky-400">IRPF 2026 / Declaração 2027</span>
             </div>
-            <p class="text-xs sm:text-sm text-slate-500">Simule o aporte ideal em PGBL com as regras oficiais do Ano-Calendário 2026 (Lei 15.270/2025 e INSS 2026).</p>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Simule o aporte ideal em PGBL com as regras oficiais do Ano-Calendário 2026 (Lei 15.270/2025 e INSS 2026).</p>
           </div>
         </div>
-        <div class="self-start sm:self-auto shrink-0 flex flex-wrap gap-2 print:hidden">
-          <a href="./" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">← Calculadoras</a>
-          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition" id="btnPrint" title="Imprimir ou salvar como PDF">
+        <div class="self-start sm:self-auto shrink-0 flex flex-wrap items-center gap-2 print:hidden">
+          <!-- Seletor de tema (tema.js): claro, escuro ou o do sistema -->
+          <div class="inline-flex items-center p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg print:hidden" role="group" aria-label="Tema">
+            <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="claro" aria-pressed="false" title="Tema claro">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+              <span class="sr-only">Claro</span>
+            </button>
+            <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="escuro" aria-pressed="false" title="Tema escuro">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+              <span class="sr-only">Escuro</span>
+            </button>
+            <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="sistema" aria-pressed="false" title="Tema do sistema">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span class="sr-only">Sistema</span>
+            </button>
+          </div>
+          <a href="./" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition">← Calculadoras</a>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition" id="btnPrint" title="Imprimir ou salvar como PDF">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
             </svg>
             Imprimir Relatório
           </button>
-          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition" id="btnReset" title="Apagar os valores digitados">
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/40 rounded-lg transition" id="btnReset" title="Apagar os valores digitados">
             Limpar Tudo
           </button>
         </div>
@@ -56,182 +79,182 @@
     <section class="min-w-0 space-y-6" aria-label="Parâmetros da Simulação">
 
       <!-- CARD 1: RENDA TRIBUTÁVEL -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
-        <h2 class="text-base font-bold text-slate-900 mb-4">1. Renda Bruta Tributável (2026)</h2>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">1. Renda Bruta Tributável (2026)</h2>
 
-        <div class="grid grid-cols-2 p-1 mb-4 bg-slate-100 border border-slate-200 rounded-xl" role="tablist">
-          <button type="button" class="px-2.5 py-2 text-sm font-semibold rounded-lg text-slate-500 hover:text-slate-700 transition aria-selected:bg-white aria-selected:text-brand aria-selected:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" id="tabAnual" role="tab" aria-selected="true">Renda Anual Direta</button>
-          <button type="button" class="px-2.5 py-2 text-sm font-semibold rounded-lg text-slate-500 hover:text-slate-700 transition aria-selected:bg-white aria-selected:text-brand aria-selected:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" id="tabMensal" role="tab" aria-selected="false">Estimar por Renda Mensal</button>
+        <div class="grid grid-cols-2 p-1 mb-4 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl" role="tablist">
+          <button type="button" class="px-2.5 py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition aria-selected:bg-white dark:aria-selected:bg-slate-700 aria-selected:text-brand dark:aria-selected:text-sky-300 aria-selected:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" id="tabAnual" role="tab" aria-selected="true">Renda Anual Direta</button>
+          <button type="button" class="px-2.5 py-2 text-sm font-semibold rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition aria-selected:bg-white dark:aria-selected:bg-slate-700 aria-selected:text-brand dark:aria-selected:text-sky-300 aria-selected:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" id="tabMensal" role="tab" aria-selected="false">Estimar por Renda Mensal</button>
         </div>
 
         <!-- Modo Anual -->
         <div id="panelAnual">
-          <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="rendaAnual">Renda Bruta Tributável Anual</label>
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="rendaAnual">Renda Bruta Tributável Anual</label>
           <div class="relative">
-            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 pointer-events-none">R$</span>
-            <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed" id="rendaAnual" value="0,00">
+            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none">R$</span>
+            <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="rendaAnual" value="0,00">
           </div>
-          <p class="mt-1.5 text-xs text-slate-500 leading-snug">Não inclua 13º salário, PLR nem rendimentos isentos/exclusivos (como dividendos, poupança ou rendimentos de renda fixa tributados na fonte).</p>
+          <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">Não inclua 13º salário, PLR nem rendimentos isentos/exclusivos (como dividendos, poupança ou rendimentos de renda fixa tributados na fonte).</p>
         </div>
 
         <!-- Modo Mensal -->
         <div class="hidden space-y-4" id="panelMensal">
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="salarioMensal">Salário Bruto Mensal</label>
+              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="salarioMensal">Salário Bruto Mensal</label>
               <div class="relative">
-                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 pointer-events-none">R$</span>
-                <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed" id="salarioMensal" value="0,00">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none">R$</span>
+                <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="salarioMensal" value="0,00">
               </div>
             </div>
             <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="mesesTrabalhados">Meses no Ano</label>
-              <input type="number" class="w-full px-3.5 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed" id="mesesTrabalhados" min="1" max="12" value="12">
+              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="mesesTrabalhados">Meses no Ano</label>
+              <input type="number" class="w-full px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="mesesTrabalhados" min="1" max="12" value="12">
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="incluirFerias">Incluir 1/3 de Férias?</label>
+              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="incluirFerias">Incluir 1/3 de Férias?</label>
               <label class="flex items-center justify-between gap-2.5 mt-2 cursor-pointer">
-                <span class="text-sm font-medium text-slate-600" id="lblFerias">Não incluído</span>
+                <span class="text-sm font-medium text-slate-600 dark:text-slate-400" id="lblFerias">Não incluído</span>
                 <span class="relative inline-flex shrink-0">
                   <input type="checkbox" class="peer sr-only" id="incluirFerias">
-                  <span class="relative w-10 h-[22px] rounded-full bg-slate-300 transition-colors peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-[18px]" aria-hidden="true"></span>
+                  <span class="relative w-10 h-[22px] rounded-full bg-slate-300 dark:bg-slate-600 transition-colors peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand dark:peer-focus-visible:ring-sky-400 dark:peer-focus-visible:ring-offset-slate-900 peer-focus-visible:ring-offset-2 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-[18px]" aria-hidden="true"></span>
                 </span>
               </label>
             </div>
             <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="outrosRendimentos">Outros Trib. (ex: Aluguel/ano)</label>
+              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="outrosRendimentos">Outros Trib. (ex: Aluguel/ano)</label>
               <div class="relative">
-                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 pointer-events-none">R$</span>
-                <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed" id="outrosRendimentos" value="0,00">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none">R$</span>
+                <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="outrosRendimentos" value="0,00">
               </div>
             </div>
           </div>
 
           <div>
-            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm text-brand-dark bg-brand-light border border-brand-muted rounded-xl tabular-nums">
+            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 text-sm text-brand-dark dark:text-sky-200 bg-brand-light dark:bg-sky-400/10 border border-brand-muted dark:border-sky-900 rounded-xl tabular-nums">
               <span>Renda Bruta Anual Estimada:</span>
               <strong id="rendaAnualCalculadaDisplay">R$ 0,00</strong>
             </div>
-            <p class="mt-1.5 text-xs text-slate-500 leading-snug">Não inclua 13º salário, PLR nem rendimentos isentos/exclusivos.</p>
+            <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">Não inclua 13º salário, PLR nem rendimentos isentos/exclusivos.</p>
           </div>
         </div>
       </div>
 
       <!-- CARD 2: PREVIDÊNCIA JÁ APORTADA -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
-        <h2 class="text-base font-bold text-slate-900 mb-4">2. Previdência Complementar Já Aportada</h2>
-        <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="previdenciaJaAportada">Total já aportado em 2026</label>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">2. Previdência Complementar Já Aportada</h2>
+        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="previdenciaJaAportada">Total já aportado em 2026</label>
         <div class="relative">
-          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 pointer-events-none">R$</span>
-          <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed" id="previdenciaJaAportada" value="0,00">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none">R$</span>
+          <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="previdenciaJaAportada" value="0,00">
         </div>
-        <p class="mt-1.5 text-xs text-slate-500 leading-snug">Some outros PGBLs e sua contribuição para fundo de pensão da empresa (EFPC/FAPI) em 2026 — não inclua a parte patronal da empresa.</p>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">Some outros PGBLs e sua contribuição para fundo de pensão da empresa (EFPC/FAPI) em 2026 — não inclua a parte patronal da empresa.</p>
       </div>
 
       <!-- CARD 3: DEDUÇÕES LEGAIS ANUAIS -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
-        <h2 class="text-base font-bold text-slate-900 mb-4">3. Deduções Legais Anuais (2026)</h2>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">3. Deduções Legais Anuais (2026)</h2>
 
         <div class="space-y-4">
           <!-- INSS -->
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="inssAnual">Previdência Oficial (INSS / RPPS)</label>
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="inssAnual">Previdência Oficial (INSS / RPPS)</label>
             <label class="flex items-center justify-between gap-2.5 mb-2 cursor-pointer">
-              <span class="text-sm font-medium text-slate-600">Estimar INSS CLT 2026 automaticamente</span>
+              <span class="text-sm font-medium text-slate-600 dark:text-slate-400">Estimar INSS CLT 2026 automaticamente</span>
               <span class="relative inline-flex shrink-0">
                 <input type="checkbox" class="peer sr-only" id="autoInss" checked>
-                <span class="relative w-10 h-[22px] rounded-full bg-slate-300 transition-colors peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-[18px]" aria-hidden="true"></span>
+                <span class="relative w-10 h-[22px] rounded-full bg-slate-300 dark:bg-slate-600 transition-colors peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand dark:peer-focus-visible:ring-sky-400 dark:peer-focus-visible:ring-offset-slate-900 peer-focus-visible:ring-offset-2 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:w-4 after:h-4 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-[18px]" aria-hidden="true"></span>
               </span>
             </label>
             <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 pointer-events-none">R$</span>
-              <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed" id="inssAnual" value="0,00" disabled>
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none">R$</span>
+              <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="inssAnual" value="0,00" disabled>
             </div>
-            <p class="mt-1.5 text-xs text-slate-500 leading-snug" id="inssHint">Portaria MPS/MF nº 13/2026 (teto R$ 988,09/mês × 12 = R$ 11.857,08/ano; 13º fora do ajuste).</p>
-            <div class="hidden mt-2 px-3 py-2 text-xs leading-snug text-amber-700 bg-amber-50 border border-amber-200 rounded-lg" id="warnInss"></div>
+            <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-snug" id="inssHint">Portaria MPS/MF nº 13/2026 (teto R$ 988,09/mês × 12 = R$ 11.857,08/ano; 13º fora do ajuste).</p>
+            <div class="hidden mt-2 px-3 py-2 text-xs leading-snug text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-lg" id="warnInss"></div>
           </div>
 
           <!-- Dependentes -->
           <div>
             <div class="flex items-baseline justify-between gap-2 mb-1.5">
-              <span class="text-sm font-semibold text-slate-700">Número de Dependentes</span>
-              <span class="text-xs font-medium text-slate-500">R$ 2.275,08 / dependente</span>
+              <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">Número de Dependentes</span>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">R$ 2.275,08 / dependente</span>
             </div>
             <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center border border-slate-300 rounded-xl overflow-hidden bg-white">
-                <button type="button" class="px-3.5 py-2.5 text-slate-600 hover:bg-slate-100 font-bold transition" id="btnDepMinus" aria-label="Remover dependente">−</button>
-                <span class="w-14 text-center py-2.5 font-semibold text-slate-900 tabular-nums" id="numDependentesDisplay">0</span>
-                <button type="button" class="px-3.5 py-2.5 text-slate-600 hover:bg-slate-100 font-bold transition" id="btnDepPlus" aria-label="Adicionar dependente">+</button>
+              <div class="flex items-center border border-slate-300 dark:border-slate-700 rounded-xl overflow-hidden bg-white dark:bg-slate-900">
+                <button type="button" class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold transition" id="btnDepMinus" aria-label="Remover dependente">−</button>
+                <span class="w-14 text-center py-2.5 font-semibold text-slate-900 dark:text-slate-100 tabular-nums" id="numDependentesDisplay">0</span>
+                <button type="button" class="px-3.5 py-2.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold transition" id="btnDepPlus" aria-label="Adicionar dependente">+</button>
               </div>
-              <span class="text-sm font-semibold text-brand tabular-nums" id="deducaoDependentesDisplay">R$ 0,00</span>
+              <span class="text-sm font-semibold text-brand dark:text-sky-400 tabular-nums" id="deducaoDependentesDisplay">R$ 0,00</span>
             </div>
           </div>
 
           <!-- Despesas Médicas -->
           <div>
-            <label class="flex items-baseline justify-between gap-2 text-sm font-semibold text-slate-700 mb-1.5" for="despesasMedicas">
+            <label class="flex items-baseline justify-between gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="despesasMedicas">
               <span>Despesas Médicas Anuais</span>
-              <span class="text-xs font-medium text-slate-500">Sem limite legal</span>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Sem limite legal</span>
             </label>
             <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 pointer-events-none">R$</span>
-              <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed" id="despesasMedicas" value="0,00">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none">R$</span>
+              <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="despesasMedicas" value="0,00">
             </div>
           </div>
 
           <!-- Despesas Educação -->
           <div>
             <div class="flex items-baseline justify-between gap-2 mb-1.5">
-              <span class="text-sm font-semibold text-slate-700">Despesas com Educação Anuais</span>
-              <span class="text-xs font-medium text-slate-500">Limite: R$ 3.561,50 por pessoa</span>
+              <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">Despesas com Educação Anuais</span>
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Limite: R$ 3.561,50 por pessoa</span>
             </div>
             <!-- Uma linha por pessoa (titular + dependentes), preenchida via JS -->
             <div class="grid gap-2" id="educacaoLista"></div>
-            <p class="mt-1.5 text-xs text-slate-500 leading-snug">O limite vale para cada pessoa: a sobra do limite de uma não cobre o excesso de outra.</p>
-            <div class="hidden mt-2 px-3 py-2 text-xs leading-snug text-amber-700 bg-amber-50 border border-amber-200 rounded-lg" id="warnEducacao"></div>
+            <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">O limite vale para cada pessoa: a sobra do limite de uma não cobre o excesso de outra.</p>
+            <div class="hidden mt-2 px-3 py-2 text-xs leading-snug text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-lg" id="warnEducacao"></div>
           </div>
 
           <!-- Outras Deduções -->
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5" for="outrasDeducoes">Outras Deduções (Pensão Judicial / Livro-Caixa)</label>
+            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="outrasDeducoes">Outras Deduções (Pensão Judicial / Livro-Caixa)</label>
             <div class="relative">
-              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 pointer-events-none">R$</span>
-              <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed" id="outrasDeducoes" value="0,00">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none">R$</span>
+              <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="outrasDeducoes" value="0,00">
             </div>
           </div>
         </div>
       </div>
 
       <!-- CARD 4: SIMULADOR DE APORTE PGBL -->
-      <div class="bg-gradient-to-b from-brand-light to-white rounded-2xl border border-brand-muted shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
-        <h2 class="text-base font-bold text-slate-900 mb-4">4. Simulador de Aporte em PGBL</h2>
+      <div class="bg-gradient-to-b from-brand-light dark:from-sky-950/50 to-white dark:to-slate-900 rounded-2xl border border-brand-muted dark:border-sky-900 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">4. Simulador de Aporte em PGBL</h2>
 
-        <label class="flex items-baseline justify-between gap-2 text-sm font-semibold text-slate-700 mb-1.5" for="aporteSimuladoInput">
+        <label class="flex items-baseline justify-between gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="aporteSimuladoInput">
           <span>Aporte Adicional Simulado</span>
-          <span class="text-xs font-medium text-slate-500" id="percentualRendaBadge">0,00% da renda</span>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400" id="percentualRendaBadge">0,00% da renda</span>
         </label>
         <div class="relative">
-          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 pointer-events-none">R$</span>
-          <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums disabled:bg-slate-50 disabled:text-slate-600 disabled:cursor-not-allowed" id="aporteSimuladoInput" value="0,00">
+          <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none">R$</span>
+          <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="aporteSimuladoInput" value="0,00">
         </div>
 
-        <input type="range" class="w-full h-1.5 mt-3.5 mb-2 accent-brand cursor-pointer print:hidden" id="aporteSlider" min="0" max="20000" step="10" value="0">
-        <div class="flex justify-between text-xs text-slate-500 mb-3 tabular-nums">
+        <input type="range" class="w-full h-1.5 mt-3.5 mb-2 accent-brand dark:accent-sky-500 cursor-pointer print:hidden" id="aporteSlider" min="0" max="20000" step="10" value="0">
+        <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400 mb-3 tabular-nums">
           <span>R$ 0</span>
           <span id="sliderMidLabel">Teto 12%: R$ 0</span>
           <span id="sliderMaxLabel">R$ 20k</span>
         </div>
 
-        <button type="button" class="w-full px-4 py-2.5 text-sm font-semibold text-white bg-brand hover:bg-brand-dark rounded-xl shadow-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand print:hidden" id="btnUsarMaximo">
+        <button type="button" class="w-full px-4 py-2.5 text-sm font-semibold text-white bg-brand hover:bg-brand-dark rounded-xl shadow-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400 print:hidden" id="btnUsarMaximo">
           Usar Aporte Máximo Dedutível
         </button>
 
         <div class="flex gap-2 mt-2 print:hidden">
-          <button type="button" class="flex-1 px-2.5 py-2 text-xs font-semibold text-brand bg-brand-light hover:bg-brand-light-hover rounded-xl transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" id="btnUsarOtimo">Usar Aporte Ótimo Real</button>
-          <button type="button" class="flex-1 px-2.5 py-2 text-xs font-semibold text-brand bg-brand-light hover:bg-brand-light-hover rounded-xl transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" id="btnZerarAporte">Zerar Aporte</button>
+          <button type="button" class="flex-1 px-2.5 py-2 text-xs font-semibold text-brand dark:text-sky-400 bg-brand-light dark:bg-sky-400/10 hover:bg-brand-light-hover dark:hover:bg-sky-400/20 rounded-xl transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" id="btnUsarOtimo">Usar Aporte Ótimo Real</button>
+          <button type="button" class="flex-1 px-2.5 py-2 text-xs font-semibold text-brand dark:text-sky-400 bg-brand-light dark:bg-sky-400/10 hover:bg-brand-light-hover dark:hover:bg-sky-400/20 rounded-xl transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" id="btnZerarAporte">Zerar Aporte</button>
         </div>
       </div>
 
@@ -241,7 +264,7 @@
     <section class="min-w-0 space-y-6" aria-label="Resultados e Análise Fiscal">
 
       <!-- BANNER DE DIAGNÓSTICO INTELIGENTE (cores trocadas por renderDiagnosis) -->
-      <div class="flex gap-3.5 items-start px-5 py-4 border rounded-2xl bg-slate-50 border-slate-300 text-slate-900" id="diagnosisBanner" role="status">
+      <div class="flex gap-3.5 items-start px-5 py-4 border rounded-2xl bg-slate-50 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100" id="diagnosisBanner" role="status">
         <div class="text-[1.4rem] leading-none shrink-0 mt-0.5" id="diagnosisIcon">ℹ</div>
         <div>
           <h2 class="text-base font-bold mb-1" id="diagnosisTitle">Informe sua renda bruta tributável para começar</h2>
@@ -251,10 +274,10 @@
 
       <!-- 4 KPI CARDS -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div class="flex flex-col justify-between bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Aporte Máximo Dedutível Restante</div>
-          <div class="text-2xl font-extrabold tracking-tight leading-tight text-slate-900 tabular-nums" id="kpiLimiteRestante">R$ 0,00</div>
-          <div class="text-xs text-slate-500 mt-1.5 leading-snug" id="kpiLimiteSub">Teto 12% total: R$ 0,00 (R$ 0,00 já usado)</div>
+        <div class="flex flex-col justify-between bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Aporte Máximo Dedutível Restante</div>
+          <div class="text-2xl font-extrabold tracking-tight leading-tight text-slate-900 dark:text-slate-100 tabular-nums" id="kpiLimiteRestante">R$ 0,00</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-snug" id="kpiLimiteSub">Teto 12% total: R$ 0,00 (R$ 0,00 já usado)</div>
         </div>
 
         <!-- Destaque: o mesmo cartão azul em degradê do "Salário Bruto Estimado" -->
@@ -264,33 +287,33 @@
           <div class="text-xs text-sky-100/90 mt-1.5 leading-snug" id="kpiEconomiaSub">Restituição maior ou menos imposto a pagar</div>
         </div>
 
-        <div class="flex flex-col justify-between bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Retorno Fiscal Efetivo</div>
-          <div class="text-2xl font-extrabold tracking-tight leading-tight text-slate-900 tabular-nums" id="kpiRetornoFiscal">0,00%</div>
-          <div class="text-xs text-slate-500 mt-1.5 leading-snug" id="kpiRetornoSub">Economia de IR dividida pelo aporte simulado</div>
+        <div class="flex flex-col justify-between bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Retorno Fiscal Efetivo</div>
+          <div class="text-2xl font-extrabold tracking-tight leading-tight text-slate-900 dark:text-slate-100 tabular-nums" id="kpiRetornoFiscal">0,00%</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-snug" id="kpiRetornoSub">Economia de IR dividida pelo aporte simulado</div>
         </div>
 
-        <div class="flex flex-col justify-between bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Melhor Modelo de Declaração</div>
-          <div class="text-2xl font-extrabold tracking-tight leading-tight text-slate-900 tabular-nums" id="kpiMelhorModelo">Empate</div>
-          <div class="text-xs text-slate-500 mt-1.5 leading-snug" id="kpiModeloSub">Ambos os modelos geram o mesmo imposto</div>
+        <div class="flex flex-col justify-between bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Melhor Modelo de Declaração</div>
+          <div class="text-2xl font-extrabold tracking-tight leading-tight text-slate-900 dark:text-slate-100 tabular-nums" id="kpiMelhorModelo">Empate</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-snug" id="kpiModeloSub">Ambos os modelos geram o mesmo imposto</div>
         </div>
       </div>
 
       <!-- GRÁFICO INTERATIVO EM SVG PURO -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
         <div class="flex items-baseline justify-between gap-2 mb-4">
-          <h2 class="text-base font-bold text-slate-900">Curva de Economia Real de IR × Aporte em PGBL</h2>
-          <span class="text-xs font-medium text-slate-500">Passe o mouse ou toque para explorar</span>
+          <h2 class="text-base font-bold text-slate-900 dark:text-slate-100">Curva de Economia Real de IR × Aporte em PGBL</h2>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Passe o mouse ou toque para explorar</span>
         </div>
 
         <div class="relative w-full select-none touch-pan-y" id="chartWrapper">
           <svg class="block w-full h-auto overflow-visible" id="chartSvg" viewBox="0 0 720 310" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gráfico de economia real de Imposto de Renda em função do aporte em PGBL"></svg>
-          <div class="absolute z-20 min-w-[180px] px-3 py-2 text-xs leading-relaxed text-white bg-slate-900/95 rounded-lg shadow-lg pointer-events-none opacity-0 transition-opacity duration-100" id="chartTooltip"></div>
+          <div class="absolute z-20 min-w-[180px] px-3 py-2 text-xs leading-relaxed text-white bg-slate-900/95 dark:bg-slate-800/95 dark:ring-1 dark:ring-slate-700 rounded-lg shadow-lg pointer-events-none opacity-0 transition-opacity duration-100" id="chartTooltip"></div>
         </div>
 
-        <div class="flex flex-wrap gap-3.5 mt-2.5 text-xs text-slate-600">
-          <span class="inline-flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full bg-brand"></span> Economia Real de IR</span>
+        <div class="flex flex-wrap gap-3.5 mt-2.5 text-xs text-slate-600 dark:text-slate-400">
+          <span class="inline-flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full bg-brand dark:bg-sky-400"></span> Economia Real de IR</span>
           <span class="inline-flex items-center gap-1.5"><span class="inline-block w-4 h-0 border-t-2 border-dashed border-amber-600"></span> Limite dedutível (12%)</span>
           <span class="inline-flex items-center gap-1.5" id="legendBreakeven"><span class="inline-block w-2.5 h-2.5 rounded-full bg-red-600"></span> Break-even vs. Simplificada</span>
           <span class="inline-flex items-center gap-1.5"><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600 border-2 border-emerald-900"></span> Aporte Simulado Atual</span>
@@ -298,18 +321,18 @@
       </div>
 
       <!-- TABELA COMPARATIVA DETALHADA (3 COLUNAS) -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
-        <h2 class="text-base font-bold text-slate-900 mb-4">Comparativo Detalhado — Declaração 2027 (Ano-Base 2026)</h2>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">Comparativo Detalhado — Declaração 2027 (Ano-Base 2026)</h2>
 
         <div class="w-full overflow-x-auto">
           <!-- Classes das colunas e das células trocadas por renderTable -->
           <table class="w-full min-w-[520px] text-sm tabular-nums">
             <thead class="text-xs uppercase">
               <tr>
-                <th class="px-3 py-3 text-left font-semibold text-slate-500 bg-slate-50 border-y border-slate-200">Item do Cálculo</th>
-                <th class="px-3 py-3 text-right font-semibold text-slate-500 bg-slate-50 border-y border-slate-200" id="thSimp">Simplificada</th>
-                <th class="px-3 py-3 text-right font-semibold text-slate-500 bg-slate-50 border-y border-slate-200" id="thCompAtual">Completa (Atual)</th>
-                <th class="px-3 py-3 text-right font-semibold text-slate-500 bg-slate-50 border-y border-slate-200" id="thCompPgbl">Completa (+ PGBL)</th>
+                <th class="px-3 py-3 text-left font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">Item do Cálculo</th>
+                <th class="px-3 py-3 text-right font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800" id="thSimp">Simplificada</th>
+                <th class="px-3 py-3 text-right font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800" id="thCompAtual">Completa (Atual)</th>
+                <th class="px-3 py-3 text-right font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800" id="thCompPgbl">Completa (+ PGBL)</th>
               </tr>
             </thead>
             <tbody id="compTableBody">
@@ -320,40 +343,40 @@
       </div>
 
       <!-- ACCORDION: LONGO PRAZO & CHECKLIST -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
-        <button type="button" class="group w-full flex items-center justify-between gap-3 py-1 text-left text-base font-bold text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" id="accordionBtn" aria-expanded="false" aria-controls="accordionBody">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
+        <button type="button" class="group w-full flex items-center justify-between gap-3 py-1 text-left text-base font-bold text-slate-900 dark:text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" id="accordionBtn" aria-expanded="false" aria-controls="accordionBody">
           <span>Entenda a Vantagem no Longo Prazo & Checklist de Regras</span>
-          <span class="text-lg text-slate-500 transition-transform duration-200 group-aria-expanded:rotate-180" aria-hidden="true">▾</span>
+          <span class="text-lg text-slate-500 dark:text-slate-400 transition-transform duration-200 group-aria-expanded:rotate-180" aria-hidden="true">▾</span>
         </button>
 
-        <div class="hidden print:block mt-3.5 pt-3.5 border-t border-slate-200 text-sm text-slate-600" id="accordionBody">
+        <div class="hidden print:block mt-3.5 pt-3.5 border-t border-slate-200 dark:border-slate-800 text-sm text-slate-600 dark:text-slate-400" id="accordionBody">
           <ul class="grid gap-2.5 mb-3.5">
             <li class="flex gap-2.5 items-start">
-              <span class="shrink-0 font-extrabold text-emerald-600">✓</span>
+              <span class="shrink-0 font-extrabold text-emerald-600 dark:text-emerald-400">✓</span>
               <span><strong>Contribuição à Previdência Oficial:</strong> Para deduzir o PGBL, é obrigatório contribuir para o INSS ou regime próprio (RPPS), salvo aposentados/pensionistas.</span>
             </li>
             <li class="flex gap-2.5 items-start">
-              <span class="shrink-0 font-extrabold text-emerald-600">✓</span>
+              <span class="shrink-0 font-extrabold text-emerald-600 dark:text-emerald-400">✓</span>
               <span><strong>Declaração Completa:</strong> O benefício fiscal de 12% só existe no modelo de Deduções Legais (Declaração Completa).</span>
             </li>
             <li class="flex gap-2.5 items-start">
-              <span class="shrink-0 font-extrabold text-emerald-600">✓</span>
+              <span class="shrink-0 font-extrabold text-emerald-600 dark:text-emerald-400">✓</span>
               <span><strong>Prazo Bancário:</strong> O aporte precisa ser liquidado até o último dia útil bancário de dezembro de 2026 para valer na Declaração de 2027.</span>
             </li>
             <li class="flex gap-2.5 items-start">
-              <span class="shrink-0 font-extrabold text-emerald-600">✓</span>
+              <span class="shrink-0 font-extrabold text-emerald-600 dark:text-emerald-400">✓</span>
               <span><strong>Tributação no Resgate:</strong> Diferente do VGBL, no PGBL o IR no resgate incide sobre o <em>valor total</em> (principal + rendimentos). O ganho vem do diferimento fiscal (o imposto economizado hoje rende juros compostos por anos).</span>
             </li>
             <li class="flex gap-2.5 items-start">
-              <span class="shrink-0 font-extrabold text-emerald-600">✓</span>
+              <span class="shrink-0 font-extrabold text-emerald-600 dark:text-emerald-400">✓</span>
               <span><strong>Tabela Regressiva (10% após 10 anos):</strong> Para quem está na faixa de 27,5% hoje e pretende manter o recurso por mais de 10 anos, a tabela regressiva reduz a alíquota de resgate para apenas 10% — gerando uma arbitragem tributária muito expressiva.</span>
             </li>
             <li class="flex gap-2.5 items-start">
-              <span class="shrink-0 font-extrabold text-emerald-600">!</span>
+              <span class="shrink-0 font-extrabold text-emerald-600 dark:text-emerald-400">!</span>
               <span><strong>Rendas acima de R$ 600 mil/ano:</strong> A partir de 2026 vale a tributação mínima de altas rendas (Lei 15.270/2025), que soma também dividendos e outros rendimentos isentos. Para quem tem muitos rendimentos isentos, ela pode reduzir ou anular a economia do PGBL. Esta calculadora não simula esse imposto.</span>
             </li>
           </ul>
-          <div class="px-3.5 py-3 text-sm leading-normal bg-slate-50 border border-slate-200 rounded-lg">
+          <div class="px-3.5 py-3 text-sm leading-normal bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 rounded-lg">
             <strong>Dica sobre excedentes:</strong> Qualquer valor investido acima do limite legal de 12% da renda bruta tributável não gera dedução fiscal, mas ainda assim seria tributado sobre o total no resgate caso colocado em PGBL. Por isso, direcione sempre eventual excedente para um <strong>VGBL</strong> ou outros investimentos.
           </div>
         </div>
@@ -362,8 +385,8 @@
     </section>
   </main>
 
-  <footer class="border-t border-slate-200 bg-white mt-auto print:border-t-0">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-xs text-slate-500">
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 mt-auto print:border-t-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-xs text-slate-500 dark:text-slate-400">
       Simulação baseada nas regras oficiais do IRPF Ano-Calendário 2026 / Exercício 2027 (Lei nº 15.270/2025 e Portaria MPS/MF nº 13/2026). Valores para fins de planejamento financeiro; consulte sempre seu contador ou o programa oficial da Receita Federal.
     </div>
   </footer>
@@ -914,10 +937,10 @@
       // Cores do banner de diagnóstico por situação (classes do Tailwind)
       const CLASSES_BANNER = "flex gap-3.5 items-start px-5 py-4 border rounded-2xl";
       const CORES_BANNER = {
-        slate: "bg-slate-50 border-slate-300 text-slate-900",
-        amber: "bg-amber-50 border-amber-200 text-amber-800",
-        red: "bg-red-50 border-red-200 text-red-800",
-        emerald: "bg-emerald-50 border-emerald-200 text-emerald-800",
+        slate: "bg-slate-50 dark:bg-slate-800/50 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100",
+        amber: "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/60 text-amber-800 dark:text-amber-200",
+        red: "bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-900 text-red-800 dark:text-red-300",
+        emerald: "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900 text-emerald-800 dark:text-emerald-300",
       };
 
       function pintarBanner(situacao) {
@@ -1023,23 +1046,23 @@
 
       function classeTh(vencedora) {
         return vencedora
-          ? "px-3 py-3 text-right font-semibold text-emerald-800 bg-emerald-50 border-t-2 border-t-emerald-600 border-b border-b-slate-200"
-          : "px-3 py-3 text-right font-semibold text-slate-500 bg-slate-50 border-y border-slate-200";
+          ? "px-3 py-3 text-right font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border-t-2 border-t-emerald-600 border-b border-b-slate-200 dark:border-b-slate-800"
+          : "px-3 py-3 text-right font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800";
       }
 
       // tipoLinha: "normal", "total" (IR Final Devido) ou "economia" (última linha)
       function classeTd(tipoLinha, primeira, vencedora) {
         const classes = ["px-3 py-2.5", primeira ? "text-left" : "text-right whitespace-nowrap"];
         if (tipoLinha === "total") {
-          classes.push("font-bold text-[0.92rem] border-t-2 border-t-slate-300 border-b border-b-slate-100");
-          classes.push(vencedora ? "bg-emerald-50 text-emerald-800" : "bg-slate-50 text-slate-900");
+          classes.push("font-bold text-[0.92rem] border-t-2 border-t-slate-300 dark:border-t-slate-700 border-b border-b-slate-100 dark:border-b-slate-800");
+          classes.push(vencedora ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300" : "bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100");
         } else if (tipoLinha === "economia") {
-          classes.push("font-bold text-emerald-600");
-          if (vencedora) classes.push("bg-emerald-50/50");
+          classes.push("font-bold text-emerald-600 dark:text-emerald-400");
+          if (vencedora) classes.push("bg-emerald-50/50 dark:bg-emerald-950/30");
         } else {
-          classes.push("border-b border-slate-100");
-          if (primeira) classes.push("font-medium text-slate-600");
-          if (vencedora) classes.push("bg-emerald-50/50");
+          classes.push("border-b border-slate-100 dark:border-slate-800");
+          if (primeira) classes.push("font-medium text-slate-600 dark:text-slate-400");
+          if (vencedora) classes.push("bg-emerald-50/50 dark:bg-emerald-950/30");
         }
         return classes.join(" ");
       }
@@ -1161,8 +1184,8 @@
         svgParts.push(`
           <defs>
             <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0f4c81" stop-opacity="0.22"/>
-              <stop offset="100%" stop-color="#0f4c81" stop-opacity="0.01"/>
+              <stop offset="0%" stop-color="#0f4c81" stop-opacity="0.22" class="dark:[stop-color:#38bdf8]"/>
+              <stop offset="100%" stop-color="#0f4c81" stop-opacity="0.01" class="dark:[stop-color:#38bdf8]"/>
             </linearGradient>
           </defs>
         `);
@@ -1171,8 +1194,8 @@
         for (let i = 0; i <= yTicks; i++) {
           const valY = (maxY * i) / yTicks;
           const py = scaleY(valY);
-          svgParts.push(`<line x1="${pad.left}" y1="${py}" x2="${W - pad.right}" y2="${py}" stroke="#e2e8f0" stroke-width="1"/>`);
-          svgParts.push(`<text x="${pad.left - 10}" y="${py + 4}" text-anchor="end" font-size="11" fill="#64748b">${formatCompactBRL(valY)}</text>`);
+          svgParts.push(`<line x1="${pad.left}" y1="${py}" x2="${W - pad.right}" y2="${py}" stroke="#e2e8f0" stroke-width="1" class="dark:stroke-slate-800"/>`);
+          svgParts.push(`<text x="${pad.left - 10}" y="${py + 4}" text-anchor="end" font-size="11" fill="#64748b" class="dark:fill-slate-400">${formatCompactBRL(valY)}</text>`);
         }
 
         // Ticks eixo X
@@ -1180,26 +1203,26 @@
         for (let i = 0; i <= xTicks; i++) {
           const valX = (maxX * i) / xTicks;
           const px = scaleX(valX);
-          svgParts.push(`<line x1="${px}" y1="${pad.top + plotH}" x2="${px}" y2="${pad.top + plotH + 5}" stroke="#cbd5e1" stroke-width="1"/>`);
-          svgParts.push(`<text x="${px}" y="${pad.top + plotH + 20}" text-anchor="middle" font-size="11" fill="#64748b">${formatCompactBRL(valX)}</text>`);
+          svgParts.push(`<line x1="${px}" y1="${pad.top + plotH}" x2="${px}" y2="${pad.top + plotH + 5}" stroke="#cbd5e1" stroke-width="1" class="dark:stroke-slate-600"/>`);
+          svgParts.push(`<text x="${px}" y="${pad.top + plotH + 20}" text-anchor="middle" font-size="11" fill="#64748b" class="dark:fill-slate-400">${formatCompactBRL(valX)}</text>`);
         }
 
         // Rótulo eixo X
-        svgParts.push(`<text x="${pad.left + plotW / 2}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="#475569">Aporte Adicional em PGBL (R$)</text>`);
+        svgParts.push(`<text x="${pad.left + plotW / 2}" y="${H - 6}" text-anchor="middle" font-size="11" font-weight="600" fill="#475569" class="dark:fill-slate-400">Aporte Adicional em PGBL (R$)</text>`);
 
         // Área e Linha da Curva
         const pathD = points.map((p, idx) => `${idx === 0 ? "M" : "L"} ${scaleX(p.x).toFixed(1)} ${scaleY(p.y).toFixed(1)}`).join(" ");
         const areaD = `${pathD} L ${scaleX(maxX).toFixed(1)} ${(pad.top + plotH).toFixed(1)} L ${scaleX(0).toFixed(1)} ${(pad.top + plotH).toFixed(1)} Z`;
 
         svgParts.push(`<path d="${areaD}" fill="url(#areaGrad)"/>`);
-        svgParts.push(`<path d="${pathD}" fill="none" stroke="#0f4c81" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`);
+        svgParts.push(`<path d="${pathD}" fill="none" stroke="#0f4c81" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" class="dark:stroke-sky-400"/>`);
 
         // Linha vertical tracejada do Teto de 12%
         if (calc.limiteRestante > 0 && calc.limiteRestante <= maxX) {
           const tx = scaleX(calc.limiteRestante);
           svgParts.push(`<line x1="${tx}" y1="${pad.top}" x2="${tx}" y2="${pad.top + plotH}" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4"/>`);
-          svgParts.push(`<rect x="${Math.min(tx - 42, W - pad.right - 88)}" y="${pad.top - 16}" width="84" height="18" rx="4" fill="#fffbeb" stroke="#fde68a"/>`);
-          svgParts.push(`<text x="${Math.min(tx, W - pad.right - 46)}" y="${pad.top - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">${calc.jaAportado > 0 ? "Saldo 12%" : "Teto 12%"}</text>`);
+          svgParts.push(`<rect x="${Math.min(tx - 42, W - pad.right - 88)}" y="${pad.top - 16}" width="84" height="18" rx="4" fill="#fffbeb" stroke="#fde68a" class="dark:fill-amber-950 dark:stroke-amber-800"/>`);
+          svgParts.push(`<text x="${Math.min(tx, W - pad.right - 46)}" y="${pad.top - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309" class="dark:fill-amber-300">${calc.jaAportado > 0 ? "Saldo 12%" : "Teto 12%"}</text>`);
         }
 
         // Ponto de Break-even vs. Simplificada: só quando existe economia depois dele, dentro do limite
@@ -1210,7 +1233,7 @@
           el.legendBreakeven.style.display = "inline-flex";
           const bx = scaleX(calc.breakEvenSimplificada);
           const by = scaleY(0);
-          svgParts.push(`<circle cx="${bx}" cy="${by}" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>`);
+          svgParts.push(`<circle cx="${bx}" cy="${by}" r="5.5" fill="#dc2626" stroke="#ffffff" stroke-width="2" class="dark:stroke-slate-900"/>`);
         } else {
           el.legendBreakeven.style.display = "none";
         }
@@ -1219,11 +1242,11 @@
         const curX = scaleX(Math.min(state.aporteSimulado, maxX));
         const curY = scaleY(calc.simulado.economiaReal);
         svgParts.push(`<line x1="${curX}" y1="${curY}" x2="${curX}" y2="${pad.top + plotH}" stroke="#059669" stroke-width="1.5" stroke-dasharray="3,3" opacity="0.7"/>`);
-        svgParts.push(`<circle cx="${curX}" cy="${curY}" r="6.5" fill="#059669" stroke="#ffffff" stroke-width="2.5"/>`);
+        svgParts.push(`<circle cx="${curX}" cy="${curY}" r="6.5" fill="#059669" stroke="#ffffff" stroke-width="2.5" class="dark:stroke-slate-900"/>`);
 
         // Linha e círculo de hover (inicialmente ocultos)
         svgParts.push(`<line id="hoverLine" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="#64748b" stroke-width="1" stroke-dasharray="2,2" visibility="hidden"/>`);
-        svgParts.push(`<circle id="hoverDot" cx="0" cy="0" r="5" fill="#0f172a" stroke="#ffffff" stroke-width="2" visibility="hidden"/>`);
+        svgParts.push(`<circle id="hoverDot" cx="0" cy="0" r="5" fill="#0f172a" stroke="#ffffff" stroke-width="2" visibility="hidden" class="dark:fill-slate-100 dark:stroke-slate-900"/>`);
 
         // Retângulo invisível para captura de eventos de mouse/touch
         svgParts.push(`<rect id="chartHitArea" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" class="cursor-crosshair"/>`);
@@ -1333,18 +1356,18 @@
           const inputId = "educacaoPessoa" + indice;
 
           const label = document.createElement("label");
-          label.className = "text-sm font-medium text-slate-600";
+          label.className = "text-sm font-medium text-slate-600 dark:text-slate-400";
           label.htmlFor = inputId;
           label.textContent = nomePessoaEducacao(indice);
 
           const prefix = document.createElement("span");
-          prefix.className = "absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 pointer-events-none";
+          prefix.className = "absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none";
           prefix.textContent = "R$";
 
           const input = document.createElement("input");
           input.type = "text";
           input.inputMode = "decimal";
-          input.className = "w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition tabular-nums";
+          input.className = "w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums";
           input.id = inputId;
           input.value = formatInputNumber(gasto);
           input.addEventListener("input", () => {
