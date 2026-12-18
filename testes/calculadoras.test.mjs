@@ -911,6 +911,255 @@ test('Investimentos: avisa quando a aplicação ou o resgate cai em dia sem expe
 });
 
 /* ==========================================================================
+   À vista ou a prazo
+   ========================================================================== */
+
+function carregarAVistaOuAPrazo() {
+  const pagina = carregarPagina('calculadora-a-vista-ou-a-prazo.html');
+  const digitar = (id, valor) => {
+    const e = pagina.el(id);
+    e.value = valor;
+    e.disparar('input');
+  };
+  const escolher = (id, valor) => {
+    const e = pagina.el(id);
+    e.value = valor;
+    e.disparar('change');
+  };
+  // Resultado do último cálculo, como a página o guarda
+  const resultado = () => pagina.rodar('ultimoResultado');
+  return { ...pagina, digitar, escolher, resultado };
+}
+
+// Alíquota da tabela regressiva por meses inteiros, escrita de novo aqui para conferir a página
+function aliquotaEsperada(meses) {
+  if (meses <= 5) return 0.225;
+  if (meses <= 11) return 0.2;
+  if (meses <= 23) return 0.175;
+  return 0.15;
+}
+
+test('À vista ou a prazo: parcela da tabela Price bate com a fórmula, com a 1ª parcela em 0, 1 ou 2 meses', () => {
+  const p = carregarAVistaOuAPrazo();
+  p.digitar('precoCheio', '1.000,00');
+  p.digitar('juros', '2');
+  // 1.000 × 0,02 ÷ (1 − 1,02^−12) = 94,5596
+  assert.equal(p.el('valorParcela').value, '94,56');
+  p.escolher('carencia', '0'); // uma parcela a menos de juros: 94,5596 ÷ 1,02
+  assert.equal(p.el('valorParcela').value, '92,71');
+  p.escolher('carencia', '2'); // um mês a mais de juros: 94,5596 × 1,02
+  assert.equal(p.el('valorParcela').value, '96,45');
+  assert.match(semEspacosEspeciais(p.el('resumoParcelamento').textContent), /^12 × R\$ 96,45 · total a prazo de R\$ 1\.157,41$/);
+});
+
+test('À vista ou a prazo: sem juros, a parcela é o preço cheio menos a entrada dividido pelas parcelas', () => {
+  const p = carregarAVistaOuAPrazo();
+  p.digitar('precoCheio', '1.200,00');
+  p.digitar('entrada', '200,00');
+  p.digitar('parcelas', '10');
+  assert.equal(p.el('valorParcela').value, '100,00');
+  assert.equal(p.resultado().totalPrazo, 1200);
+});
+
+test('À vista ou a prazo: valor da parcela digitado dá os juros da loja, e trocar o nº de parcelas mantém a parcela', () => {
+  const p = carregarAVistaOuAPrazo();
+  p.digitar('precoCheio', '1.000,00');
+  p.digitar('valorParcela', '94,5596');
+  assert.ok(Math.abs(lerReais(p.el('juros').value) - 2) < 1e-3, p.el('juros').value);
+  // 13 parcelas do mesmo valor pelos mesmos 1.000: a parcela fica e os juros sobem
+  p.digitar('parcelas', '13');
+  assert.equal(p.resultado().parcela, 94.5596);
+  assert.ok(p.resultado().juros > 0.0201, String(p.resultado().juros));
+
+  const negativa = carregarAVistaOuAPrazo();
+  negativa.digitar('precoCheio', '1.000,00');
+  negativa.digitar('valorParcela', '80,00'); // 12 × 80 = 960, menos que o preço cheio
+  assert.ok(negativa.resultado().juros < 0);
+  assert.ok(!negativa.el('avisoParcelamento').classList.contains('hidden'));
+  assert.match(negativa.el('avisoParcelamento').textContent, /negativos/);
+});
+
+test('À vista ou a prazo: desconto e preço à vista se calculam um a partir do outro', () => {
+  const p = carregarAVistaOuAPrazo();
+  p.digitar('precoCheio', '1.000,00');
+  p.digitar('descontoPct', '10');
+  assert.equal(p.el('precoAVista').value, '900,00');
+  p.digitar('precoAVista', '850,00');
+  assert.equal(p.el('descontoPct').value, '15');
+  // O preço à vista digitado fica; o desconto acompanha o preço cheio
+  p.digitar('precoCheio', '2.000,00');
+  assert.equal(p.el('descontoPct').value, '57,5');
+  assert.equal(p.resultado().precoAVista, 850);
+  // Desconto acima de 100% vale 100% e o campo mostra 100 ao sair
+  p.digitar('descontoPct', '150');
+  assert.equal(p.resultado().precoAVista, 0);
+  p.el('descontoPct').disparar('blur');
+  assert.equal(p.el('descontoPct').value, '100');
+});
+
+test('À vista ou a prazo: com o dinheiro parado, vence o menor total pago', () => {
+  const empate = carregarAVistaOuAPrazo();
+  empate.escolher('aplicacao', 'nenhuma');
+  empate.digitar('precoCheio', '1.000,00');
+  assert.equal(empate.el('kpiMelhorNome').textContent, 'Tanto faz');
+
+  const vista = carregarAVistaOuAPrazo();
+  vista.escolher('aplicacao', 'nenhuma');
+  vista.digitar('precoCheio', '1.000,00');
+  vista.digitar('descontoPct', '5');
+  assert.equal(vista.el('kpiMelhorNome').textContent, 'Pagar à vista');
+  assert.equal(semEspacosEspeciais(vista.el('kpiMelhorValor').textContent), 'R$ 50,00');
+});
+
+test('À vista ou a prazo: juros embutidos igualam as parcelas ao preço à vista (900 à vista ou 10 × 100)', () => {
+  const p = carregarAVistaOuAPrazo();
+  p.digitar('precoCheio', '1.000,00');
+  p.digitar('descontoPct', '10');
+  p.digitar('parcelas', '10');
+  const r = p.resultado().jurosEmbutidos;
+  let soma = 0;
+  for (let k = 1; k <= 10; k++) soma += 100 / Math.pow(1 + r, k);
+  assert.ok(Math.abs(soma - 900) < 1e-6, `soma ${soma}`);
+  assert.ok(Math.abs(r - 0.0196299797) < 1e-8, `taxa ${r}`);
+  assert.equal(p.el('kpiJuros').textContent, '1,96% a.m.');
+  assert.match(p.el('kpiJurosSub').textContent, /^26,27% a\.a\./);
+});
+
+test('À vista ou a prazo: juros embutidos são zero sem desconto e sem juros, e vazios se tudo é pago na compra', () => {
+  const zero = carregarAVistaOuAPrazo();
+  zero.digitar('precoCheio', '1.000,00');
+  assert.ok(Math.abs(zero.resultado().jurosEmbutidos) < 1e-12);
+  assert.equal(zero.el('kpiJuros').textContent, '0,00% a.m.');
+
+  const tudoNaCompra = carregarAVistaOuAPrazo();
+  tudoNaCompra.digitar('precoCheio', '1.000,00');
+  tudoNaCompra.digitar('parcelas', '1');
+  tudoNaCompra.escolher('carencia', '0');
+  assert.equal(tudoNaCompra.resultado().jurosEmbutidos, null);
+  assert.equal(tudoNaCompra.el('kpiJurosSub').textContent, 'Nada fica para pagar depois da compra');
+});
+
+test('À vista ou a prazo: % do CDI rende 21 dias úteis por mês e cada parcela paga o IR da sua faixa', () => {
+  const p = carregarAVistaOuAPrazo();
+  p.digitar('cdi', '12');
+  p.digitar('precoCheio', '2.400,00');
+  p.digitar('parcelas', '24');
+  const r = p.resultado();
+  // 100% do CDI por 21 dias úteis = 1/12 do ano
+  assert.ok(Math.abs(r.taxaMes - (Math.pow(1.12, 1 / 12) - 1)) < 1e-12);
+  let custo = 0;
+  for (let m = 1; m <= 24; m++) {
+    const F = Math.pow(1.12, m / 12);
+    custo += 100 / (1 + (F - 1) * (1 - aliquotaEsperada(m)));
+  }
+  assert.ok(Math.abs(r.custoPrazoHoje - custo) < 1e-6, `${r.custoPrazoHoje} × ${custo}`);
+  assert.ok(Math.abs(custo - 2179.1617) < 1e-4);
+  assert.equal(p.el('kpiMelhorNome').textContent, 'Parcelar');
+  assert.deepEqual([1, 5, 6, 11, 12, 23, 24, 60].map(m => p.rodar(`aliquotaIR(${m})`)), [0.225, 0.225, 0.2, 0.2, 0.175, 0.175, 0.15, 0.15]);
+});
+
+test('À vista ou a prazo: LCI/LCA isenta custa menos em valor de hoje que o CDB à mesma taxa', () => {
+  const cdb = carregarAVistaOuAPrazo();
+  const lci = carregarAVistaOuAPrazo();
+  lci.escolher('aplicacao', 'cdi_isento');
+  for (const p of [cdb, lci]) {
+    p.digitar('cdi', '14');
+    p.digitar('precoCheio', '3.000,00');
+  }
+  assert.ok(lci.resultado().custoPrazoHoje < cdb.resultado().custoPrazoHoje);
+  assert.ok(lci.resultado().meses.every(l => l.ir === 0));
+  let custo = 0;
+  for (let m = 1; m <= 12; m++) custo += 250 / Math.pow(1.14, m / 12);
+  assert.ok(Math.abs(lci.resultado().custoPrazoHoje - custo) < 1e-6);
+});
+
+test('À vista ou a prazo: poupança rende 0,5% + TR com Selic acima de 8,5% e 70% da Selic até 8,5%', () => {
+  const p = carregarAVistaOuAPrazo();
+  p.escolher('aplicacao', 'poupanca');
+  assert.ok(p.el('grupoCdi').classList.contains('hidden'));
+  assert.ok(!p.el('grupoPoupanca').classList.contains('hidden'));
+  p.digitar('selic', '15');
+  p.digitar('tr', '0,1');
+  assert.ok(Math.abs(p.resultado().taxaMes - (1.005 * 1.001 - 1)) < 1e-12);
+  p.digitar('selic', '8,5');
+  p.digitar('tr', '0');
+  assert.ok(Math.abs(p.resultado().taxaMes - (Math.pow(1 + 0.7 * 0.085, 1 / 12) - 1)) < 1e-12);
+});
+
+test('À vista ou a prazo: quem parcela ganha se e só se a aplicação rende mais que os juros embutidos', () => {
+  for (const [desconto, esperado] of [['2', 'prazo'], ['10', 'vista']]) {
+    const p = carregarAVistaOuAPrazo();
+    p.digitar('cdi', '14');
+    p.digitar('precoCheio', '5.000,00');
+    p.digitar('descontoPct', desconto);
+    const r = p.resultado();
+    assert.equal(r.vencedor, esperado, `desconto ${desconto}%`);
+    assert.equal(r.rendimentoLiquido > r.jurosEmbutidos, esperado === 'prazo', `desconto ${desconto}%`);
+    assert.match(p.el('thAPrazo').innerHTML, esperado === 'prazo' ? /Melhor/ : /^A prazo$/);
+    assert.match(p.el('thAVista').innerHTML, esperado === 'vista' ? /Melhor/ : /^À vista$/);
+  }
+});
+
+test('À vista ou a prazo: extrato fecha mês a mês e a opção pior termina com saldo zero', () => {
+  for (const desconto of ['2', '10']) {
+    const p = carregarAVistaOuAPrazo();
+    p.digitar('cdi', '14');
+    p.digitar('precoCheio', '5.000,00');
+    p.digitar('entrada', '500,00');
+    p.digitar('juros', '1');
+    p.digitar('descontoPct', desconto);
+    const r = p.resultado();
+    for (let m = 1; m <= r.mesFinal; m++) {
+      const l = r.meses[m];
+      const anterior = r.meses[m - 1];
+      assert.ok(Math.abs(l.rendimento - anterior.saldoPrazo * r.taxaMes) < 1e-9, `rendimento do mês ${m}`);
+      assert.ok(Math.abs(anterior.saldoPrazo + l.rendimento - l.pagamento - l.ir - l.saldoPrazo) < 1e-6, `saldo do mês ${m}`);
+      assert.ok(Math.abs(l.ir - (l.pagamento + l.ir) * (1 - 1 / l.fator) * aliquotaEsperada(m)) < 1e-9, `IR do mês ${m}`);
+    }
+    assert.ok(Math.abs(r.meses.reduce((s, l) => s + l.valorHoje, 0) - r.custoPrazoHoje) < 1e-9);
+    // A opção pior gasta todo o dinheiro inicial; a melhor termina com a economia aplicada
+    const ultima = r.meses[r.mesFinal];
+    const [pior, melhor] = r.vencedor === 'prazo' ? [r.finalVista, r.finalPrazo] : [r.finalPrazo, r.finalVista];
+    assert.equal(pior.bruto, 0, `desconto ${desconto}%`);
+    const fatorLiquido = 1 + (ultima.fator - 1) * (1 - aliquotaEsperada(r.mesFinal));
+    assert.ok(Math.abs(melhor.liquido - Math.abs(r.vantagemPrazo) * fatorLiquido) < 1e-6);
+  }
+});
+
+test('À vista ou a prazo: 1ª parcela no dia da compra soma à entrada e não rende nada', () => {
+  const p = carregarAVistaOuAPrazo();
+  p.digitar('cdi', '14');
+  p.digitar('precoCheio', '1.000,00');
+  p.digitar('entrada', '100,00');
+  p.digitar('parcelas', '9');
+  p.escolher('carencia', '0');
+  const r = p.resultado();
+  assert.equal(r.mesFinal, 8);
+  assert.equal(r.pagamentos[0], 200);
+  assert.equal(r.meses[0].valorHoje, 200);
+  assert.match(semEspacosEspeciais(p.el('comparativoCorpo').innerHTML), /Pago no dia da compra[\s\S]*R\$ 200,00/);
+});
+
+test('À vista ou a prazo: estado salvo inválido volta ao padrão campo a campo', () => {
+  const p = carregarAVistaOuAPrazo();
+  p.rodar(`localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    precoCheio: 1500, descontoPct: '7', parcelas: 500, carencia: 9, aplicacao: 'bitcoin',
+    modoParcela: 'parcela', valorParcela: 200, cdi: -3, selic: null,
+  }))`);
+  p.rodar('carregarEstado()');
+  const estado = JSON.parse(p.rodar('JSON.stringify(estado)'));
+  assert.equal(estado.precoCheio, 1500);
+  assert.equal(estado.descontoPct, 0);
+  assert.equal(estado.parcelas, 12);
+  assert.equal(estado.carencia, 1);
+  assert.equal(estado.aplicacao, 'cdi_ir');
+  assert.equal(estado.modoParcela, 'parcela');
+  assert.equal(estado.valorParcela, 200);
+  assert.equal(estado.cdi, 0);
+  assert.equal(estado.selic, 0);
+});
+
+/* ==========================================================================
    Páginas abrem sem valores de exemplo
    ========================================================================== */
 
@@ -1080,11 +1329,26 @@ test('Tema: toda página carrega tema.js no <head>, antes do CSS, e tem o seleto
   }
 });
 
+test('À vista ou a prazo: abre com preço, desconto, juros e CDI zerados, e o HTML já traz o resultado vazio', () => {
+  const p = carregarAVistaOuAPrazo();
+  const estado = JSON.parse(p.rodar('JSON.stringify(estado)'));
+  for (const chave of ['precoCheio', 'descontoPct', 'precoAVista', 'entrada', 'juros', 'valorParcela', 'cdi', 'selic', 'tr', 'taxaLiquida']) {
+    assert.equal(estado[chave], 0, chave);
+  }
+  for (const id of ['precoCheio', 'descontoPct', 'precoAVista', 'entrada', 'juros', 'valorParcela', 'cdi', 'pctCdi', 'selic', 'tr', 'taxaLiquida', 'parcelas']) {
+    assert.equal(p.el(id).value, valorNoHTML(p.html, id), `${id} no HTML`);
+  }
+  for (const id of ['kpiMelhorNome', 'kpiMelhorValor', 'kpiMelhorSub', 'kpiJuros', 'kpiRendimento', 'conclusao', 'resumoParcelamento', 'notaAplicacao']) {
+    const estatico = p.html.match(new RegExp(`id="${id}"[^>]*>([^<]*)<`))[1];
+    assert.equal(semEspacosEspeciais(estatico), semEspacosEspeciais(p.el(id).textContent), id);
+  }
+});
+
 /* ==========================================================================
    Uso offline (PWA)
    ========================================================================== */
 
-const PAGINAS_DO_SITE = ['index.html', 'calculadora-investimentos.html', 'calculadora-pgbl-2026.html', 'calculadora-salario-bruto.html'];
+const PAGINAS_DO_SITE = ['index.html', 'calculadora-a-vista-ou-a-prazo.html', 'calculadora-investimentos.html', 'calculadora-pgbl-2026.html', 'calculadora-salario-bruto.html'];
 const CSS_DO_SITE = ['css/site.css'];
 
 // Lista ARQUIVOS do sw.js, lida rodando o script com um "self" falso
