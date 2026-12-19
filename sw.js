@@ -6,7 +6,7 @@
 // Ao criar, renomear ou apagar um arquivo do site, atualize ARQUIVOS e troque VERSAO: a troca faz o
 // navegador instalar este service worker de novo e baixar a lista inteira. O teste
 // "Offline: o service worker guarda todos os arquivos" (testes/calculadoras.test.mjs) confere a lista.
-const VERSAO = "4";
+const VERSAO = "5";
 const CACHE = `calculadoras-v${VERSAO}`;
 
 const ARQUIVOS = [
@@ -16,6 +16,7 @@ const ARQUIVOS = [
   "calculadora-investimentos.html",
   "calculadora-pgbl-2026.html",
   "calculadora-salario-bruto.html",
+  "siglas-de-fundos.html",
   "css/site.css",
   "fonts/inter-latin-wght-normal.woff2",
   "registrar-sw.js",

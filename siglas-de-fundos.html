@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<!-- scroll-pt-40: ao rolar até um termo ou levar o foco a ele, sobra espaço para a barra de busca presa no topo -->
+<html lang="pt-BR" class="scroll-pt-40">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siglas de Fundos — Glossário e leitor de nomes</title>
+  <meta name="description" content="O que quer dizer cada sigla do nome de um fundo de investimento (FIC, FIF, CP, LP, RL e outras) e cada termo da lâmina, em linguagem simples.">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+  <script src="registrar-sw.js" defer></script>
+  <!-- Sem defer: aplica o tema antes de a página aparecer -->
+  <script src="tema.js"></script>
+  <!-- Tailwind compilado, o mesmo CSS de todas as páginas; para gerar de novo, veja tailwind/tailwind.config.cjs -->
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body class="min-h-screen flex flex-col antialiased bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 print:bg-white">
+
+  <!-- CABEÇALHO: não fica preso no topo, para a barra de busca do glossário ficar no lugar dele -->
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-4 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm print:shadow-none shrink-0" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">Siglas de Fundos</h1>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-light dark:bg-sky-400/10 text-brand dark:text-sky-400">Regras de dez/2026</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">O que quer dizer cada pedaço do nome de um fundo e cada termo da ficha dele, em linguagem simples.</p>
+          </div>
+        </div>
+        <div class="self-start sm:self-auto shrink-0 flex flex-wrap items-center gap-2 print:hidden">
+          <!-- Seletor de tema (tema.js): claro, escuro ou o do sistema -->
+          <div class="inline-flex items-center p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg print:hidden" role="group" aria-label="Tema">
+            <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="claro" aria-pressed="false" title="Tema claro">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+              <span class="sr-only">Claro</span>
+            </button>
+            <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="escuro" aria-pressed="false" title="Tema escuro">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+              <span class="sr-only">Escuro</span>
+            </button>
+            <button type="button" class="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 aria-pressed:bg-white aria-pressed:text-brand aria-pressed:shadow-sm dark:aria-pressed:bg-slate-700 dark:aria-pressed:text-sky-300 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-tema="sistema" aria-pressed="false" title="Tema do sistema">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span class="sr-only">Sistema</span>
+            </button>
+          </div>
+          <a href="./" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400">← Calculadoras</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1">
+
+    <!-- LEITOR DE NOMES -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none p-5 sm:p-6" aria-labelledby="leitorTitulo">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100" id="leitorTitulo">Que fundo é esse?</h2>
+        <p class="mt-0.5 mb-4 text-sm text-slate-500 dark:text-slate-400" id="nomeDica">Cole o nome completo do fundo, como aparece na corretora, na lâmina ou no extrato. A página separa as siglas e diz que tipo de fundo ele é.</p>
+        <form id="leitor" autocomplete="off">
+          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="nome">Nome do fundo</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="text" class="flex-1 min-w-0 px-3 py-2.5 text-base sm:text-sm font-medium text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition" id="nome" name="nome" aria-describedby="nomeDica" placeholder="Cole aqui o nome do fundo" enterkeyhint="go" spellcheck="false" autocapitalize="characters">
+            <div class="flex gap-2">
+              <button type="submit" class="flex-1 sm:flex-none px-5 py-2.5 text-sm font-semibold text-white bg-brand hover:bg-brand-dark rounded-xl shadow-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400">Analisar</button>
+              <button type="button" class="flex-1 sm:flex-none px-5 py-2.5 text-sm font-semibold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" id="limpar">Limpar</button>
+            </div>
+          </div>
+        </form>
+        <!-- Resumo curto para leitor de tela; o resultado completo fica em #out, fora da região anunciada -->
+        <p class="sr-only" id="leitorStatus" aria-live="polite"></p>
+        <div class="hidden mt-5 pt-5 border-t border-slate-200 dark:border-slate-800" id="out"></div>
+      </section>
+    </div>
+
+    <!-- BUSCA E FILTRO DO GLOSSÁRIO: fica presa no topo ao rolar -->
+    <div class="sticky top-0 z-20 mt-6 bg-slate-50 dark:bg-slate-950 border-y border-slate-200 dark:border-slate-800 print:hidden" id="barra">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+        <div class="flex items-center gap-3">
+          <div class="relative flex-1 min-w-0">
+            <label class="sr-only" for="q">Buscar sigla ou termo</label>
+            <svg xmlns="http://www.w3.org/2000/svg" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 dark:text-slate-500 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="search" class="w-full min-w-0 pl-9 pr-3 py-2.5 text-base sm:text-sm font-medium text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition" id="q" placeholder="Buscar sigla ou termo, ex.: come-cotas" autocomplete="off" enterkeyhint="search">
+          </div>
+          <span class="shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums" id="count" aria-live="polite"></span>
+        </div>
+        <!-- px-1/pb-1 com margem negativa: espaço para o contorno de foco, que a rolagem horizontal cortaria -->
+        <div class="flex gap-2 overflow-x-auto -mx-1 -mb-1 px-1 pt-2.5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" id="chips" role="group" aria-label="Filtrar por tema"></div>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 flex flex-col gap-6">
+      <!-- GLOSSÁRIO: um cartão por grupo, montado pelo script a partir da lista T -->
+      <div class="flex flex-col gap-6" id="glossario"></div>
+      <p class="hidden p-5 sm:p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-center text-sm text-slate-500 dark:text-slate-400" id="vazio">Nenhum termo encontrado. Tente outra palavra ou limpe a busca.</p>
+
+      <section class="p-5 sm:p-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none text-sm text-slate-600 dark:text-slate-400" aria-labelledby="sobreTitulo">
+        <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-2" id="sobreTitulo">Sobre esta página</h2>
+        <p>Regras conferidas em dezembro de 2026 na Resolução CVM 175, em vigor desde 2 de outubro de 2023 (os fundos tinham até 30 de junho de 2025 para se adaptar), e em materiais da ANBIMA. As alíquotas de imposto dos fundos são as que valem hoje: a MP 1.303, que mudaria a tributação dos investimentos, perdeu a validade em 2025. A Lei 15.588/2026 cria IR de 5% para pessoa física em LCI, LCA, CRI, CRA e LIG emitidas a partir de 1º de janeiro de 2027, e também sobre o que FIIs e Fiagros ganham com esses títulos, mas não muda a tabela regressiva, o come-cotas nem o IOF dos fundos. Regras mudam, então confira a lâmina e o regulamento do fundo antes de decidir.</p>
+        <p class="mt-2">Este é um glossário para consulta, não uma recomendação de investimento.</p>
+        <ul class="list-disc pl-5 mt-2 space-y-1">
+          <li><a class="font-medium text-brand dark:text-sky-400 underline underline-offset-2 hover:no-underline" href="https://conteudo.cvm.gov.br/cvm_institucional/export/sites/cvm/legislacao/resolucoes/anexos/100/resol175consolid.pdf">Resolução CVM 175, texto consolidado (CVM)</a></li>
+          <li><a class="font-medium text-brand dark:text-sky-400 underline underline-offset-2 hover:no-underline" href="https://www.anbima.com.br/pt_br/especial/nova-regra-fundos.htm">Especial da ANBIMA sobre a nova regra de fundos</a></li>
+          <li><a class="font-medium text-brand dark:text-sky-400 underline underline-offset-2 hover:no-underline" href="https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/lei/l15588.htm">Lei 15.588/2026 (Planalto)</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    /* ========================================================================
+       GLOSSÁRIO
+       ======================================================================== */
+    // Grupos: [id, título, descrição]
+    const G = [
+      ["estrutura", "Estrutura e regra da CVM", "Como o fundo é montado e o que a Resolução CVM 175 mudou nos nomes."],
+      ["tipo", "Tipo de fundo", "Em que o fundo investe. É a primeira coisa que define o risco."],
+      ["ref", "Referência e estratégia", "O indicador que o fundo persegue e o jeito como ele investe."],
+      ["risco", "Risco e público", "Avisos sobre risco e para quem o fundo é feito."],
+      ["ficha", "Ficha, taxas e impostos", "Termos que aparecem na lâmina, no extrato e na hora de resgatar."]
+    ];
+    // Termos: [grupo, id, sigla, nome, explicação, palavras extras para a busca]. Texto puro: a página escapa tudo.
+    const T = [
+      // estrutura
+      ["estrutura", "fif", "FIF", "Fundo de Investimento Financeiro", "Nome usado desde a Resolução CVM 175 pelos fundos de renda fixa, ações, multimercado e cambial. Substituiu o antigo “FI” no nome."],
+      ["estrutura", "fi", "FI", "Fundo de Investimento", "Prefixo antigo, de antes da CVM 175. Aparece em nomes como FIRF, FIA e FIM em documentos mais velhos.", "firf"],
+      ["estrutura", "classe", "Classe", "Classe de cotas", "Pela CVM 175, um fundo pode ter várias classes. Cada uma tem carteira, CNPJ e patrimônio separados, e o que acontece numa não afeta a outra."],
+      ["estrutura", "subclasse", "Subclasse", "Subclasse de cotas", "Divisão de uma classe por público, taxa ou prazo. A carteira é a mesma da classe; muda o que cada grupo de cotistas paga ou pode fazer."],
+      ["estrutura", "rl", "RL", "Responsabilidade Limitada", "Se o fundo tiver prejuízo maior que o patrimônio, você não precisa cobrir a diferença: perde no máximo o que aplicou. A CVM 175 manda pôr esse sufixo no nome da classe que adota a regra. Você ainda pode perder tudo o que investiu.", "limitada"],
+      ["estrutura", "ilimitada", "Sem RL", "Responsabilidade ilimitada", "Quando o nome não traz “Responsabilidade Limitada”, o regulamento pode prever que os cotistas cubram um patrimônio negativo. Vale ler o regulamento antes de aplicar."],
+      ["estrutura", "fic", "FIC / CIC", "Fundo ou Classe de Investimento em Cotas", "Investe em cotas de outros fundos em vez de comprar títulos direto. É comum em bancos e plataformas. Confira na lâmina a taxa total que você paga.", "cotas"],
+      ["estrutura", "master", "Master / Feeder", "Fundo principal e fundo alimentador", "O feeder repassa quase todo o dinheiro para um fundo master, que é quem compra os ativos. Pela CVM 175, o mesmo arranjo pode virar subclasses de uma mesma classe, que dividem a carteira e mudam só taxas e público."],
+      ["estrutura", "aberto", "Aberto / Fechado", "Condomínio aberto ou fechado", "No aberto você pede resgate quando quiser, seguindo os prazos da ficha. No fechado o dinheiro só volta no fim do prazo, ou você vende as cotas para outra pessoa, em geral na bolsa."],
+      // tipo
+      ["tipo", "rf", "RF", "Renda Fixa", "Investe em títulos de dívida: títulos públicos, CDBs, debêntures. O resultado depende principalmente dos juros e da inflação, não de ações.", "firf"],
+      ["tipo", "fia", "FIA / Ações", "Fundo de Ações", "Pelo menos 67% do patrimônio em ações e ativos ligados a elas. Oscila bem mais que a renda fixa e não tem come-cotas.", "acoes"],
+      ["tipo", "fim", "FIM / MM", "Multimercado", "Mistura mercados (juros, ações, câmbio) e dá mais liberdade ao gestor. O risco varia muito de um fundo para outro, então olhe a estratégia.", "multimercado"],
+      ["tipo", "cambial", "Cambial", "Fundo Cambial", "Pelo menos 80% em ativos ligados a uma moeda estrangeira, como dólar ou euro. Sobe quando a moeda se valoriza frente ao real."],
+      ["tipo", "fii", "FII", "Fundo de Investimento Imobiliário", "Investe em imóveis (lajes, galpões, shoppings) ou em títulos imobiliários. As cotas são negociadas na bolsa e os rendimentos mensais costumam ser isentos de IR para pessoa física, se o fundo cumprir as regras."],
+      ["tipo", "fidc", "FIDC", "Fundo de Investimento em Direitos Creditórios", "Compra recebíveis de empresas, como duplicatas e parcelas a receber. Costuma ter cotas sênior (recebem primeiro) e subordinadas (absorvem perdas primeiro)."],
+      ["tipo", "fiagro", "FIAGRO", "Fundo de Investimento nas Cadeias Produtivas Agroindustriais", "Investe no agronegócio: terras, títulos e recebíveis do setor. Muitos são negociados na bolsa, como os FIIs."],
+      ["tipo", "fip", "FIP", "Fundo de Investimento em Participações", "Compra participação em empresas, em geral de capital fechado, para ajudar a crescer e vender depois. Prazo longo e pouca liquidez."],
+      ["tipo", "etf", "ETF", "Exchange Traded Fund (fundo de índice)", "Fundo negociado na bolsa como uma ação, que copia um índice, como o Ibovespa ou o IMA-B. Taxas costumam ser baixas."],
+      ["tipo", "infra", "Incentivado / Infra", "Fundo de debêntures incentivadas", "Investe em dívidas de projetos de infraestrutura previstas na Lei 12.431. Quando segue as regras dessa lei, o rendimento é isento de IR para pessoa física.", "fi-infra debentures"],
+      // ref
+      ["ref", "referenciado-di", "Referenciado DI", "Fundo referenciado ao DI", "Busca acompanhar o CDI e deve manter pelo menos 95% do patrimônio em ativos que seguem esse indicador. Costuma oscilar pouco.", "referenciado"],
+      ["ref", "di", "DI", "Depósito Interfinanceiro", "Taxa média dos empréstimos de um dia entre bancos. É a base do CDI, e os dois nomes são usados como sinônimos."],
+      ["ref", "cdi", "CDI", "Certificado de Depósito Interbancário", "Nome popular da taxa DI. É a régua mais usada para comparar renda fixa: “rende 100% do CDI”. Fica muito perto da Selic."],
+      ["ref", "selic", "Selic", "Sistema Especial de Liquidação e de Custódia", "A taxa básica de juros do país, definida pelo Copom do Banco Central. Quando ela sobe, os fundos DI rendem mais."],
+      ["ref", "ipca", "IPCA", "Índice Nacional de Preços ao Consumidor Amplo", "A inflação oficial, medida pelo IBGE. Fundos com “Inflação” ou “IPCA+” no nome buscam ganhar da inflação.", "inflacao"],
+      ["ref", "ima-b", "IMA-B", "Índice de Mercado ANBIMA série B", "Carteira de títulos públicos atrelados ao IPCA (Tesouro IPCA+). Protege da inflação, mas oscila bastante quando os juros mudam.", "ima"],
+      ["ref", "ima-s", "IMA-S", "Índice de Mercado ANBIMA série S", "Carteira de títulos públicos atrelados à Selic (Tesouro Selic). Oscila pouco."],
+      ["ref", "irf-m", "IRF-M", "Índice de Renda Fixa de Mercado", "Carteira de títulos públicos prefixados. Ganha quando os juros caem e perde quando sobem."],
+      ["ref", "ibovespa", "Ibovespa", "Índice Bovespa", "Principal índice de ações da B3. É a referência mais comum dos fundos de ações."],
+      ["ref", "simples", "Simples", "Renda Fixa Simples", "Pelo menos 95% em títulos públicos federais ou ativos de risco parecido. Feito para quem está começando e dispensa a análise de perfil."],
+      ["ref", "soberano", "Soberano", "Renda fixa só com títulos públicos", "Compra apenas títulos do governo federal, sem dívida de empresas ou bancos."],
+      ["ref", "lp", "LP", "Longo Prazo", "Carteira com prazo médio acima de 365 dias. Tem a tabela de IR que começa em 22,5% e cai até 15%, e come-cotas de 15%.", "longo prazo"],
+      ["ref", "curto-prazo", "Curto Prazo", "Fundo de curto prazo", "Carteira com títulos de prazo curto. O IR é 22,5% até 180 dias e 20% depois disso, e o come-cotas é de 20%. Costuma vir escrito por extenso, não como “CP”."],
+      ["ref", "duracao", "Duração", "Duração Baixa, Média, Alta ou Livre", "Classificação da ANBIMA que diz o quanto o fundo sente a mudança dos juros. Duração baixa oscila menos; alta, mais.", "duration"],
+      ["ref", "grau", "Grau de Investimento", "Renda fixa de crédito de baixo risco", "Classificação da ANBIMA para fundos que concentram a carteira em dívidas com nota de crédito boa."],
+      ["ref", "credito-livre", "Crédito Livre", "Renda fixa sem limite de crédito arriscado", "Classificação da ANBIMA para fundos que podem ter uma parte maior em dívidas de empresas mais arriscadas. Pode render mais e perder mais."],
+      ["ref", "long", "Long Only / Long Biased", "Estratégias de fundos de ações", "Long Only só compra ações. Long Biased também pode apostar na queda de algumas, mas fica mais comprado que vendido."],
+      // risco
+      ["risco", "cp", "CP", "Crédito Privado", "Pode ter mais de 50% do patrimônio em dívidas de empresas e bancos, que têm mais risco de calote que títulos do governo. Em nomes de fundos, “CP” quer dizer crédito privado.", "credito privado"],
+      ["risco", "ie", "IE", "Investimento no Exterior", "Pode investir parte grande da carteira fora do Brasil. Para o público em geral, o limite padrão no exterior é 20%, e passar disso exige cumprir requisitos extras da CVM. Há risco de câmbio.", "exterior"],
+      ["risco", "qualificado", "Qualificado", "Investidor Qualificado", "Quem tem mais de R$ 1 milhão em aplicações financeiras e declara isso por escrito, ou tem certas certificações. Fundos para esse público podem ter regras menos restritas."],
+      ["risco", "profissional", "Profissional", "Investidor Profissional", "Quem tem mais de R$ 10 milhões em aplicações financeiras e declara isso por escrito, além de instituições como bancos e seguradoras."],
+      ["risco", "publico-geral", "Público geral", "Investidor de varejo", "Fundos abertos a qualquer pessoa. Seguem as regras mais protetoras da CVM."],
+      ["risco", "suitability", "Suitability", "Análise de perfil do investidor", "Questionário que a corretora aplica para ver se o fundo combina com seu perfil (conservador, moderado, arrojado)."],
+      ["risco", "is", "IS", "Investimento Sustentável", "Identificação da ANBIMA para fundos que têm a sustentabilidade como objetivo e seguem as regras da associação."],
+      ["risco", "esg", "ESG / ASG", "Ambiental, Social e Governança", "A CVM 175 só deixa usar esses termos no nome quando o fundo busca de fato um benefício ambiental ou social, não quando só leva o tema em conta na análise.", "sustentavel verde"],
+      ["risco", "prev", "Prev", "Fundo de previdência", "Fundo que recebe o dinheiro de planos PGBL e VGBL. Tem regras e impostos próprios de previdência, sem come-cotas.", "previdencia"],
+      ["risco", "pgbl", "PGBL", "Plano Gerador de Benefício Livre", "Plano de previdência que permite deduzir até 12% da renda tributável na declaração completa do IR. No resgate, o imposto incide sobre o valor total."],
+      ["risco", "vgbl", "VGBL", "Vida Gerador de Benefício Livre", "Plano de previdência sem dedução no IR. No resgate, o imposto incide só sobre o rendimento."],
+      ["risco", "fife", "FIE / FIFE", "Fundo de Investimento Especialmente Constituído", "Nome técnico do fundo por trás dos planos PGBL e VGBL. Só recebe dinheiro de previdência."],
+      // ficha
+      ["ficha", "cotizacao", "Cotização", "Conversão do resgate (D+X)", "Quantos dias depois do pedido o valor da sua cota é calculado. D+0 é no mesmo dia; D+30, trinta dias depois. A lâmina diz se a conta é em dias úteis ou corridos.", "d+0 d+1 prazo"],
+      ["ficha", "liquidacao", "Liquidação", "Pagamento do resgate (D+X)", "Quantos dias úteis depois do pedido o dinheiro cai na conta. Pode ser diferente da cotização: por exemplo, cotiza em D+30 e paga em D+32.", "d+0 d+1 prazo resgate"],
+      ["ficha", "taxa-adm", "Taxa de administração", "Remuneração do administrador", "Percentual ao ano descontado todo dia do valor da cota. Pela CVM 175, vem separada da taxa de gestão e da de distribuição, ou junta numa taxa global."],
+      ["ficha", "taxa-gestao", "Taxa de gestão", "Remuneração do gestor", "Paga quem escolhe os ativos do fundo. Também já vem descontada da cota."],
+      ["ficha", "taxa-dist", "Taxa máxima de distribuição", "Remuneração de quem vende o fundo", "O máximo que o fundo paga ao banco ou corretora que o oferece a você. A CVM 175 obriga a mostrar esse valor."],
+      ["ficha", "taxa-global", "Taxa global", "Taxa única", "Quando o fundo cobra uma taxa só que junta administração, gestão e distribuição. É o número para comparar fundos parecidos."],
+      ["ficha", "performance", "Taxa de performance", "Taxa sobre o ganho extra", "Cobrada só quando o fundo supera um indicador, como 20% do que passar do CDI. Comum em multimercados e fundos de ações."],
+      ["ficha", "come-cotas", "Come-cotas", "Antecipação semestral do IR", "No último dia útil de maio e de novembro, o fundo recolhe parte do IR diminuindo a sua quantidade de cotas: 15% nos de longo prazo e 20% nos de curto prazo. Fundos de ações e de previdência não têm."],
+      ["ficha", "ir", "IR regressivo", "Tabela regressiva do Imposto de Renda", "Quanto mais tempo o dinheiro fica, menor o imposto sobre o rendimento: 22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% acima disso. Fundos de ações pagam 15% no resgate.", "imposto"],
+      ["ficha", "iof", "IOF", "Imposto sobre Operações Financeiras", "Só para resgates feitos em menos de 30 dias. Começa em 96% do rendimento no primeiro dia e zera a partir do 30º. Fundos de ações não pagam."],
+      ["ficha", "minimo", "Aplicação mínima", "Valores mínimos", "O menor valor para entrar no fundo. A ficha também pode trazer movimentação mínima (cada aporte ou resgate) e saldo mínimo para permanecer."],
+      ["ficha", "rentabilidade", "Rentabilidade bruta x líquida", "Antes ou depois do imposto", "A rentabilidade divulgada pelo fundo já desconta as taxas, mas não o IR. A líquida é o que sobra depois do imposto.", "rendimento"],
+      ["ficha", "fgc", "FGC", "Fundo Garantidor de Créditos", "Garante CDB, LCI, LCA e poupança até o limite por pessoa e instituição, mas não cobre fundos de investimento, nem quando o fundo compra CDB."],
+      ["ficha", "pl", "PL", "Patrimônio Líquido", "O total de dinheiro do fundo. Fundo muito pequeno pode ter custo alto ou ser encerrado.", "patrimonio"],
+      ["ficha", "cota", "Cota", "Fração do fundo", "Ao aplicar, você compra cotas. O valor de cada uma muda todo dia conforme os ativos do fundo."],
+      ["ficha", "benchmark", "Benchmark", "Indicador de referência", "O índice com que o fundo se compara, como o CDI ou o Ibovespa. Ajuda a ver se o gestor está entregando o prometido."],
+      ["ficha", "lamina", "Lâmina", "Resumo do fundo", "Documento curto com o essencial: objetivo, taxas, prazos de resgate, riscos e rentabilidade passada. Fica no site do distribuidor ou da gestora."]
+    ];
+
+    // Busca: minúsculas, sem acento, e hífen, barra e outros sinais viram espaço ("come-cotas" = "come cotas")
+    const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9+]+/g, " ").trim();
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const byId = Object.fromEntries(T.map(t => [t[1], t]));
+
+    const glossario = document.getElementById("glossario"), q = document.getElementById("q"), chips = document.getElementById("chips");
+    const count = document.getElementById("count"), vazio = document.getElementById("vazio");
+
+    glossario.innerHTML = G.map(([g, titulo, desc]) =>
+      `<section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none p-5 sm:p-6" id="g-${g}" aria-labelledby="g-${g}-titulo">` +
+      `<h2 class="text-base font-bold text-slate-900 dark:text-slate-100" id="g-${g}-titulo">${esc(titulo)}</h2>` +
+      `<p class="mt-0.5 mb-3 text-sm text-slate-500 dark:text-slate-400">${esc(desc)}</p>` +
+      `<div class="grid grid-cols-1 lg:grid-cols-2 gap-x-8">` +
+      T.filter(t => t[0] === g).map(([, id, sigla, nomeTermo, explicacao]) =>
+        `<article class="grid grid-cols-1 sm:grid-cols-[7.5rem_minmax(0,1fr)] gap-1 sm:gap-4 -mx-2 px-2 py-3.5 border-t border-slate-100 dark:border-slate-800 rounded-lg outline-none transition-colors duration-700 motion-reduce:transition-none print:break-inside-avoid" id="${id}">` +
+        `<h3 class="text-base font-bold text-brand dark:text-sky-400 [overflow-wrap:anywhere]">${esc(sigla)}</h3>` +
+        `<div class="min-w-0"><p class="text-sm font-semibold text-slate-900 dark:text-slate-100">${esc(nomeTermo)}</p>` +
+        `<p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">${esc(explicacao)}</p></div></article>`
+      ).join("") +
+      `</div></section>`
+    ).join("");
+
+    // Busca e filtro: cada termo e cada grupo sem termo visível recebem a classe "hidden" do Tailwind.
+    // (O atributo hidden não serve: a classe "grid" do termo tem prioridade sobre ele.)
+    const idx = T.map(([g, id, s, n, d, a]) => ({ g, el: document.getElementById(id), txt: norm([s, n, d, a || ""].join(" ")) }));
+    let group = "todos";
+    const GRUPOS_DO_FILTRO = [["todos", "Todos"], ...G.map(([g, n]) => [g, n])];
+    chips.innerHTML = GRUPOS_DO_FILTRO.map(([g, n]) =>
+      `<button type="button" class="shrink-0 whitespace-nowrap px-3 py-1.5 text-sm font-semibold rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:border-brand-muted hover:text-brand dark:hover:border-sky-800 dark:hover:text-sky-300 aria-pressed:bg-brand aria-pressed:border-brand aria-pressed:text-white dark:aria-pressed:bg-sky-400 dark:aria-pressed:border-sky-400 dark:aria-pressed:text-slate-950 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" id="chip-${g}" data-g="${g}" aria-pressed="${g === group}">${esc(n)}</button>`
+    ).join("");
+
+    function aplicarFiltro() {
+      // Cada palavra digitada precisa aparecer no termo, em qualquer ordem
+      const palavras = norm(q.value).split(" ").filter(Boolean);
+      const gruposVisiveis = new Set();
+      let shown = 0;
+      idx.forEach(i => {
+        const ok = (group === "todos" || i.g === group) && palavras.every(p => i.txt.includes(p));
+        i.el.classList.toggle("hidden", !ok);
+        if (ok) {
+          shown++;
+          gruposVisiveis.add(i.g);
+        }
+      });
+      G.forEach(([g]) => document.getElementById("g-" + g).classList.toggle("hidden", !gruposVisiveis.has(g)));
+      count.textContent = shown + (shown === 1 ? " termo" : " termos");
+      glossario.classList.toggle("hidden", shown === 0);
+      vazio.classList.toggle("hidden", shown !== 0);
+      vazio.textContent = group === "todos"
+        ? "Nenhum termo encontrado. Tente outra palavra ou limpe a busca."
+        : "Nenhum termo encontrado neste tema. Tente outra palavra ou escolha “Todos”.";
+    }
+
+    function escolherGrupo(g) {
+      group = g;
+      GRUPOS_DO_FILTRO.forEach(([x]) => document.getElementById("chip-" + x).setAttribute("aria-pressed", String(x === g)));
+      aplicarFiltro();
+    }
+
+    q.addEventListener("input", aplicarFiltro);
+    // Enter na busca fecha o teclado do celular
+    q.addEventListener("keydown", e => {
+      if (e.key === "Enter") q.blur();
+    });
+    chips.addEventListener("click", e => {
+      const b = e.target.closest("[data-g]");
+      if (b) escolherGrupo(b.dataset.g);
+    });
+    aplicarFiltro();
+
+    /* ========================================================================
+       LEITOR DE NOMES
+       ======================================================================== */
+    // Cada regra: padrão (no nome já em maiúsculas, sem acento e sem pontuação) e os termos do glossário que ele indica.
+    // A ordem importa: a primeira regra que casa com um trecho fica com ele, então as formas longas vêm antes das siglas.
+    const R = [
+      // FIC por extenso: "em cotas de fundos de investimento" só é engolido inteiro quando o que vem
+      // depois não é o tipo dos fundos investidos (imobiliário, direitos creditórios...), que tem regra própria
+      ["FUNDOS? DE INVESTIMENTO FINANCEIRO EM COTAS( DE FUNDOS? DE INVESTIMENTO( FINANCEIRO)?)?", ["fif", "fic"]],
+      ["(FUNDO|CLASSE( UNICA)?) DE INVESTIMENTO EM COTAS DE FUNDOS? DE INVESTIMENTO FINANCEIRO", ["fic", "fif"]],
+      ["FUNDO DE INVESTIMENTO EM COTAS", ["fic"]],
+      ["CLASSE( UNICA)? DE INVESTIMENTO EM COTAS( DE FUNDOS? DE INVESTIMENTO(?! (IMOBILIARIO|EM DIREITOS|EM PARTICIPACOES|NAS CADEIAS)))?", ["fic"]],
+      ["FUNDOS? DE INVESTIMENTO FINANCEIRO", ["fif"]],
+      ["FUNDOS? DE INVESTIMENTO IMOBILIARIO", ["fii"]],
+      ["FUNDOS? DE INVESTIMENTO EM DIREITOS CREDITORIOS|DIREITOS CREDITORIOS", ["fidc"]],
+      ["FUNDOS? DE INVESTIMENTO EM PARTICIPACOES|PARTICIPACOES", ["fip"]],
+      ["FUNDOS? DE INVESTIMENTO NAS CADEIAS PRODUTIVAS AGROINDUSTRIAIS", ["fiagro"]],
+      ["FUNDO DE INDICE", ["etf"]],
+      ["FIP IE|FIPIE", ["fip"], "Aqui “IE” quer dizer Infraestrutura, não Investimento no Exterior."],
+      ["FIP INFRA", ["fip"]],
+      ["RESPONSABILIDADE ILIMITADA|RESP ILIMITADA", ["ilimitada"]],
+      ["RESPONSABILIDADE LIMITADA|RESP LIMITADA|RESP LTDA|RESPONSABILIDADE LTDA|RESP LIM|RESPONSABILIDADE LIM|RL", ["rl"]],
+      ["INVESTIMENTO NO EXTERIOR|INVESTIMENTO EXTERIOR|INV NO EXTERIOR|INV EXTERIOR|INV EXT|IE", ["ie"]],
+      ["CREDITO PRIVADO|CRED PRIVADO|CRED PRIV|CR PRIV", ["cp"]],
+      ["CP", ["cp"], "Em nome de fundo, “CP” é Crédito Privado, não Curto Prazo."],
+      ["CREDITO LIVRE", ["credito-livre"]],
+      ["GRAU DE INVESTIMENTO", ["grau"]],
+      // "Referenciada" é a forma usada nas classes da CVM 175; sem DI ou CDI depois, o índice é outro
+      ["REFERENCIAD[OA] C?DI|REF C?DI|REFERENCIAD[OA]", ["referenciado-di"]],
+      ["RENDA FIXA|RF", ["rf"]],
+      ["FIRF", ["fi", "rf"]],
+      ["FIF", ["fif"]],
+      ["FIC|CIC", ["fic"]],
+      ["FII", ["fii"]],
+      ["FIDC", ["fidc"]],
+      ["FIAGRO|FI AGRO", ["fiagro"]],
+      ["FIP", ["fip"]],
+      ["INCENTIVADO DE INVESTIMENTO EM INFRAESTRUTURA|FI INFRA|FIINFRA|INFRA|DEBENTURES INCENTIVADAS|DEB INCENTIVADAS|INCENTIVADOS?|INCENTIVADAS?", ["infra"]],
+      ["FIA", ["fia"]],
+      ["ACOES|ACAO", ["fia"]],
+      ["FIM", ["fim"]],
+      ["MULTIMERCADO|MULTIMERCADOS|MULTI MERCADO|MM", ["fim"]],
+      ["CAMBIAL", ["cambial"]],
+      ["ETF", ["etf"]],
+      ["FIE|FIFE", ["fife"]],
+      ["SUBCLASSES?", ["subclasse"]],
+      ["PREVIDENCIA|PREVIDENCIARIO|PREV", ["prev"]],
+      ["PGBL", ["pgbl"]],
+      ["VGBL", ["vgbl"]],
+      // "Fundo de investimento" por extenso sem outro tipo depois: o "FI" dos nomes antigos
+      ["FUNDOS? DE INVESTIMENTO", ["fi"]],
+      ["FI", ["fi"]],
+      ["MASTER|FEEDER", ["master"]],
+      ["IMA B(?: ?5)?|IMAB(?:5)?", ["ima-b"]],
+      ["IMA S|IMAS", ["ima-s"]],
+      ["IRF M(?: ?1)?|IRFM(?:1)?", ["irf-m"]],
+      ["IBOVESPA|IBOV", ["ibovespa"]],
+      ["CDI", ["cdi"]],
+      ["DI", ["di"]],
+      ["SELIC", ["selic"]],
+      ["IPCA|INFLACAO", ["ipca"]],
+      ["SIMPLES", ["simples"]],
+      ["SOBERANO", ["soberano"]],
+      ["LONGO PRAZO|LP", ["lp"]],
+      ["CURTO PRAZO", ["curto-prazo"]],
+      ["DURACAO (?:BAIXA|MEDIA|ALTA|LIVRE)", ["duracao"]],
+      ["LONG ONLY|LONG BIASED|LONG BIAS", ["long"]],
+      ["INVESTIMENTO SUSTENTAVEL|IS", ["is"]],
+      ["ESG|ASG", ["esg"]],
+      ["INVESTIDORES? QUALIFICADOS?|QUALIFICADOS?|IQ", ["qualificado"]],
+      ["INVESTIDORES? PROFISSIONAIS|INVESTIDOR PROFISSIONAL|PROFISSIONAIS|PROFISSIONAL", ["profissional"]],
+      ["ABERTO|FECHADO", ["aberto"]]
+    ].map(([p, ids, note]) => ({
+      // O espaço antes da sigla é capturado (e descontado em parse2) em vez de ir num lookbehind, que o
+      // Safari só aceita a partir do 16.4. Os espaços do padrão aceitam um ou mais espaços no nome.
+      re: new RegExp("( )(?:" + p.replace(/ \?/g, " *").replace(/ (?![*+])/g, " +") + ")(?= )", "g"),
+      ids,
+      note
+    }));
+    const STOP = new Set(["DE", "DA", "DO", "DOS", "DAS", "E", "EM", "NO", "NA", "NOS", "NAS", "FUNDO", "FUNDOS", "INVESTIMENTO", "INVESTIMENTOS", "CLASSE", "COTAS", "FINANCEIRO", "A", "O", "CLASSE UNICA", "UNICA", "S", "SA"]);
+    // Deixa cada letra na mesma posição: maiúscula, sem acento; pontuação vira espaço. Percorre unidades
+    // UTF-16 (split("")), as mesmas de orig.slice: um emoji vira dois espaços e não desalinha o resto.
+    const flat = s => s.split("").map(c => {
+      const d = c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+      return /^[A-Z0-9]$/.test(d[0] || "") ? d[0] : " ";
+    }).join("");
+
+    function parse(raw) {
+      const limpo = raw
+        // acentos decompostos (comuns ao copiar de PDF ou do Mac) viram uma letra só
+        .normalize("NFC")
+        // siglas com pontos, como F.I.C. ou R.L.: tira os pontos
+        .replace(/(^|[^A-Za-z])((?:[A-Za-z]\.){2,})/g, (trecho, antes, sigla) => antes + sigla.replace(/\./g, ""))
+        .replace(/\s+/g, " ")
+        .trim();
+      // separa siglas grudadas, como FICFIRF, CICFIF, FICRF, FICMM
+      const orig = (" " + limpo + " ").replace(/(^|[^A-Za-z])(FIC|CIC)(?=FI|RF|MM)/gi, "$1$2 ");
+      return parse2(orig, flat(orig));
+    }
+
+    function parse2(orig, s) {
+      const used = new Array(s.length).fill(false), hits = new Map();
+      for (const r of R) {
+        r.re.lastIndex = 0;
+        let m;
+        while ((m = r.re.exec(s))) {
+          const a = m.index + 1; // pula o espaço capturado antes da sigla
+          let b = m.index + m[0].length;
+          if (orig[b] === "+") b++; // IMA-B 5+ e IRF-M 1+ são índices diferentes de IMA-B 5 e IRF-M 1
+          if (used.slice(a, b).some(Boolean)) continue;
+          for (let i = a; i < b; i++) used[i] = true;
+          const txt = orig.slice(a, b).trim();
+          r.ids.forEach(id => {
+            const h = hits.get(id) || { id, pos: a, txt: [], note: r.note };
+            h.pos = Math.min(h.pos, a);
+            if (!h.txt.includes(txt)) h.txt.push(txt);
+            if (r.note) h.note = r.note;
+            hits.set(id, h);
+          });
+        }
+      }
+      // pedaços do nome que não são siglas (em geral, o nome comercial)
+      let cur = "", seq = [];
+      for (let i = 0; i < s.length; i++) {
+        if (used[i]) {
+          if (cur.trim()) seq.push(cur.trim());
+          cur = "";
+          continue;
+        }
+        cur += orig[i];
+      }
+      if (cur.trim()) seq.push(cur.trim());
+      // Tira só as palavras de ligação ("de", "fundo", "cotas"...) das pontas de cada pedaço, para não
+      // mutilar nomes como "BANCO DO BRASIL"
+      const ligacao = w => STOP.has(flat(w).trim());
+      const rest = seq.map(x => {
+        const palavras = x.split(/\s+/).filter(w => flat(w).trim() !== "");
+        while (palavras.length && ligacao(palavras[0])) palavras.shift();
+        while (palavras.length && ligacao(palavras[palavras.length - 1])) palavras.pop();
+        return palavras.join(" ");
+      }).filter(Boolean);
+      return { hits: [...hits.values()].sort((x, y) => x.pos - y.pos), rest };
+    }
+
+    // Resumo do fundo a partir das siglas encontradas: lista de [rótulo, texto]
+    function resumo(h) {
+      const has = id => h.some(x => x.id === id), F = [];
+      const previdencia = has("prev") || has("fife") || has("pgbl") || has("vgbl");
+      // Fiagro antes de FII e FIDC: um "FIAGRO-FII" é um Fiagro
+      const tipos = [["fiagro", "Agronegócio (FIAGRO)"], ["fii", "Imobiliário (FII)"], ["fidc", "Direitos creditórios (FIDC)"], ["fip", "Participações em empresas (FIP)"], ["etf", "Fundo de índice (ETF)"], ["fia", "Ações"], ["fim", "Multimercado"], ["cambial", "Cambial"], ["infra", "Renda fixa de infraestrutura (debêntures incentivadas)"], ["rf", "Renda fixa"]];
+      const [tipoId, tipoNome] = tipos.find(([id]) => has(id)) || [];
+      let tipo = tipoNome;
+      if (!tipo && (has("referenciado-di") || has("simples") || has("soberano"))) tipo = "Renda fixa";
+      if (!tipo && previdencia) tipo = "Previdência (o tipo da carteira não aparece no nome)";
+      F.push(["Tipo", tipo || "Não aparece no nome"]);
+      // "Referenciado DI" já diz que a referência é o CDI (outro índice no nome é, em geral, do nome comercial,
+      // como em "TESOURO SELIC ... REF DI"); "Referenciado" sozinho segue o índice que vier no nome
+      const referenciado = h.find(x => x.id === "referenciado-di");
+      const referenciadoDI = referenciado !== undefined && referenciado.txt.some(t => /C?DI$/.test(flat(t).trim()));
+      const indices = [["cdi", "CDI"], ["di", "DI (taxa que forma o CDI)"], ["selic", "Selic"], ["ipca", "Inflação (IPCA)"], ["ima-b", "IMA-B (títulos ligados ao IPCA)"], ["ima-s", "IMA-S (títulos ligados à Selic)"], ["irf-m", "IRF-M (títulos prefixados)"], ["ibovespa", "Ibovespa"]];
+      let refs = indices.filter(([id]) => has(id)).map(x => x[1]);
+      if (referenciadoDI) refs = ["Busca acompanhar o CDI"];
+      else if (referenciado) refs = [refs.length ? "Busca acompanhar: " + refs.join(", ") : "Busca acompanhar um índice, que a lâmina informa"];
+      if (refs.length) F.push(["Referência", refs.join(", ")]);
+      const cred = [];
+      if (has("cp")) cred.push("Crédito privado: pode ter mais da metade em dívida de empresas");
+      if (has("credito-livre")) cred.push("Crédito livre: aceita dívidas mais arriscadas");
+      if (has("grau")) cred.push("Grau de investimento: dívidas com boa nota de crédito");
+      if (has("soberano")) cred.push("Só títulos públicos federais");
+      if (has("simples")) cred.push("Simples: quase tudo em títulos públicos ou de risco parecido");
+      if (cred.length) F.push(["Risco de crédito", cred.join(". ")]);
+      if (has("ie")) F.push(["Exterior", "Pode investir parte da carteira fora do Brasil, com risco de câmbio"]);
+      // Na previdência, LP ou curto prazo descrevem a carteira; o IR segue a tabela do plano. FI-Infra é
+      // isento para pessoa física e fundo de ações paga 15% no resgate: a tabela regressiva não vale para eles.
+      if (previdencia) {
+        F.push(["Imposto", "O da previdência: tabela progressiva ou regressiva, escolhida no plano PGBL ou VGBL, sem come-cotas"]);
+      } else if (tipoId === "infra") {
+        F.push(["Imposto", "Isento de IR para pessoa física, se o fundo seguir a Lei 12.431"]);
+      } else if (!has("fia")) {
+        const prazo = [];
+        if (has("lp")) prazo.push("Longo prazo: IR de 22,5% caindo até 15%");
+        if (has("curto-prazo")) prazo.push("Curto prazo: IR de 22,5% ou 20%");
+        if (prazo.length) F.push(["Prazo e imposto", prazo.join(". ")]);
+      }
+      const pub = [];
+      if (has("profissional")) pub.push("Investidor profissional");
+      else if (has("qualificado")) pub.push("Investidor qualificado");
+      if (previdencia) pub.push("Previdência (PGBL ou VGBL)");
+      if (pub.length) F.push(["Público", pub.join(". ")]);
+      // FIF ou CIC/"Classe ... de investimento em cotas" são nomes da CVM 175
+      const classeDeCotas = h.some(x => x.id === "fic" && x.txt.some(t => /^(CIC|CLASSE)\b/.test(flat(t).trim())));
+      const novo = has("fif") || classeDeCotas;
+      let resp;
+      if (has("rl")) resp = "Limitada (RL): você perde no máximo o que aplicou";
+      else if (has("ilimitada")) resp = "Ilimitada: o regulamento pode pedir que cotistas cubram prejuízo";
+      else if (novo) resp = "Sem RL no nome: confira no regulamento se os cotistas podem ter de cobrir prejuízo";
+      if (resp) F.push(["Responsabilidade", resp]);
+      const est = [];
+      if (has("fic")) est.push("Investe em cotas de outros fundos");
+      if (has("master")) est.push("Estrutura master ou feeder");
+      const antigo = h.some(x => x.id === "fi" || ((x.id === "fia" || x.id === "fim") && x.txt.some(t => /^fi[am]$/i.test(t))));
+      // "Responsabilidade Limitada" no nome só existe desde a CVM 175: o nome foi adaptado, mesmo com as siglas antigas
+      if (novo) est.push("Nome no padrão novo (CVM 175)");
+      else if (antigo && has("rl")) est.push("Nome adaptado à CVM 175, mas com as siglas antigas (FI, FIA, FIM)");
+      else if (antigo) est.push("Nome no formato antigo, de antes da CVM 175");
+      if (est.length) F.push(["Estrutura", est.join(". ")]);
+      return F;
+    }
+
+    const nome = document.getElementById("nome"), out = document.getElementById("out"), leitorStatus = document.getElementById("leitorStatus");
+    const CLASSE_FATO = "min-w-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 p-3";
+    const CLASSE_FATO_PRINCIPAL = "min-w-0 rounded-xl bg-gradient-to-br from-brand to-brand-dark text-white shadow-sm print:shadow-none p-3";
+    const CLASSE_LINHA = "grid grid-cols-1 sm:grid-cols-[8rem_minmax(0,1fr)] gap-1 sm:gap-4 py-3 border-t border-slate-100 dark:border-slate-800";
+
+    function analisar() {
+      const v = nome.value.trim();
+      if (!v) {
+        out.innerHTML = "";
+        out.classList.add("hidden");
+        leitorStatus.textContent = "";
+        return;
+      }
+      out.classList.remove("hidden");
+      const { hits, rest } = parse(v);
+      if (!hits.length) {
+        out.innerHTML = `<p class="text-sm text-slate-600 dark:text-slate-400">Não encontrei siglas conhecidas nesse nome. Confira se ele está completo, como aparece na lâmina do fundo.</p>`;
+        leitorStatus.textContent = "Nenhuma sigla conhecida nesse nome.";
+        return;
+      }
+      const fatos = resumo(hits);
+      // O mesmo trecho pode indicar dois termos (FIRF é FI e RF): aparece uma vez só
+      const trechos = [...new Set(hits.map(x => x.txt.join(" / ")))];
+      const tags = rest.map(r => `<li class="px-2.5 py-1 rounded-lg text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${esc(r)}</li>`).join("") +
+        trechos.map(t => `<li class="px-2.5 py-1 rounded-lg text-sm font-bold bg-brand-light dark:bg-sky-400/10 text-brand dark:text-sky-300">${esc(t)}</li>`).join("");
+      const cartoes = fatos.map(([k, texto], i) => i === 0
+        ? `<div class="${CLASSE_FATO_PRINCIPAL}"><div class="text-xs font-semibold uppercase tracking-wider text-sky-200">${esc(k)}</div><div class="mt-0.5 text-sm font-bold">${esc(texto)}</div></div>`
+        : `<div class="${CLASSE_FATO}"><div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">${esc(k)}</div><div class="mt-0.5 text-sm text-slate-800 dark:text-slate-200">${esc(texto)}</div></div>`
+      ).join("");
+      const linhas = hits.map(x => {
+        const t = byId[x.id];
+        return `<div class="${CLASSE_LINHA}"><div class="text-base font-bold text-brand dark:text-sky-400 [overflow-wrap:anywhere]">${esc(x.txt.join(" / "))}</div>` +
+          `<div class="min-w-0"><p class="text-sm font-semibold text-slate-900 dark:text-slate-100">${esc(t[3])}</p><p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">${esc(t[4])}</p>` +
+          (x.note ? `<p class="mt-2 px-2.5 py-1.5 text-xs leading-snug text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-md">${esc(x.note)}</p>` : "") +
+          `<button type="button" class="mt-1 py-1.5 text-sm font-semibold text-brand dark:text-sky-400 hover:underline underline-offset-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:focus-visible:outline-sky-400" data-go="${esc(t[1])}" aria-label="Ver ${esc(t[2])} no glossário">Ver no glossário <span aria-hidden="true">→</span></button></div></div>`;
+      }).join("");
+      const comercial = rest.length
+        ? `<div class="${CLASSE_LINHA}"><div class="text-base font-bold text-slate-600 dark:text-slate-300 [overflow-wrap:anywhere]">${esc(rest.join(" · "))}</div>` +
+          `<div class="min-w-0"><p class="text-sm font-semibold text-slate-900 dark:text-slate-100">Nome comercial</p><p class="mt-0.5 text-sm text-slate-600 dark:text-slate-400">Parte que a gestora escolhe para dar nome ao fundo. Não segue regra e não diz o tipo do fundo.</p></div></div>`
+        : "";
+      out.innerHTML = `<ul class="flex flex-wrap gap-2" aria-label="Partes do nome">${tags}</ul>` +
+        `<div class="mt-4 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">${cartoes}</div>` +
+        `<h3 class="mt-5 mb-1 text-sm font-bold text-slate-900 dark:text-slate-100">O que cada parte quer dizer</h3>${linhas}${comercial}`;
+      leitorStatus.textContent = `${hits.length} ${hits.length === 1 ? "sigla reconhecida" : "siglas reconhecidas"}. Tipo: ${fatos[0][1]}.`;
+    }
+
+    document.getElementById("leitor").addEventListener("submit", e => {
+      e.preventDefault();
+      analisar();
+      nome.blur();
+    });
+    nome.addEventListener("input", analisar);
+    document.getElementById("limpar").addEventListener("click", () => {
+      nome.value = "";
+      analisar();
+      nome.focus();
+    });
+
+    // "Ver no glossário": limpa a busca, rola até o termo (o scroll-pt-40 do <html> deixa espaço para a
+    // barra presa no topo), põe o foco nele e o destaca por alguns segundos. Um clique novo cancela a
+    // rolagem e o destaque do anterior.
+    const DESTAQUE = ["bg-brand-light", "dark:bg-sky-400/10"];
+    let rolagemPendente = 0, fimDoDestaque = 0, termoDestacado = null;
+    function irParaTermo(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      q.value = "";
+      escolherGrupo("todos");
+      if (document.activeElement === nome) nome.blur();
+      clearTimeout(rolagemPendente);
+      // espera o teclado do celular fechar antes de rolar
+      rolagemPendente = setTimeout(() => {
+        clearTimeout(fimDoDestaque);
+        if (termoDestacado) termoDestacado.classList.remove(...DESTAQUE);
+        el.scrollIntoView({ block: "start" });
+        el.tabIndex = -1;
+        el.focus({ preventScroll: true });
+        el.classList.add(...DESTAQUE);
+        termoDestacado = el;
+        fimDoDestaque = setTimeout(() => el.classList.remove(...DESTAQUE), 2500);
+      }, 180);
+    }
+    out.addEventListener("click", e => {
+      const b = e.target.closest("[data-go]");
+      if (b) irParaTermo(b.dataset.go);
+    });
+  </script>
+</body>
+</html>

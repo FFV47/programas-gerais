@@ -1318,7 +1318,7 @@ test('Tema: a impressão sai no tema claro e depois volta ao tema escolhido', ()
 });
 
 test('Tema: toda página carrega tema.js no <head>, antes do CSS, e tem o seletor com as três opções', () => {
-  for (const arquivo of ['index.html', 'calculadora-investimentos.html', 'calculadora-pgbl-2026.html', 'calculadora-salario-bruto.html']) {
+  for (const arquivo of ['index.html', 'calculadora-investimentos.html', 'calculadora-pgbl-2026.html', 'calculadora-salario-bruto.html', 'siglas-de-fundos.html']) {
     const html = lerArquivo(arquivo);
     const cabeca = html.slice(0, html.indexOf('</head>'));
     const posTema = cabeca.indexOf('<script src="tema.js"></script>');
@@ -1345,10 +1345,209 @@ test('À vista ou a prazo: abre com preço, desconto, juros e CDI zerados, e o H
 });
 
 /* ==========================================================================
+   Siglas de fundos
+   ========================================================================== */
+
+function carregarSiglas() {
+  const pagina = carregarPagina('siglas-de-fundos.html');
+  const digitar = (id, valor) => {
+    const e = pagina.el(id);
+    e.value = valor;
+    e.disparar('input');
+  };
+  // Leitor de nomes: ids dos termos encontrados, o trecho de cada um, os ids com nota e o resumo como { rótulo: texto }
+  const ler = nomeDoFundo => JSON.parse(pagina.rodar(
+    `(() => { const r = parse(${JSON.stringify(nomeDoFundo)}); return JSON.stringify({ ids: r.hits.map(h => h.id), trechos: Object.fromEntries(r.hits.map(h => [h.id, h.txt.join(' / ')])), notas: r.hits.filter(h => h.note).map(h => h.id), resto: r.rest, resumo: Object.fromEntries(resumo(r.hits)) }); })()`,
+  ));
+  const escondido = id => pagina.el(id).classList.contains('hidden');
+  return { ...pagina, digitar, ler, escondido };
+}
+
+test('Siglas: nome por extenso de FIC de FIF reconhece as cotas e o padrão novo', () => {
+  const s = carregarSiglas();
+  for (const nome of [
+    'XP INVESTOR FUNDO DE INVESTIMENTO EM COTAS DE FUNDOS DE INVESTIMENTO FINANCEIRO MULTIMERCADO CRÉDITO PRIVADO RESPONSABILIDADE LIMITADA',
+    'XP INVESTOR CLASSE DE INVESTIMENTO EM COTAS DE FUNDOS DE INVESTIMENTO FINANCEIRO MULTIMERCADO RESPONSABILIDADE LIMITADA',
+    'XP INVESTOR FUNDO DE INVESTIMENTO FINANCEIRO EM COTAS DE FUNDOS DE INVESTIMENTO MULTIMERCADO RESPONSABILIDADE LIMITADA',
+  ]) {
+    const r = s.ler(nome);
+    assert.ok(r.ids.includes('fic'), `${nome}: FIC`);
+    assert.ok(r.ids.includes('fif'), `${nome}: FIF`);
+    assert.match(r.resumo.Estrutura, /padrão novo/, nome);
+    assert.deepEqual(r.resto, ['XP INVESTOR'], nome);
+  }
+});
+
+test('Siglas: FIA ou FIM com "Responsabilidade Limitada" não é chamado de nome anterior à CVM 175', () => {
+  const s = carregarSiglas();
+  const adaptado = s.ler('ALASKA BLACK FIC DE FIA BDR NÍVEL I RESPONSABILIDADE LIMITADA');
+  assert.doesNotMatch(adaptado.resumo.Estrutura, /antes da CVM 175/);
+  assert.match(adaptado.resumo.Estrutura, /CVM 175/);
+  const antigo = s.ler('SPX NIMITZ FIC FIM');
+  assert.match(antigo.resumo.Estrutura, /antes da CVM 175/);
+});
+
+test('Siglas: fundo de previdência não mostra a tabela de IR dos fundos comuns', () => {
+  const s = carregarSiglas();
+  const prev = s.ler('BB PREVIDENCIÁRIO RENDA FIXA IMA-B 5 LP');
+  assert.ok(prev.ids.includes('prev') && prev.ids.includes('lp'));
+  assert.ok(!Object.values(prev.resumo).some(texto => /22,5%/.test(texto)), JSON.stringify(prev.resumo));
+  assert.match(prev.resumo.Imposto, /PGBL ou VGBL/);
+  const comum = s.ler('JGP CORPORATE FIC FIRF CP LP');
+  assert.match(comum.resumo['Prazo e imposto'], /22,5%/);
+});
+
+test('Siglas: "Referenciada" (CVM 175) e "Ref. CDI" contam como referenciado DI; "Referenciado" com outro índice não vira CDI', () => {
+  const s = carregarSiglas();
+  const feminino = s.ler('XP FIF RENDA FIXA REFERENCIADA DI RL');
+  assert.ok(feminino.ids.includes('referenciado-di'), JSON.stringify(feminino.ids));
+  assert.deepEqual(feminino.resto, ['XP']);
+  assert.ok(s.ler('XP FIF RF REF. CDI RL').ids.includes('referenciado-di'));
+  const ipca = s.ler('BB RF REFERENCIADO IPCA LP');
+  assert.doesNotMatch(ipca.resumo['Referência'], /CDI/);
+  assert.match(ipca.resumo['Referência'], /IPCA/);
+  assert.match(s.ler('ITAU RF REFERENCIADO DI LP').resumo['Referência'], /^Busca acompanhar o CDI$/);
+});
+
+test('Siglas: nomes por extenso de FIC de FII, FIC antigo, classe única e Fiagro', () => {
+  const s = carregarSiglas();
+  const ficFii = s.ler('FUNDO DE INVESTIMENTO EM COTAS DE FUNDOS DE INVESTIMENTO IMOBILIARIO');
+  assert.ok(ficFii.ids.includes('fic') && ficFii.ids.includes('fii'), JSON.stringify(ficFii.ids));
+  assert.match(ficFii.resumo.Tipo, /Imobiliário/);
+  assert.match(s.ler('FUNDO DE INVESTIMENTO EM COTAS DE FUNDOS DE INVESTIMENTO MULTIMERCADO').resumo.Estrutura, /antes da CVM 175/);
+  const unica = s.ler('KINEA CHRONOS CLASSE ÚNICA DE INVESTIMENTO EM COTAS DE FIF MULTIMERCADO RL');
+  for (const id of ['fic', 'fif', 'fim', 'rl']) assert.ok(unica.ids.includes(id), id);
+  assert.deepEqual(unica.resto, ['KINEA CHRONOS']);
+  assert.ok(s.ler('FUNDO DE INVESTIMENTO NAS CADEIAS PRODUTIVAS AGROINDUSTRIAIS').ids.includes('fiagro'));
+  assert.match(s.ler('FUNDO DE INVESTIMENTO RENDA FIXA LONGO PRAZO').resumo.Estrutura, /antes da CVM 175/);
+});
+
+test('Siglas: resumo de Fiagro-FII, FIA, FI-Infra, classe CIC e "Resp. Lim."', () => {
+  const s = carregarSiglas();
+  assert.match(s.ler('FIAGRO-FII').resumo.Tipo, /Agronegócio/);
+  const semTabela = r => !Object.values(r.resumo).some(texto => /22,5%/.test(texto));
+  assert.ok(semTabela(s.ler('LP ASSET FIC FIA')), 'fundo de ações paga 15% no resgate');
+  const infra = s.ler('SPARTA INFRA FIC FI-INFRA RF CP LP');
+  assert.ok(semTabela(infra), JSON.stringify(infra.resumo));
+  assert.match(infra.resumo.Imposto, /isento/i);
+  assert.match(s.ler('XP CIC MULTIMERCADO CP').resumo.Estrutura, /padrão novo/);
+  const respLim = s.ler('SANTANDER FIF RF RESP. LIM.');
+  assert.ok(respLim.ids.includes('rl'));
+  assert.deepEqual(respLim.resto, ['SANTANDER']);
+});
+
+test('Siglas: leitor aceita acentos decompostos, emoji, siglas com pontos e siglas grudadas', () => {
+  const s = carregarSiglas();
+  assert.ok(s.ler('ITAU FIC FI AÇÕES'.normalize('NFD')).ids.includes('fia'));
+  const emoji = s.ler('🚀 XP FIC FIRF CP RL');
+  assert.deepEqual(emoji.trechos, { fic: 'FIC', fi: 'FIRF', rf: 'FIRF', cp: 'CP', rl: 'RL' });
+  assert.deepEqual(emoji.resto, ['XP']);
+  const pontos = s.ler('f.i.c. f.i.r.f. c.p. l.p. r.l.');
+  for (const id of ['fic', 'fi', 'rf', 'cp', 'lp', 'rl']) assert.ok(pontos.ids.includes(id), id);
+  const cicFif = s.ler('CICFIF RENDA FIXA CP LP RL');
+  assert.ok(cicFif.ids.includes('fic') && cicFif.ids.includes('fif'));
+  const ficMm = s.ler('FICMM CP');
+  assert.ok(ficMm.ids.includes('fic') && ficMm.ids.includes('fim'));
+});
+
+test('Siglas: nome comercial mantém "do" no meio, nota de CP só para a sigla CP e IMA-B 5+ fica com o "+"', () => {
+  const s = carregarSiglas();
+  assert.deepEqual(s.ler('BANCO DO BRASIL RF LP').resto, ['BANCO DO BRASIL']);
+  assert.deepEqual(s.ler('CLASSE ÚNICA DE COTAS DO DOM DIVIDENDOS FIA RL').resto, ['DOM DIVIDENDOS']);
+  assert.ok(!s.ler('BTG PACTUAL CREDITO PRIVADO FI RF LP').notas.includes('cp'));
+  assert.ok(s.ler('XP FIC FIRF CP LP').notas.includes('cp'));
+  assert.equal(s.ler('IT NOW IMA-B 5+ FUNDO DE INDICE').trechos['ima-b'], 'IMA-B 5+');
+});
+
+test('Siglas: o script não usa lookbehind em regex (o leitor quebraria no Safari antes do 16.4)', () => {
+  const s = carregarSiglas();
+  const script = s.html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  assert.doesNotMatch(script, /\(\?<[=!]/);
+  const fontes = JSON.parse(s.rodar('JSON.stringify(R.map(r => r.re.source))'));
+  for (const fonte of fontes) assert.doesNotMatch(fonte, /\(\?<[=!]/, fonte);
+});
+
+test('Siglas: busca ignora hífen e acento e aceita várias palavras fora de ordem', () => {
+  const s = carregarSiglas();
+  s.digitar('q', 'come cotas');
+  assert.equal(s.escondido('come-cotas'), false);
+  s.digitar('q', 'ima b');
+  assert.equal(s.escondido('ima-b'), false);
+  s.digitar('q', 'distribuição taxa');
+  assert.equal(s.escondido('taxa-dist'), false);
+  assert.equal(s.escondido('fgc'), true);
+});
+
+test('Siglas: sem resultado num tema, o aviso fala do tema escolhido', () => {
+  const s = carregarSiglas();
+  s.rodar('escolherGrupo("tipo")');
+  s.digitar('q', 'fgc');
+  assert.equal(s.escondido('vazio'), false);
+  assert.match(s.el('vazio').textContent, /tema/);
+  s.rodar('escolherGrupo("todos")');
+  assert.equal(s.escondido('vazio'), true);
+});
+
+test('Siglas: cada botão "Ver no glossário" diz qual termo abre', () => {
+  const s = carregarSiglas();
+  s.digitar('nome', 'XP FIC FIRF CP');
+  const html = s.el('out').innerHTML;
+  assert.match(html, /aria-label="Ver FIC \/ CIC no glossário"/);
+  assert.match(html, /aria-label="Ver CP no glossário"/);
+});
+
+test('Siglas: a busca esconde cada termo que não combina, não só o grupo inteiro', () => {
+  const s = carregarSiglas();
+  s.digitar('q', 'duplicatas');
+  assert.equal(s.escondido('fidc'), false);
+  assert.equal(s.escondido('fii'), true, 'termo do mesmo grupo sem a palavra');
+  assert.equal(s.escondido('g-tipo'), false);
+  assert.equal(s.escondido('g-ficha'), true, 'grupo sem nenhum termo visível');
+  assert.equal(s.el('count').textContent, '1 termo');
+  assert.equal(s.escondido('vazio'), true);
+  s.digitar('q', 'xyzw');
+  assert.equal(s.el('count').textContent, '0 termos');
+  assert.equal(s.escondido('vazio'), false);
+});
+
+test('Siglas: o filtro por tema mostra só o grupo escolhido e marca o botão', () => {
+  const s = carregarSiglas();
+  s.rodar('escolherGrupo("risco")');
+  assert.equal(s.escondido('cp'), false);
+  assert.equal(s.escondido('come-cotas'), true);
+  assert.equal(s.escondido('g-ficha'), true);
+  assert.equal(s.el('chip-risco').getAttribute('aria-pressed'), 'true');
+  assert.equal(s.el('chip-todos').getAttribute('aria-pressed'), 'false');
+  s.rodar('escolherGrupo("todos")');
+  assert.equal(s.escondido('come-cotas'), false);
+});
+
+test('Siglas: o nome digitado aparece escapado no resultado', () => {
+  const s = carregarSiglas();
+  s.digitar('nome', '<img src=x onerror=alert(1)> FIA');
+  const html = s.el('out').innerHTML;
+  assert.ok(html.includes('&lt;img'), html);
+  assert.ok(!html.includes('<img'), html);
+  assert.equal(s.escondido('out'), false);
+  s.digitar('nome', '');
+  assert.equal(s.escondido('out'), true);
+});
+
+test('Siglas: toda regra do leitor aponta para um termo do glossário, e os ids não se repetem', () => {
+  const s = carregarSiglas();
+  const ids = JSON.parse(s.rodar('JSON.stringify(T.map(t => t[1]))'));
+  assert.equal(new Set(ids).size, ids.length, 'id de termo repetido');
+  const idsDasRegras = JSON.parse(s.rodar('JSON.stringify(R.flatMap(r => r.ids))'));
+  for (const id of idsDasRegras) assert.ok(ids.includes(id), `regra aponta para "${id}", que não existe`);
+  const idsFixos = [...marcacaoSemScripts(s.html).matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+  for (const id of ids) assert.ok(!idsFixos.includes(id), `termo "${id}" repete o id de um elemento da página`);
+});
+
+/* ==========================================================================
    Uso offline (PWA)
    ========================================================================== */
 
-const PAGINAS_DO_SITE = ['index.html', 'calculadora-a-vista-ou-a-prazo.html', 'calculadora-investimentos.html', 'calculadora-pgbl-2026.html', 'calculadora-salario-bruto.html'];
+const PAGINAS_DO_SITE = ['index.html', 'calculadora-a-vista-ou-a-prazo.html', 'calculadora-investimentos.html', 'calculadora-pgbl-2026.html', 'calculadora-salario-bruto.html', 'siglas-de-fundos.html'];
 const CSS_DO_SITE = ['css/site.css'];
 
 // Lista ARQUIVOS do sw.js, lida rodando o script com um "self" falso
