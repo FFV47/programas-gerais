@@ -78,23 +78,23 @@
         <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">1. Aplicação</h2>
 
         <div class="mb-3.5 min-w-0">
-          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="valorInicial">Valor aplicado</label>
+          <label class="block text-base font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="valorInicial">Valor aplicado</label>
           <div class="relative flex items-center">
             <span class="absolute left-3.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">R$</span>
-            <input type="text" inputmode="decimal" class="w-full min-w-0 pl-10 pr-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="valorInicial" value="0,00">
+            <input type="text" inputmode="decimal" class="w-full min-w-0 pl-10 pr-3 py-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="valorInicial" value="0,00">
           </div>
         </div>
 
         <div class="grid grid-cols-1 min-[421px]:grid-cols-2 gap-x-3">
           <div class="mb-3.5 min-w-0">
-            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="dataInicio">Data da aplicação</label>
-            <input type="date" class="w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="dataInicio" min="1900-01-01" max="2200-12-31">
+            <label class="block text-base font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="dataInicio">Data da aplicação</label>
+            <input type="date" class="w-full min-w-0 px-3 py-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="dataInicio" min="1900-01-01" max="2200-12-31">
           </div>
           <div class="mb-3.5 min-w-0">
-            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="prazoQuantidade">Prazo</label>
+            <label class="block text-base font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="prazoQuantidade">Prazo</label>
             <div class="grid grid-cols-2 gap-2">
-              <input type="number" class="w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="prazoQuantidade" min="1" step="1" value="2" aria-label="Quantidade">
-              <select class="w-full min-w-0 px-3 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition cursor-pointer" id="prazoUnidade" aria-label="Unidade do prazo">
+              <input type="number" class="w-full min-w-0 px-3 py-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="prazoQuantidade" min="1" step="1" value="2" aria-label="Quantidade">
+              <select class="w-full min-w-0 px-3 py-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition cursor-pointer" id="prazoUnidade" aria-label="Unidade do prazo">
                 <option value="dias">dias</option>
                 <option value="meses">meses</option>
                 <option value="anos" selected>anos</option>
@@ -108,16 +108,16 @@
 
         <div class="grid grid-cols-1 min-[421px]:grid-cols-2 gap-x-3">
           <div class="mb-3.5 min-w-0">
-            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="cdi">CDI projetado</label>
+            <label class="block text-base font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="cdi">CDI projetado</label>
             <div class="relative flex items-center">
-              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-[calc(2.7rem+18px)] py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="cdi" value="0">
+              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-[calc(2.7rem+18px)] py-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="cdi" value="0">
               <span class="absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">% a.a.</span>
             </div>
           </div>
           <div class="mb-3.5 min-w-0">
-            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="ipca">IPCA projetado</label>
+            <label class="block text-base font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="ipca">IPCA projetado</label>
             <div class="relative flex items-center">
-              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-[calc(2.7rem+18px)] py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="ipca" value="0">
+              <input type="text" inputmode="decimal" class="w-full min-w-0 pl-3 pr-[calc(2.7rem+18px)] py-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums" id="ipca" value="0">
               <span class="absolute right-2.5 text-[0.8rem] font-semibold text-slate-400 dark:text-slate-500 pointer-events-none whitespace-nowrap">% a.a.</span>
             </div>
           </div>
@@ -164,7 +164,7 @@
           <span class="text-xs font-medium text-slate-500 dark:text-slate-400">do maior para o menor valor líquido</span>
         </div>
         <div class="overflow-x-auto -mx-1">
-          <table class="w-full text-sm tabular-nums">
+          <table class="w-full text-base tabular-nums">
             <thead class="text-xs uppercase text-slate-500 dark:text-slate-400">
               <tr>
                 <th class="px-2 py-3 text-left font-semibold whitespace-nowrap bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">#</th>
@@ -201,7 +201,7 @@
 
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
         <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">Regras e premissas</h2>
-        <h3 class="text-sm font-bold mb-1.5">Tributação usada</h3>
+        <h3 class="text-base font-bold mb-1.5">Tributação usada</h3>
         <ul class="list-disc pl-5 space-y-1 text-[0.8rem] text-slate-600 dark:text-slate-400">
           <li><strong>CDB e fundos de renda fixa ou multimercado de longo prazo:</strong> IR sobre o rendimento de 22,5% até 180 dias, 20% de 181 a 360, 17,5% de 361 a 720 e 15% acima de 720 dias corridos.</li>
           <li><strong>Fundos de curto prazo:</strong> 22,5% até 180 dias e 20% depois disso.</li>
@@ -212,7 +212,7 @@
           <li><strong>Prazo mínimo de LCI e LCA:</strong> 6 meses; quando atreladas ao IPCA, 12 meses para LCA e 36 meses para LCI (Resolução CMN 5.215/2025).</li>
           <li><strong>FGC:</strong> CDB, LCI e LCA têm garantia de até R$ 250 mil por CPF e por instituição. Fundos de investimento não têm FGC.</li>
         </ul>
-        <h3 class="text-sm font-bold mt-3.5 mb-1.5">Premissas da simulação</h3>
+        <h3 class="text-base font-bold mt-3.5 mb-1.5">Premissas da simulação</h3>
         <ul class="list-disc pl-5 space-y-1 text-[0.8rem] text-slate-600 dark:text-slate-400">
           <li>CDI e IPCA ficam constantes durante todo o prazo.</li>
           <li>Rendimento por dia útil (base 252), com o calendário de feriados nacionais. As faixas de IR e de IOF contam dias corridos.</li>
@@ -864,7 +864,7 @@
 
     // Com controle, o rótulo é um <label> ligado a ele; sem controle (texto fixo), um <span>
     function campo(rotulo, controle, idAlvo) {
-      const label = criar(idAlvo ? "label" : "span", { class: "block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5", text: rotulo });
+      const label = criar(idAlvo ? "label" : "span", { class: "block text-base font-semibold text-slate-700 dark:text-slate-300 mb-1.5", text: rotulo });
       if (idAlvo) label.htmlFor = idAlvo;
       return criar("div", { class: "mb-3.5 min-w-0" }, [label, controle]);
     }

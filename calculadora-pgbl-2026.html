@@ -89,10 +89,10 @@
 
         <!-- Modo Anual -->
         <div id="panelAnual">
-          <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="rendaAnual">Renda Bruta Tributável Anual</label>
+          <label class="block text-base font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="rendaAnual">Renda Bruta Tributável Anual</label>
           <div class="relative">
             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none">R$</span>
-            <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="rendaAnual" value="0,00">
+            <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="rendaAnual" value="0,00">
           </div>
           <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">Não inclua 13º salário, PLR nem rendimentos isentos/exclusivos (como dividendos, poupança ou rendimentos de renda fixa tributados na fonte).</p>
         </div>
@@ -101,21 +101,21 @@
         <div class="hidden space-y-4" id="panelMensal">
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="salarioMensal">Salário Bruto Mensal</label>
+              <label class="block text-base font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="salarioMensal">Salário Bruto Mensal</label>
               <div class="relative">
                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none">R$</span>
-                <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="salarioMensal" value="0,00">
+                <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="salarioMensal" value="0,00">
               </div>
             </div>
             <div>
-              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="mesesTrabalhados">Meses no Ano</label>
-              <input type="number" class="w-full px-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="mesesTrabalhados" min="1" max="12" value="12">
+              <label class="block text-base font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="mesesTrabalhados">Meses no Ano</label>
+              <input type="number" class="w-full px-3.5 py-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="mesesTrabalhados" min="1" max="12" value="12">
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="incluirFerias">Incluir 1/3 de Férias?</label>
+              <label class="block text-base font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="incluirFerias">Incluir 1/3 de Férias?</label>
               <label class="flex items-center justify-between gap-2.5 mt-2 cursor-pointer">
                 <span class="text-sm font-medium text-slate-600 dark:text-slate-400" id="lblFerias">Não incluído</span>
                 <span class="relative inline-flex shrink-0">
@@ -125,10 +125,10 @@
               </label>
             </div>
             <div>
-              <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="outrosRendimentos">Outros Trib. (ex: Aluguel/ano)</label>
+              <label class="block text-base font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="outrosRendimentos">Outros Trib. (ex: Aluguel/ano)</label>
               <div class="relative">
                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none">R$</span>
-                <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="outrosRendimentos" value="0,00">
+                <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="outrosRendimentos" value="0,00">
               </div>
             </div>
           </div>
@@ -146,10 +146,10 @@
       <!-- CARD 2: PREVIDÊNCIA JÁ APORTADA -->
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
         <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">2. Previdência Complementar Já Aportada</h2>
-        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="previdenciaJaAportada">Total já aportado em 2026</label>
+        <label class="block text-base font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="previdenciaJaAportada">Total já aportado em 2026</label>
         <div class="relative">
           <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none">R$</span>
-          <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="previdenciaJaAportada" value="0,00">
+          <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="previdenciaJaAportada" value="0,00">
         </div>
         <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-snug">Some outros PGBLs e sua contribuição para fundo de pensão da empresa (EFPC/FAPI) em 2026 — não inclua a parte patronal da empresa.</p>
       </div>
@@ -161,7 +161,7 @@
         <div class="space-y-4">
           <!-- INSS -->
           <div>
-            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="inssAnual">Previdência Oficial (INSS / RPPS)</label>
+            <label class="block text-base font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="inssAnual">Previdência Oficial (INSS / RPPS)</label>
             <label class="flex items-center justify-between gap-2.5 mb-2 cursor-pointer">
               <span class="text-sm font-medium text-slate-600 dark:text-slate-400">Estimar INSS CLT 2026 automaticamente</span>
               <span class="relative inline-flex shrink-0">
@@ -171,7 +171,7 @@
             </label>
             <div class="relative">
               <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none">R$</span>
-              <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="inssAnual" value="0,00" disabled>
+              <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="inssAnual" value="0,00" disabled>
             </div>
             <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-snug" id="inssHint">Portaria MPS/MF nº 13/2026 (teto R$ 988,09/mês × 12 = R$ 11.857,08/ano; 13º fora do ajuste).</p>
             <div class="hidden mt-2 px-3 py-2 text-xs leading-snug text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-lg" id="warnInss"></div>
@@ -195,13 +195,13 @@
 
           <!-- Despesas Médicas -->
           <div>
-            <label class="flex items-baseline justify-between gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="despesasMedicas">
+            <label class="flex items-baseline justify-between gap-2 text-base font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="despesasMedicas">
               <span>Despesas Médicas Anuais</span>
               <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Sem limite legal</span>
             </label>
             <div class="relative">
               <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none">R$</span>
-              <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="despesasMedicas" value="0,00">
+              <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="despesasMedicas" value="0,00">
             </div>
           </div>
 
@@ -219,10 +219,10 @@
 
           <!-- Outras Deduções -->
           <div>
-            <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="outrasDeducoes">Outras Deduções (Pensão Judicial / Livro-Caixa)</label>
+            <label class="block text-base font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="outrasDeducoes">Outras Deduções (Pensão Judicial / Livro-Caixa)</label>
             <div class="relative">
               <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none">R$</span>
-              <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="outrasDeducoes" value="0,00">
+              <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="outrasDeducoes" value="0,00">
             </div>
           </div>
         </div>
@@ -232,13 +232,13 @@
       <div class="bg-gradient-to-b from-brand-light dark:from-sky-950/50 to-white dark:to-slate-900 rounded-2xl border border-brand-muted dark:border-sky-900 shadow-sm print:shadow-none print:break-inside-avoid p-5 sm:p-6">
         <h2 class="text-base font-bold text-slate-900 dark:text-slate-100 mb-4">4. Simulador de Aporte em PGBL</h2>
 
-        <label class="flex items-baseline justify-between gap-2 text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="aporteSimuladoInput">
+        <label class="flex items-baseline justify-between gap-2 text-base font-semibold text-slate-700 dark:text-slate-300 mb-1.5" for="aporteSimuladoInput">
           <span>Aporte Adicional Simulado</span>
           <span class="text-xs font-medium text-slate-500 dark:text-slate-400" id="percentualRendaBadge">0,00% da renda</span>
         </label>
         <div class="relative">
           <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm font-semibold text-slate-400 dark:text-slate-500 pointer-events-none">R$</span>
-          <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="aporteSimuladoInput" value="0,00">
+          <input type="text" inputmode="decimal" class="w-full pl-11 pr-3.5 py-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums disabled:bg-slate-50 dark:disabled:bg-slate-800/50 disabled:text-slate-600 dark:disabled:text-slate-400 disabled:cursor-not-allowed" id="aporteSimuladoInput" value="0,00">
         </div>
 
         <input type="range" class="w-full h-1.5 mt-3.5 mb-2 accent-brand dark:accent-sky-500 cursor-pointer print:hidden" id="aporteSlider" min="0" max="20000" step="10" value="0">
@@ -326,7 +326,7 @@
 
         <div class="w-full overflow-x-auto">
           <!-- Classes das colunas e das células trocadas por renderTable -->
-          <table class="w-full min-w-[520px] text-sm tabular-nums">
+          <table class="w-full min-w-[520px] text-base tabular-nums">
             <thead class="text-xs uppercase">
               <tr>
                 <th class="px-3 py-3 text-left font-semibold text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 border-y border-slate-200 dark:border-slate-800">Item do Cálculo</th>
@@ -1356,7 +1356,7 @@
           const inputId = "educacaoPessoa" + indice;
 
           const label = document.createElement("label");
-          label.className = "text-sm font-medium text-slate-600 dark:text-slate-400";
+          label.className = "text-base font-medium text-slate-600 dark:text-slate-400";
           label.htmlFor = inputId;
           label.textContent = nomePessoaEducacao(indice);
 
@@ -1367,7 +1367,7 @@
           const input = document.createElement("input");
           input.type = "text";
           input.inputMode = "decimal";
-          input.className = "w-full pl-11 pr-3.5 py-2.5 text-sm font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums";
+          input.className = "w-full pl-11 pr-3.5 py-2.5 text-base font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/30 dark:focus:ring-sky-400/30 focus:border-brand dark:focus:border-sky-500 transition tabular-nums";
           input.id = inputId;
           input.value = formatInputNumber(gasto);
           input.addEventListener("input", () => {
