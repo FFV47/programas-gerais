@@ -1,7 +1,7 @@
 {
-  "name": "Calculadoras Financeiras 2026",
-  "short_name": "Calculadoras",
-  "description": "Salário líquido → bruto, dedução de PGBL e comparador de investimentos, com as regras de 2026.",
+  "name": "Ferramentas Digitais",
+  "short_name": "Ferramentas",
+  "description": "Calculadoras, consultas e outras ferramentas que rodam no seu navegador.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
